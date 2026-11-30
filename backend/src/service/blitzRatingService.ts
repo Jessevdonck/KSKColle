@@ -10,13 +10,16 @@ import { countsForBlitz } from '../core/ratedCompetitions';
  * Zo blijft het resultaat hetzelfde, ook als er later een oud toernooi
  * bijkomt of een uitslag wordt rechtgezet.
  *
- * - Elo met K = 32, verwachte score op basis van de rating vóór het toernooi
- *   (zelfde aanpak als finalizeTournamentRatings voor de ELIO).
+ * - Waar er een Sevilla-export is, worden de ratings daaruit overgenomen: de
+ *   beginrating (IRtg) en de eindrating per speler. Zo komt de blitzrating exact
+ *   overeen met Sevilla (dat elk blitztoernooi start vanaf de ELIO van dat moment).
+ *   Spelers zonder beginrating (0) kregen in Sevilla een voorlopige rating: die
+ *   eindrating wordt hun eerste blitzrating.
+ * - Zonder export (toernooi enkel op de site gespeeld): Elo met K = 32, verwachte
+ *   score op basis van de rating vóór het toernooi, vertrekkend van de laatst
+ *   gekende blitzrating (anders de laatste ELIO, de huidige ELIO, of 1200).
  * - Enkel echt gespeelde uitslagen tellen: forfaits/reglementaire uitslagen
  *   ("...R", "...FF"), byes en afwezigheden niet.
- * - Startwaarde bij iemands eerste blitztoernooi: de beginrating uit Sevilla
- *   (= ELIO op dat moment), anders de laatste ELIO-historiek vóór het toernooi,
- *   anders de huidige ELIO, anders 1200.
  */
 const K_FACTOR = 32;
 const DEFAULT_START = 1200;
@@ -38,8 +41,18 @@ function ratedScore(result: string | null): number | null {
   }
 }
 
-export async function recalculateBlitzRatings(): Promise<{ tournaments: number; points: number }> {
-  try {
+type BlitzRow = {
+  user_id: number;
+  tournament_id: number;
+  period: string;
+  rating: number;
+  rating_change: number;
+  games: number;
+};
+
+/** Berekent de volledige blitzreeks zonder iets weg te schrijven. */
+export async function computeBlitzRatings(): Promise<{ tournaments: number; rows: BlitzRow[] }> {
+  {
     const tournaments = (
       await prisma.tournament.findMany({
         where: { is_youth: false },
@@ -53,7 +66,7 @@ export async function recalculateBlitzRatings(): Promise<{ tournaments: number; 
               games: { select: { speler1_id: true, speler2_id: true, result: true } },
             },
           },
-          participations: { select: { user_id: true, sevilla_initial_rating: true } },
+          participations: { select: { user_id: true, sevilla_initial_rating: true, sevilla_final_rating: true } },
         },
       })
     )
@@ -74,17 +87,19 @@ export async function recalculateBlitzRatings(): Promise<{ tournaments: number; 
     const userById = new Map(users.map((u) => [u.user_id, u]));
 
     const current = new Map<number, number>();
-    const rows: Array<{
-      user_id: number;
-      tournament_id: number;
-      period: string;
-      rating: number;
-      rating_change: number;
-      games: number;
-    }> = [];
+    const rows: BlitzRow[] = [];
 
     for (const t of tournaments) {
       const period = periodOf(t.date!);
+      // Exportratings uit Sevilla: beginrating geldt als rating vóór dit toernooi
+      const exported = new Map<number, { initial: number | null; final: number }>();
+      for (const p of t.participations) {
+        if (p.sevilla_final_rating && p.sevilla_final_rating > 0) {
+          const initial = p.sevilla_initial_rating && p.sevilla_initial_rating > 0 ? Math.round(p.sevilla_initial_rating) : null;
+          exported.set(p.user_id, { initial, final: Math.round(p.sevilla_final_rating) });
+          if (initial) current.set(p.user_id, initial);
+        }
+      }
       for (const p of t.participations) {
         if (current.has(p.user_id)) continue;
         const u = userById.get(p.user_id);
@@ -127,6 +142,14 @@ export async function recalculateBlitzRatings(): Promise<{ tournaments: number; 
       }
 
       for (const [userId, s] of stats) {
+        const exp = exported.get(userId);
+        if (exp) {
+          // Rating zoals in de export; zonder beginrating (nieuwe speler) geen verschil
+          current.set(userId, exp.final);
+          const change = exp.initial ? exp.final - exp.initial : 0;
+          rows.push({ user_id: userId, tournament_id: t.tournament_id, period, rating: exp.final, rating_change: change, games: s.games });
+          continue;
+        }
         const delta = Math.round(K_FACTOR * (s.score - s.expected));
         const rating = current.get(userId)! + delta;
         current.set(userId, rating);
@@ -134,11 +157,18 @@ export async function recalculateBlitzRatings(): Promise<{ tournaments: number; 
       }
     }
 
+    return { tournaments: tournaments.length, rows };
+  }
+}
+
+export async function recalculateBlitzRatings(): Promise<{ tournaments: number; points: number }> {
+  try {
+    const { tournaments, rows } = await computeBlitzRatings();
     await prisma.$transaction([
       prisma.blitzRatingHistory.deleteMany({}),
       prisma.blitzRatingHistory.createMany({ data: rows }),
     ]);
-    return { tournaments: tournaments.length, points: rows.length };
+    return { tournaments, points: rows.length };
   } catch (error) {
     throw handleDBError(error);
   }
