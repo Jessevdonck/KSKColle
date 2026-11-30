@@ -9,7 +9,8 @@ import TournamentsManagement from "../Tournaments/TournamentsManagement"
 import CalendarManagement from "../Calendar/CalendarManagement"
 import SevillaImportPage from "../SevillaImport/page"
 import ColorSettings from "../Settings/ColorSettings"
-import { Users, Trophy, CalendarDays, BarChart3, Shield, Upload, Palette, Euro, Puzzle } from "lucide-react"
+import UitstappenManagement from "../Uitstappen/UitstappenManagement"
+import { Users, Trophy, CalendarDays, BarChart3, Shield, Upload, Palette, Euro, Puzzle, Bus } from "lucide-react"
 import { getAll } from "../../api/index"
 import { useAuth } from "../../contexts/auth"
 import { isAdmin, isBoardMember, isPuzzleMaster } from "@/lib/roleUtils"
@@ -45,6 +46,7 @@ const AdminPage = () => {
         { value: "lidgeld", label: "Lidgeld", icon: Euro, adminOnly: false, puzzleMasterOnly: false },
         { value: "tournaments", label: "Toernooien", icon: Trophy, adminOnly: true, puzzleMasterOnly: false },
         { value: "calendar", label: "Kalender", icon: CalendarDays, adminOnly: true, puzzleMasterOnly: false },
+        { value: "uitstappen", label: "Uitstappen", icon: Bus, adminOnly: true, puzzleMasterOnly: false },
         { value: "puzzles", label: "Puzzels", icon: Puzzle, adminOnly: false, puzzleMasterOnly: true },
         { value: "sevilla", label: "Sevilla Import", icon: Upload, adminOnly: true, puzzleMasterOnly: false },
         { value: "settings", label: "Instellingen", icon: Palette, adminOnly: true, puzzleMasterOnly: false },
@@ -309,6 +311,9 @@ const AdminPage = () => {
           </TabsContent>
           <TabsContent value="calendar" className="mt-0">
             <CalendarManagement />
+          </TabsContent>
+          <TabsContent value="uitstappen" className="mt-0">
+            <UitstappenManagement />
           </TabsContent>
           <TabsContent value="puzzles" className="mt-0">
             <div className="bg-white rounded-lg shadow-md p-6 text-center max-w-sm mx-auto">

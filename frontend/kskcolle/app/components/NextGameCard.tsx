@@ -2,10 +2,12 @@
 
 import Link from "next/link"
 import useSWR from "swr"
+import { Swords } from "lucide-react"
 import { useAuth } from "../contexts/auth"
 import { getById } from "../api/index"
 import type { GameWithRoundAndTournament } from "@/data/types"
 import { normalizedResultForDisplay } from "@/lib/gameResultDisplay"
+import { HomePanel } from "./HomePanel"
 
 const isPending = (game: GameWithRoundAndTournament) => {
   const result = (normalizedResultForDisplay(game.result ?? null, game.uitgestelde_datum) ?? "").toLowerCase()
@@ -26,7 +28,7 @@ const findNextGame = (games: GameWithRoundAndTournament[]) =>
     .sort((a, b) => new Date(a.round.ronde_datum).getTime() - new Date(b.round.ronde_datum).getTime())[0]
 
 /**
- * Minimalistische homepage-regel voor ingelogde spelers: je kleur (bolletje), je tegenstander en wanneer.
+ * "Mijn volgende partij" op de homepage: je kleur (bolletje), je tegenstander en wanneer.
  * Verschijnt niet als je niet ingelogd bent of geen geplande partij hebt.
  */
 export default function NextGameCard() {
@@ -55,21 +57,26 @@ export default function NextGameCard() {
     : `/toernooien/${tournament.tournament_id}`
 
   return (
-    <Link
-      href={href}
-      title={`Jouw volgende partij: ${isWhite ? "wit" : "zwart"} tegen ${opponent}`}
-      className="mx-auto mb-5 inline-flex max-w-full items-center gap-2 rounded-full bg-black/30 px-3 py-1 text-sm text-white/90 backdrop-blur-sm transition-colors hover:bg-black/45 hover:text-white"
-    >
-      {/* Bolletje in je eigen kleur */}
-      <span
-        className={`h-2.5 w-2.5 shrink-0 rounded-full border border-white ${isWhite ? "bg-white" : "bg-gray-900"}`}
-        aria-hidden
-      />
-      <span className="truncate font-medium">{opponent}</span>
-      <span className="shrink-0 text-white/60">
-        {when}
-        {game.round.startuur ? ` · ${game.round.startuur}` : ""}
-      </span>
-    </Link>
+    <HomePanel icon={<Swords className="h-4 w-4" />} title="Mijn volgende partij">
+      <Link
+        href={href}
+        title={`Jouw volgende partij: ${isWhite ? "wit" : "zwart"} tegen ${opponent}`}
+        className="-mx-1.5 flex items-center gap-2 rounded-md px-1.5 py-1 transition-colors hover:bg-white/10"
+      >
+        {/* Bolletje in je eigen kleur */}
+        <span
+          className={`h-3 w-3 shrink-0 rounded-full border border-white ${isWhite ? "bg-white" : "bg-gray-900"}`}
+          aria-label={isWhite ? "Wit" : "Zwart"}
+        />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold text-white">{opponent}</span>
+          <span className="block truncate text-xs text-white/60">{tournament.naam}</span>
+        </span>
+        <span className="shrink-0 text-right text-xs text-white/80">
+          {when}
+          {game.round.startuur ? <span className="block text-white/60">{game.round.startuur}</span> : null}
+        </span>
+      </Link>
+    </HomePanel>
   )
 }

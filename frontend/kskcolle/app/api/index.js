@@ -443,3 +443,37 @@ export const markAllNotificationsAsRead = async () => {
 export const deleteNotification = async (notificationId) => {
   await axios.delete(`${baseUrl}/notifications/${notificationId}`);
 };
+// Uitstappen (externe toernooien/activiteiten) met aanmeldingen
+export const getUitstappen = async (alle = false) => {
+  const { data } = await axios.get(`${baseUrl}/uitstappen${alle ? '?alle=true' : ''}`);
+  return data.items;
+};
+
+export const createUitstap = async (uitstap) => {
+  const { data } = await axios.post(`${baseUrl}/uitstappen`, uitstap);
+  return data;
+};
+
+export const updateUitstap = async (id, uitstap) => {
+  const { data } = await axios.put(`${baseUrl}/uitstappen/${id}`, uitstap);
+  return data;
+};
+
+export const deleteUitstap = async (id) => {
+  await axios.delete(`${baseUrl}/uitstappen/${id}`);
+};
+
+export const deelnemenUitstap = async (id) => {
+  const { data } = await axios.post(`${baseUrl}/uitstappen/${id}/deelnemen`);
+  return data;
+};
+
+export const afmeldenUitstap = async (id) => {
+  const { data } = await axios.delete(`${baseUrl}/uitstappen/${id}/deelnemen`);
+  return data;
+};
+
+export const removeUitstapDeelnemer = async (id, userId) => {
+  const { data } = await axios.delete(`${baseUrl}/uitstappen/${id}/deelnemers/${userId}`);
+  return data;
+};

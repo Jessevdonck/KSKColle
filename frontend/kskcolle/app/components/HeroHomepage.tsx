@@ -1,152 +1,92 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { ChevronRight, Calendar, User, ArrowRight, ChevronLeft, Puzzle } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
+import { format } from "date-fns"
+import { nl } from "date-fns/locale"
+import { ArrowRight, Calendar, ChevronLeft, ChevronRight, Puzzle, User } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { getRecentArticles } from "../api/index"
 import { Article, articleThumbnailUrl } from "../../data/article"
-import { format } from "date-fns"
 import NextGameCard from "./NextGameCard"
-import { nl } from "date-fns/locale"
+import UitstappenCard from "./UitstappenCard"
 
+const textPreview = (content: string, maxLength = 160) => {
+  const cleaned = content.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
+  return cleaned.length <= maxLength ? cleaned : `${cleaned.substring(0, maxLength).trim()}…`
+}
+
+/**
+ * Homepage: welkom en newsfeed links, rechts een zijkolom met je volgende partij,
+ * de puzzel van de dag en de aankomende uitstappen.
+ */
 const HeroHomepage = () => {
   const [articles, setArticles] = useState<Article[]>([])
   const [loading, setLoading] = useState(true)
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [screenSize, setScreenSize] = useState<'mobile' | 'tablet' | 'desktop'>('desktop')
-  // Removed commentCounts to reduce API calls - comment counts not critical for homepage
 
   useEffect(() => {
-    fetchRecentArticles()
-    updateScreenSize()
-    window.addEventListener('resize', updateScreenSize)
-    return () => window.removeEventListener('resize', updateScreenSize)
+    getRecentArticles(12)
+      .then(setArticles)
+      .catch((error: unknown) => console.error("Error fetching recent articles:", error))
+      .finally(() => setLoading(false))
   }, [])
 
-  const updateScreenSize = () => {
-    if (window.innerWidth < 768) {
-      setScreenSize('mobile')
-    } else if (window.innerWidth < 1024) {
-      setScreenSize('tablet')
-    } else {
-      setScreenSize('desktop')
+  // Afstand tot de bovenkant (hoogte van de menubalk), zodat de clubfoto precies het hele scherm vult
+  const heroRef = useRef<HTMLElement>(null)
+  const [navHeight, setNavHeight] = useState(60)
+  useEffect(() => {
+    const update = () => {
+      const hero = heroRef.current
+      if (hero) setNavHeight(hero.getBoundingClientRect().top + window.scrollY)
     }
-  }
-
-  const getArticlesPerView = () => {
-    switch (screenSize) {
-      case 'mobile': return 1
-      case 'tablet': return 1  // ook 1 op tablet, alleen desktop toont 3
-      case 'desktop': return 3
-      default: return 3
+    update()
+    // De menubalk kan later verschijnen of van hoogte veranderen: opnieuw meten bij elke wijziging
+    const observer = new ResizeObserver(update)
+    observer.observe(document.body)
+    document.querySelectorAll("nav").forEach((nav) => observer.observe(nav))
+    window.addEventListener("resize", update)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener("resize", update)
     }
-  }
-
-  const fetchRecentArticles = async () => {
-    try {
-      const data = await getRecentArticles(12) // Fetch more articles for carousel
-      setArticles(data)
-      // Skip comment counts to reduce API calls - they're not critical for homepage
-      // Comment counts can be shown on article detail pages instead
-      // Comment counts removed to reduce API calls
-    } catch (error) {
-      console.error("Error fetching recent articles:", error)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const articlesPerView = getArticlesPerView()
-  const showPuzzleThumb = screenSize === 'desktop'
-  const displayedArticles = articles.slice(
-    currentIndex,
-    currentIndex + articlesPerView
-  )
-
-  const goToNext = () => {
-    if (currentIndex + articlesPerView < articles.length) {
-      setCurrentIndex((prev) => prev + 1)
-    } else {
-      setCurrentIndex(0) // Wrap to beginning
-    }
-  }
-
-  const goToPrev = () => {
-    if (currentIndex > 0) {
-      setCurrentIndex((prev) => prev - 1)
-    } else {
-      setCurrentIndex(Math.max(0, articles.length - articlesPerView)) // Wrap to end
-    }
-  }
-
-  const getTextPreview = (content: string, maxLength: number = 150) => {
-    // Strip HTML tags
-    const stripped = content.replace(/<[^>]*>/g, ' ')
-    // Remove extra whitespace
-    const cleaned = stripped.replace(/\s+/g, ' ').trim()
-    // Truncate to maxLength
-    if (cleaned.length <= maxLength) return cleaned
-    return cleaned.substring(0, maxLength).trim() + '...'
-  }
+  }, [])
 
   return (
-    <div className="text-white relative min-h-screen overflow-hidden">
-      {/* Background Image */}
-      <div
-        className="absolute inset-0 bg-cover bg-no-repeat bg-center transform-gpu"
-        style={{
-          backgroundImage: "url('/images/Clubfoto.jpg')",
-          transform: "translateZ(0)",
-        }}
-      ></div>
+    <div className="text-white">
+      {/* Startscherm: clubfoto over het volledige scherm, welkomtekst in het midden van de vrije ruimte */}
+      <section ref={heroRef} className="relative flex flex-col overflow-hidden" style={{ minHeight: `calc(100svh - ${navHeight}px)` }}>
+        <div
+          className="absolute inset-0 transform-gpu bg-cover bg-center bg-no-repeat"
+          style={{ backgroundImage: "url('/images/Clubfoto.jpg')", transform: "translateZ(0)" }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/40 to-black/75" />
 
-      {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/30 to-black/40"></div>
-
-      {/* Content */}
-      <div className="container mx-auto px-4 relative z-10 flex flex-col justify-center min-h-[calc(100vh-5rem)] py-8">
-        {/* Ingelogde spelers: eerstvolgende partij, boven de titel */}
-        <NextGameCard />
-
-        {/* Welcome Section - Naar boven verplaatst */}
-        <div className="flex flex-col items-center text-center max-w-4xl mx-auto mb-6">
-          <div className="mb-8">
-            <h1 className="text-4xl font-extrabold sm:text-5xl lg:text-5xl tracking-tight leading-tight drop-shadow-2xl">
-              Welkom bij{" "}
-              <span
-                className="block mt-4 text-mainAccent font-black"
-                style={{ textShadow: "3px 3px 6px rgba(0,0,0,0.9), 0 0 30px rgba(0,0,0,0.8)" }}
-              >
-                KSK Colle
-              </span>
-            </h1>
-            <p className="mt-4 text-lg sm:text-xl text-white font-medium drop-shadow-lg">
-              De gezelligste schaakclub van het Waasland!
-            </p>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row justify-center gap-3">
-            <Link href={"#contact"}>
-              <Button
-                variant="accent"
-                size="lg"
-                className="font-semibold px-6 py-3 text-base rounded-xl hover:shadow-xl transition-all duration-200 transform-gpu"
-                data-cy="contact"
-              >
+        <div className="container relative z-10 mx-auto flex flex-1 flex-col items-center justify-center px-4 py-6 text-center">
+          <h1 className="text-4xl font-extrabold leading-tight tracking-tight drop-shadow-2xl sm:text-5xl [@media(min-height:880px)]:lg:text-6xl">
+            Welkom bij
+            <span
+              className="mt-1 block font-black text-mainAccent"
+              style={{ textShadow: "3px 3px 6px rgba(0,0,0,0.9), 0 0 30px rgba(0,0,0,0.8)" }}
+            >
+              KSK Colle
+            </span>
+          </h1>
+          <p className="mt-3 text-lg font-medium text-white drop-shadow-lg sm:text-xl">
+            De gezelligste schaakclub van het Waasland!
+          </p>
+          <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
+            <Link href="#contact">
+              <Button variant="accent" size="lg" className="rounded-xl px-6 font-semibold" data-cy="contact">
                 Contact
                 <ChevronRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
-
-            <Link href={"/about"}>
+            <Link href="/about">
               <Button
                 variant="outline"
                 size="lg"
-                className="bg-black/50 border-2 border-white/60 hover:border-mainAccent text-white hover:bg-mainAccent hover:text-white font-semibold px-6 py-3 text-base rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 transform-gpu"
+                className="rounded-xl border-2 border-white/60 bg-black/40 px-6 font-semibold text-white hover:border-mainAccent hover:bg-mainAccent hover:text-white"
                 data-cy="about"
               >
                 Over ons
@@ -155,200 +95,151 @@ const HeroHomepage = () => {
           </div>
         </div>
 
-        {/* Articles Section - Carousel */}
-        {!loading && articles.length > 0 && (
-          <div className="w-full flex justify-center">
-            <div className="flex flex-col items-center" style={{
-              maxWidth: 'calc(100vw - 2rem)'
-            }}>
-
-              {/* Desktop: Title and Button aligned with articles; optional Puzzel header when puzzle thumb shown */}
-              <div className="hidden md:flex items-center gap-2 mb-3 w-full">
-                <div className="w-10 shrink-0"></div>
-                <div className="flex-1 grid gap-4" style={{
-                  gridTemplateColumns: showPuzzleThumb ? 'repeat(3, minmax(0, 1fr)) 200px' : `repeat(${articlesPerView}, 1fr)`
-                }}>
-                  <div className="flex items-center">
-                    <h2 className="text-2xl font-bold text-white drop-shadow-lg">Newsfeed</h2>
-                  </div>
-                  {Array.from({ length: showPuzzleThumb ? 1 : articlesPerView - 2 }, (_, i) => (
-                    <div key={i}></div>
-                  ))}
-                  <div className="flex justify-end">
-                    <Link href="/articles">
-                      <Button 
-                        variant="outline" 
-                        className="bg-white/5 backdrop-blur-md border-white/15 text-white hover:bg-white/15 hover:border-mainAccent/50 hover:text-mainAccent transition-all duration-300"
-                      >
-                        Alle artikels
-                      <ArrowRight className="h-4 w-4 ml-2" />
-                      </Button>
-                    </Link>
-                  </div>
-                  {showPuzzleThumb && (
-                    <div className="flex items-center">
-                      <h2 className="text-lg font-bold text-white drop-shadow-lg">Puzzel</h2>
-                    </div>
-                  )}
-                </div>
-                <div className="w-10 shrink-0"></div>
-              </div>
-
-              {/* Mobile: Title and Button */}
-              <div className="md:hidden flex items-center justify-between mb-3 px-3 w-full">
-                <h2 className="text-2xl font-bold text-white drop-shadow-lg">Newsfeed</h2>
-                <Link href="/articles">
-                  <Button 
-                    variant="outline" 
-                    className="bg-white/5 backdrop-blur-md border-white/15 text-white hover:bg-white/15 hover:border-mainAccent/50 hover:text-mainAccent transition-all duration-300"
-                  >
-                    Alle artikels
-                    <ArrowRight className="h-4 w-4 ml-2" />
-                  </Button>
-                </Link>
-              </div>
-
-              <div className="flex items-center gap-1 sm:gap-2 w-full px-1 sm:px-0">
-                <Button
-                  onClick={goToPrev}
-                  disabled={articles.length <= articlesPerView}
-                  variant="ghost"
-                  size="icon"
-                  className="text-white hover:text-mainAccent hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed shrink-0 h-10 w-10 touch-manipulation"
-                  aria-label="Vorige artikel"
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </Button>
-
-                <div className="flex-1 min-w-0 grid gap-2 md:gap-4 items-stretch" style={{
-                  gridTemplateColumns: showPuzzleThumb ? 'repeat(3, minmax(0, 1fr)) 200px' : `repeat(${articlesPerView}, 1fr)`
-                }}>
-                {displayedArticles.map((article) => (
-                  <Link 
-                    key={article.article_id} 
-                    href={`/articles/${article.article_id}`}
-                    className="group h-full min-h-[260px] md:min-h-[280px] flex"
-                  >
-                    <Card 
-                      className="bg-white/20 backdrop-blur-md hover:bg-white/30 transition-all duration-300 hover:shadow-2xl border-white/30 hover:border-mainAccent/50 h-full min-h-[260px] md:min-h-[280px] flex flex-col overflow-hidden w-full"
-                    >
-                      {/* Image Section - fixed height for consistent card height */}
-                      {articleThumbnailUrl(article) && (
-                        <div className="relative w-full h-36 shrink-0 overflow-hidden transition-opacity duration-300 group-hover:opacity-0">
-                          <Image
-                            src={articleThumbnailUrl(article)!}
-                            alt={article.title}
-                            fill
-                            className="object-cover group-hover:scale-105 transition-transform duration-300"
-                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                            unoptimized
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                        </div>
-                      )}
-                      
-                      {/* Content: slide-up only when there is an image; line-clamp keeps height consistent */}
-                      {articleThumbnailUrl(article) ? (
-                        <div className="flex-grow min-h-0 transition-transform duration-300 group-hover:-translate-y-36">
-                          <CardHeader className="pb-2">
-                            <CardTitle className="text-lg leading-tight text-white mb-2 line-clamp-2 group-hover:text-mainAccent transition-colors">
-                              {article.title}
-                            </CardTitle>
-                            <p className="text-sm text-white/80 line-clamp-3">
-                              {article.excerpt || getTextPreview(article.content, 300)}
-                            </p>
-                          </CardHeader>
-                        </div>
-                      ) : (
-                        <CardHeader className="pb-2 flex-grow min-h-0">
-                          <CardTitle className="text-lg leading-tight text-white mb-2 line-clamp-2 group-hover:text-mainAccent transition-colors">
-                            {article.title}
-                          </CardTitle>
-                          <p className="text-sm text-white/80 line-clamp-3">
-                            {article.excerpt || getTextPreview(article.content, 140)}
-                          </p>
-                        </CardHeader>
-                      )}
-                      
-                      {/* Footer stays anchored at the bottom */}
-                      <CardContent className="pt-0 pb-2 mt-auto">
-                        <div className="flex items-center gap-3 text-xs text-white/70">
-                          <div className="flex items-center gap-1">
-                            <User className="h-3 w-3" />
-                            <span>{article.author.voornaam} {article.author.achternaam}</span>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <Calendar className="h-3 w-3" />
-                            <span>
-                              {article.published_at
-                                ? format(new Date(article.published_at), "dd MMM", { locale: nl })
-                                : format(new Date(article.created_at), "dd MMM", { locale: nl })
-                              }
-                            </span>
-                          </div>
-                          {/* Comment count removed to reduce API calls */}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                ))}
-                {showPuzzleThumb && (
-                  <Link href="/#puzzel" className="group h-full min-h-[260px] md:min-h-[280px] flex">
-                    <Card className="bg-white/20 backdrop-blur-md hover:bg-white/30 transition-all duration-300 hover:shadow-2xl border-white/30 hover:border-mainAccent/50 h-full min-h-[260px] md:min-h-[280px] flex flex-col overflow-hidden w-full">
-                      <div className="flex flex-col items-center justify-center flex-grow p-4 text-center">
-                        <div className="mb-2 p-2 rounded-lg bg-mainAccent/20 group-hover:bg-mainAccent/30 transition-colors">
-                          <Puzzle className="h-10 w-10 text-mainAccent" />
-                        </div>
-                        <CardTitle className="text-base leading-tight text-white mb-1 group-hover:text-mainAccent transition-colors">
-                          Puzzel van de dag
-                        </CardTitle>
-                        <p className="text-xs text-white/80">
-                          Probeer de schaakpuzzel
-                        </p>
-                      </div>
-                      <CardContent className="pt-0 pb-3 mt-auto flex justify-center">
-                        <span className="text-xs text-white/70 inline-flex items-center gap-1">
-                          Naar puzzel <ChevronRight className="h-3 w-3" />
-                        </span>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                )}
-              </div>
-
-              <Button
-                onClick={goToNext}
-                disabled={articles.length <= articlesPerView}
-                variant="ghost"
-                size="icon"
-                className="text-white hover:text-mainAccent hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed shrink-0 h-10 w-10 touch-manipulation"
-                aria-label="Volgende artikel"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </Button>
-            </div>
-
-              {/* Mobile/tablet: carousel dot indicators */}
-              {(screenSize === 'mobile' || screenSize === 'tablet') && articles.length > articlesPerView && (
-                <div className="flex justify-center gap-1.5 mt-3 flex-wrap" role="tablist" aria-label="Artikel in carousel">
-                  {Array.from({ length: Math.ceil(articles.length / articlesPerView) }, (_, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      role="tab"
-                      aria-selected={Math.floor(currentIndex / articlesPerView) === i}
-                      aria-label={`Pagina ${i + 1} van ${Math.ceil(articles.length / articlesPerView)}`}
-                      onClick={() => setCurrentIndex(i * articlesPerView)}
-                      className={`shrink-0 w-2.5 h-2.5 rounded-full transition-colors touch-manipulation ${Math.floor(currentIndex / articlesPerView) === i ? 'bg-mainAccent scale-110' : 'bg-white/40 hover:bg-white/60'}`}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
+        {/* Onderaan, nog op de foto en meteen in beeld: newsfeed links, zijkolom rechts */}
+        <div className="container relative z-10 mx-auto grid items-end gap-6 px-4 pb-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8 lg:pb-8">
+          <div className="min-w-0">
+            {loading ? null : articles.length > 0 ? <Newsfeed articles={articles} /> : null}
           </div>
+          <aside className="space-y-3">
+            <NextGameCard />
+            <UitstappenCard />
+            <PuzzleCard />
+          </aside>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+/** Link naar de puzzel onderaan de pagina (altijd als laatste in de zijkolom). */
+function PuzzleCard() {
+  return (
+    <Link
+      href="/#puzzel"
+      className="group flex items-center gap-3 rounded-xl border border-white/15 bg-black/40 p-3 text-white shadow-lg backdrop-blur-md transition-colors hover:border-mainAccent/60"
+    >
+      <span className="rounded-lg bg-mainAccent/20 p-2 transition-colors group-hover:bg-mainAccent/30">
+        <Puzzle className="h-6 w-6 text-mainAccent" />
+      </span>
+      <span className="min-w-0 flex-1 text-sm font-medium text-white/90">Probeer de schaakpuzzel</span>
+      <ChevronRight className="h-4 w-4 shrink-0 text-white/50 transition-transform group-hover:translate-x-0.5 group-hover:text-mainAccent" />
+    </Link>
+  )
+}
+
+/** Horizontaal schuivende rij artikelkaarten (vegen op gsm, pijltjes op desktop). */
+function Newsfeed({ articles }: { articles: Article[] }) {
+  const rowRef = useRef<HTMLDivElement>(null)
+  const [canPrev, setCanPrev] = useState(false)
+  const [canNext, setCanNext] = useState(false)
+
+  const updateArrows = () => {
+    const el = rowRef.current
+    if (!el) return
+    setCanPrev(el.scrollLeft > 4)
+    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4)
+  }
+
+  useEffect(() => {
+    updateArrows()
+    window.addEventListener("resize", updateArrows)
+    return () => window.removeEventListener("resize", updateArrows)
+  }, [articles])
+
+  const scrollBy = (dir: 1 | -1) => {
+    const el = rowRef.current
+    if (!el) return
+    const card = el.querySelector<HTMLElement>("[data-card]")
+    const step = card ? card.offsetWidth + 12 : el.clientWidth * 0.8
+    el.scrollBy({ left: dir * step, behavior: "smooth" })
+  }
+
+  const arrow = "h-8 w-8 rounded-full border border-white/20 bg-black/40 text-white hover:bg-white/15 hover:text-mainAccent disabled:opacity-30"
+
+  return (
+    <section>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="text-2xl font-bold text-white drop-shadow-lg">Newsfeed</h2>
+        <div className="flex items-center gap-1.5">
+          <Button size="icon" variant="ghost" className={`hidden sm:inline-flex ${arrow}`} onClick={() => scrollBy(-1)} disabled={!canPrev} aria-label="Vorige artikels">
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <Button size="icon" variant="ghost" className={`hidden sm:inline-flex ${arrow}`} onClick={() => scrollBy(1)} disabled={!canNext} aria-label="Volgende artikels">
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+          <Link href="/articles">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 border-white/20 bg-black/40 text-white backdrop-blur-md hover:border-mainAccent/50 hover:bg-white/15 hover:text-mainAccent"
+            >
+              Alle artikels
+              <ArrowRight className="ml-1.5 h-4 w-4" />
+            </Button>
+          </Link>
+        </div>
+      </div>
+
+      <div
+        ref={rowRef}
+        onScroll={updateArrows}
+        // Rand zacht laten uitlopen waar er nog kaarten volgen
+        style={{
+          maskImage: canNext ? "linear-gradient(to right, black calc(100% - 48px), transparent)" : undefined,
+          WebkitMaskImage: canNext ? "linear-gradient(to right, black calc(100% - 48px), transparent)" : undefined,
+        }}
+        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:scroll-px-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+      >
+        {articles.map((article) => (
+          <ArticleCard key={article.article_id} article={article} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function ArticleCard({ article }: { article: Article }) {
+  const thumb = articleThumbnailUrl(article)
+  const date = article.published_at ?? article.created_at
+  return (
+    <Link
+      data-card
+      href={`/articles/${article.article_id}`}
+      className="group flex w-[72%] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/15 bg-black/40 shadow-lg backdrop-blur-md transition-colors hover:border-mainAccent/60 sm:w-[210px]"
+    >
+      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-white/5">
+        {thumb ? (
+          <Image
+            src={thumb}
+            alt={article.title}
+            fill
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            sizes="(max-width: 640px) 72vw, 210px"
+            unoptimized
+          />
+        ) : (
+          <Image src="/images/logo.png" alt="" fill className="object-contain p-8 opacity-40" sizes="210px" unoptimized />
         )}
       </div>
-    </div>
+      <div className="flex flex-1 flex-col p-3">
+        <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-white transition-colors group-hover:text-mainAccent">
+          {article.title}
+        </h3>
+        <p className="mt-1 line-clamp-2 text-xs text-white/70 [@media(min-height:880px)]:line-clamp-3">{article.excerpt || textPreview(article.content)}</p>
+        <div className="mt-auto flex items-center gap-2.5 pt-2 text-[11px] text-white/60">
+          <span className="flex min-w-0 items-center gap-1">
+            <User className="h-3 w-3 shrink-0" />
+            <span className="truncate">
+              {article.author.voornaam} {article.author.achternaam}
+            </span>
+          </span>
+          <span className="flex shrink-0 items-center gap-1">
+            <Calendar className="h-3 w-3" />
+            {format(new Date(date), "d MMM", { locale: nl })}
+          </span>
+        </div>
+      </div>
+    </Link>
   )
 }
 

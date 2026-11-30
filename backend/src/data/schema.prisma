@@ -72,6 +72,7 @@ model User {
   tournamentHonors   TournamentHonor[]
   eloHistory         EloHistory[]
   blitzRatingHistory BlitzRatingHistory[]
+  uitstapDeelnames   UitstapDeelnemer[]
 
   @@index([is_youth])
 }
@@ -415,3 +416,33 @@ model PuzzleAttempt {
   @@index([user_id])
   @@index([solve_time_ms])
 } 
+/// Uitstap: extern toernooi of activiteit waar leden samen naartoe gaan (bv. BK Blitz).
+/// Beheerd door admins; leden melden zich aan via de homepage.
+model Uitstap {
+  uitstap_id   Int       @id @default(autoincrement())
+  titel        String
+  datum        DateTime
+  startuur     String?
+  locatie      String?
+  beschrijving String?   @db.Text
+  link         String?   // externe info/inschrijving
+  deadline     DateTime? // aanmelden kan tot en met deze dag
+  created_at   DateTime  @default(now())
+
+  deelnemers   UitstapDeelnemer[]
+
+  @@index([datum])
+}
+
+/// Aanmelding van een lid voor een uitstap.
+model UitstapDeelnemer {
+  uitstap_id Int
+  user_id    Int
+  created_at DateTime @default(now())
+
+  uitstap    Uitstap @relation(fields: [uitstap_id], references: [uitstap_id], onDelete: Cascade)
+  user       User    @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+
+  @@id([uitstap_id, user_id])
+  @@index([user_id])
+}
