@@ -23,9 +23,9 @@ const playedGames = (games: GameWithRoundAndTournament[], playerId: number): Pla
       const whiteScore = whiteScoreOfPlayedGame(result)
       if (whiteScore === null || game.speler2_id == null) return null
       const isWhite = game.speler1_id === playerId
-      const opponentRating = isWhite
-        ? game.speler2_rating_at_time ?? game.speler2_rating ?? null
-        : game.speler1_rating_at_time ?? game.speler1_rating ?? null
+      // Rating op het moment van de partij (backend); geen terugval op de huidige rating,
+      // zodat partijen van vóór de ELIO niet meetellen voor beste overwinning/prestatierating
+      const opponentRating = isWhite ? game.speler2_rating_at_time ?? null : game.speler1_rating_at_time ?? null
       return {
         game,
         score: isWhite ? whiteScore : 1 - whiteScore,

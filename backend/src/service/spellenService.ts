@@ -5,6 +5,9 @@ import handleDBError from "./handleDBError";
 import { RoundType } from "@prisma/client";
 import { undoAdminPostponeGame } from "./tournamentRoundService";
 
+/** Eerste maand van de ELIO-historiek; oudere partijen krijgen geen rating op het profiel. */
+const ELIO_START_PERIOD = '2014-01';
+
 /** Toon inhaaldag (MAKEUP) i.p.v. reguliere ronde zolang de partij nog echt uitgesteld is. */
 function shouldUseMakeupRoundForDisplay(
   original: { result: string | null; uitgestelde_datum: Date | null },
@@ -155,8 +158,46 @@ export const getSpellenByPlayerId = async (playerId: number): Promise<GameWithRo
     const startRating = new Map(
       startRatings.map((p) => [`${p.tournament_id}:${p.user_id}`, p.sevilla_initial_rating as number])
     );
-    const ratingAtTime = (tournamentId: number, userId: number | null, current: number | null | undefined) =>
-      userId == null ? null : startRating.get(`${tournamentId}:${userId}`) ?? current ?? null;
+    // Zonder Sevilla-rating: het laatste ELIO-punt op of vóór de maand van de partij.
+    const eloHistory = await prisma.eloHistory.findMany({
+      where: { user_id: { in: playerIdsInGames }, rating: { gt: 0 } },
+      select: { user_id: true, period: true, rating: true },
+      orderBy: { period: 'asc' },
+    });
+    const historyByUser = new Map<number, Array<{ period: string; rating: number }>>();
+    for (const h of eloHistory) {
+      const list = historyByUser.get(h.user_id) ?? [];
+      list.push(h);
+      historyByUser.set(h.user_id, list);
+    }
+    /**
+     * Rating van een speler op het moment van de partij. Partijen van vóór de start
+     * van de ELIO (2014) krijgen geen rating: de huidige rating zou daar misleiden
+     * (bv. een sterke speler die toen nog jeugdspeler was).
+     */
+    const ratingAtTime = (
+      tournamentId: number,
+      userId: number | null,
+      current: number | null | undefined,
+      date: Date | null | undefined,
+    ): number | null => {
+      if (userId == null || !date) return null;
+      const period = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      if (period < ELIO_START_PERIOD) return null;
+      const sevilla = startRating.get(`${tournamentId}:${userId}`);
+      if (sevilla) return sevilla;
+      const history = historyByUser.get(userId) ?? [];
+      let atTime: number | null = null;
+      for (const h of history) {
+        if (h.period > period) break;
+        atTime = h.rating;
+      }
+      if (atTime) return atTime;
+      // Geen ELIO-punt vóór de partij: de huidige rating enkel voor spelers zonder
+      // enige historiek (nieuwe leden); wie pas later een rating kreeg, blijft leeg.
+      if (history.length > 0) return null;
+      return current && current > 0 ? current : null;
+    };
 
     const gameIds = games.map((g) => g.game_id);
     const makeupGames =
@@ -227,8 +268,8 @@ export const getSpellenByPlayerId = async (playerId: number): Promise<GameWithRo
         speler2_naam: game.speler2 ? `${game.speler2.voornaam} ${game.speler2.achternaam}` : null,
         speler1_rating: game.speler1.schaakrating_elo ?? null,
         speler2_rating: game.speler2?.schaakrating_elo ?? null,
-        speler1_rating_at_time: ratingAtTime(game.round.tournament_id, game.speler1_id, game.speler1.schaakrating_elo),
-        speler2_rating_at_time: ratingAtTime(game.round.tournament_id, game.speler2_id, game.speler2?.schaakrating_elo),
+        speler1_rating_at_time: ratingAtTime(game.round.tournament_id, game.speler1_id, game.speler1.schaakrating_elo, game.round.ronde_datum),
+        speler2_rating_at_time: ratingAtTime(game.round.tournament_id, game.speler2_id, game.speler2?.schaakrating_elo, game.round.ronde_datum),
         board_position: game.board_position ?? null,
         rating_change_in_tournament: ratingChangeByTournament.get(game.round.tournament_id) ?? null,
         round: roundDto,
