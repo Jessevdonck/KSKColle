@@ -367,7 +367,8 @@ export default function RoundPairings({ round: roundInput, tournament, allRounds
           roundTitle={title}
           roundDate={round.ronde_datum}
           startuur={round.startuur}
-          tournamentName={tournament ? [tournament.naam, (tournament as any).class_name].filter(Boolean).join(" · ") : undefined}
+          tournamentId={tournament?.tournament_id}
+          tournamentName={tournament ?[tournament.naam, (tournament as any).class_name].filter(Boolean).join(" · ") : undefined}
           getScore={playerScores.length > 0 ? getPlayerScore : null}
           showRatings={tournament?.is_youth !== true}
         />

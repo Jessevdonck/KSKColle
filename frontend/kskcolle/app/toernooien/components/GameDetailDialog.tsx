@@ -38,6 +38,8 @@ interface GameDetailDialogProps {
   roundDate?: string | null
   startuur?: string
   board?: number
+  /** Vorm enkel binnen dit toernooi (andere toernooien, bv. jeugd, niet meetellen) */
+  tournamentId?: number
   tournamentName?: string
   /** Punten vóór deze ronde; null als er (nog) geen stand is */
   getScore?: ((userId: number) => number) | null
@@ -62,10 +64,10 @@ function scoreFor(game: GameWithRoundAndTournament, playerId: number): number | 
   return 0 // dubbel forfait
 }
 
-type FormEntry = { g: GameWithRoundAndTournament; kind: "W" | "R" | "V" | "Afw"; s: number | null }
+type FormEntry = { g: GameWithRoundAndTournament; kind: "W" | "R" | "V" | "A"; s: number | null }
 
 /**
- * Vormvakje voor `playerId`: W/R/V voor gespeelde partijen, "Afw" bij afwezigheid
+ * Vormvakje voor `playerId`: W/R/V voor gespeelde partijen, "A" bij afwezigheid
  * (afwezig met/zonder bericht of forfaitverlies). Null voor byes en nog te spelen partijen.
  */
 function formEntryFor(game: GameWithRoundAndTournament, playerId: number): FormEntry | null {
@@ -73,13 +75,13 @@ function formEntryFor(game: GameWithRoundAndTournament, playerId: number): FormE
   const flat = normalizeResultFlat(result)
   if (!flat || flat === "..." || flat === "NOT_PLAYED" || flat === "UITGESTELD") return null
   if (game.speler2_id == null) {
-    // zonder tegenstander: afwezigheid telt als "Afw", een bye niet
-    return flat.startsWith("ABS") || flat === "0-0" ? { g: game, kind: "Afw", s: null } : null
+    // zonder tegenstander: afwezigheid telt als "A", een bye niet
+    return flat.startsWith("ABS") || flat === "0-0" ? { g: game, kind: "A", s: null } : null
   }
   const s = scoreFor(game, playerId)
   if (s === null) return null
   if (isDrawResult(result)) return { g: game, kind: "R", s: 0.5 }
-  if (isForfeitResult(result) && s === 0) return { g: game, kind: "Afw", s: null }
+  if (isForfeitResult(result) && s === 0) return { g: game, kind: "A", s: null }
   return { g: game, kind: s === 1 ? "W" : "V", s }
 }
 
@@ -136,6 +138,7 @@ export default function GameDetailDialog({
   roundDate,
   startuur,
   board,
+  tournamentId,
   tournamentName,
   getScore,
   showRatings = true,
@@ -163,11 +166,12 @@ export default function GameDetailDialog({
     return { games, whiteWins, draws, blackWins }
   }, [whiteGames, white, black, game?.game_id])
 
-  // Vorm: laatste 5 partijen of afwezigheden vóór deze ronde (ronde zelf niet meegeteld)
+  // Vorm: laatste 5 partijen of afwezigheden in dit toernooi vóór deze ronde (ronde zelf niet meegeteld)
   const formOf = (games: GameWithRoundAndTournament[] | undefined, playerId: number | undefined) => {
     if (!games || !playerId) return null
     const cutoff = roundDate ? new Date(roundDate).getTime() : Number.POSITIVE_INFINITY
     return withoutMakeupCopies(games)
+      .filter((g) => tournamentId === undefined || g.round?.tournament_id === tournamentId)
       .filter((g) => g.game_id !== game?.game_id && new Date(g.round?.ronde_datum ?? 0).getTime() < cutoff)
       .map((g) => formEntryFor(g, playerId))
       .filter((x): x is FormEntry => x !== null)
@@ -258,7 +262,7 @@ export default function GameDetailDialog({
             <>
               <div className="grid grid-cols-3 gap-2 text-center">
                 <Stat label={`Winst ${white.voornaam}`} value={h2h.whiteWins} className="text-green-600" />
-                <Stat label="Remise" value={h2h.draws} className="text-purple-600" />
+                <Stat label="Remise" value={h2h.draws} className="text-yellow-500" />
                 <Stat label={`Winst ${black.voornaam}`} value={h2h.blackWins} className="text-red-600" />
               </div>
               {h2h.games.length > 5 && (
@@ -377,9 +381,9 @@ function FormRow({
             {[...form].reverse().map(({ g, kind }) => (
               <span
                 key={g.game_id}
-                title={`${fmtDate(g.round?.ronde_datum)} · ${tournamentLabel(g)}${kind === "Afw" ? " · afwezig" : ""}`}
+                title={`${fmtDate(g.round?.ronde_datum)} · ${tournamentLabel(g)}${kind === "A" ? " · afwezig" : ""}`}
                 className={`flex h-5 w-6 items-center justify-center rounded font-bold text-white ${
-                  kind === "Afw" ? "bg-gray-400 text-[9px]" : "text-[10px]"
+                  kind === "A" ? "bg-gray-400 text-[10px]" : "text-[10px]"
                 } ${kind === "W" ? "bg-green-500" : kind === "V" ? "bg-red-500" : kind === "R" ? "bg-yellow-500" : ""}`}
               >
                 {kind}

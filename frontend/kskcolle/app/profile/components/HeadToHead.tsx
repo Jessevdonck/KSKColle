@@ -88,7 +88,7 @@ export default function HeadToHead({ games, playerId }: { games: GameWithRoundAn
 
         <div className="grid grid-cols-4 gap-2 text-center">
           <Stat label="Winst" value={summary.wins} className="text-green-600" />
-          <Stat label="Remise" value={summary.draws} className="text-purple-600" />
+          <Stat label="Remise" value={summary.draws} className="text-yellow-500" />
           <Stat label="Verlies" value={summary.losses} className="text-red-600" />
           <Stat
             label="Score"
