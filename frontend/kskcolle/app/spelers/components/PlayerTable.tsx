@@ -112,7 +112,7 @@ export default function PlayerTable({
     )
 
   return (
-    <div className="bg-white rounded-lg shadow-md overflow-hidden">
+    <div className="bg-surface rounded-lg shadow-md overflow-hidden">
       {/* Header */}
       <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
@@ -160,7 +160,7 @@ export default function PlayerTable({
                 <tr
                   key={player.user_id}
                   className={`border-b border-neutral-100 transition-all hover:bg-mainAccent/5 ${
-                    index % 2 === 0 ? "bg-white" : "bg-neutral-50/50"
+                    index % 2 === 0 ? "bg-surface" : "bg-neutral-50/50"
                   }`}
                 >
                   <td className="p-2.5">
@@ -230,7 +230,7 @@ export default function PlayerTable({
           return (
             <div
               key={player.user_id}
-              className="rounded-lg border bg-white border-neutral-200 hover:border-mainAccent/30 transition-all"
+              className="rounded-lg border bg-surface border-neutral-200 hover:border-mainAccent/30 transition-all"
             >
               <div className="p-2.5">
                 <div className="flex items-center gap-2.5 mb-2.5">

@@ -309,7 +309,7 @@ export default function EditForm({ user, onClose, onRefresh }: EditFormProps) {
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         {/* Personal Information */}
-        <div className="bg-white rounded-lg p-3 border border-neutral-200">
+        <div className="bg-surface rounded-lg p-3 border border-neutral-200">
           <h3 className="text-sm font-semibold text-mainAccent mb-2.5 flex items-center gap-2">
             <UserIcon className="h-3.5 w-3.5" />
             Persoonlijke Gegevens
@@ -357,7 +357,7 @@ export default function EditForm({ user, onClose, onRefresh }: EditFormProps) {
         </div>
 
         {/* Address Information */}
-        <div className="bg-white rounded-lg p-3 border border-neutral-200">
+        <div className="bg-surface rounded-lg p-3 border border-neutral-200">
           <h3 className="text-sm font-semibold text-mainAccent mb-2.5 flex items-center gap-2">
             <MapPin className="h-3.5 w-3.5" />
             Adresgegevens
@@ -445,7 +445,7 @@ export default function EditForm({ user, onClose, onRefresh }: EditFormProps) {
         </div>
 
         {/* Contact Information */}
-        <div className="bg-white rounded-lg p-3 border border-neutral-200">
+        <div className="bg-surface rounded-lg p-3 border border-neutral-200">
           <h3 className="text-sm font-semibold text-mainAccent mb-2.5 flex items-center gap-2">
             <Mail className="h-3.5 w-3.5" />
             Contactgegevens
@@ -518,7 +518,7 @@ export default function EditForm({ user, onClose, onRefresh }: EditFormProps) {
         </div>
 
         {/* Chess Information */}
-        <div className="bg-white rounded-lg p-3 border border-neutral-200">
+        <div className="bg-surface rounded-lg p-3 border border-neutral-200">
           <h3 className="text-sm font-semibold text-mainAccent mb-2.5 flex items-center gap-2">
             <Trophy className="h-3.5 w-3.5" />
             Schaakgegevens
@@ -574,7 +574,7 @@ export default function EditForm({ user, onClose, onRefresh }: EditFormProps) {
         </div>
 
         {/* Lidgeld */}
-        <div className="bg-white rounded-lg p-3 border border-neutral-200">
+        <div className="bg-surface rounded-lg p-3 border border-neutral-200">
           <h3 className="text-sm font-semibold text-mainAccent mb-2.5 flex items-center gap-2">
             <Euro className="h-3.5 w-3.5" />
             Lidgeld en bondslidgeld
@@ -730,7 +730,7 @@ export default function EditForm({ user, onClose, onRefresh }: EditFormProps) {
         </div>
 
         {/* Admin Rights */}
-        <div className="bg-white rounded-lg p-3 border border-neutral-200">
+        <div className="bg-surface rounded-lg p-3 border border-neutral-200">
           <h3 className="text-sm font-semibold text-mainAccent mb-2.5 flex items-center gap-2">
             <Shield className="h-3.5 w-3.5" />
             Rechten &amp; rollen

@@ -54,7 +54,7 @@ export default function MegaschaakHeader({
             id="megaschaak-archive"
             value={pickerValue}
             onChange={(e) => onSelectArchive(Number(e.target.value))}
-            className="w-full sm:w-auto min-w-[12rem] rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 shadow-sm focus:border-mainAccent focus:outline-none focus:ring-1 focus:ring-mainAccent"
+            className="w-full sm:w-auto min-w-[12rem] rounded-lg border border-gray-300 bg-surface px-3 py-2 text-sm text-gray-800 shadow-sm focus:border-mainAccent focus:outline-none focus:ring-1 focus:ring-mainAccent"
           >
             {archiveList.map((item) => (
               <option key={item.tournament_id} value={item.tournament_id}>

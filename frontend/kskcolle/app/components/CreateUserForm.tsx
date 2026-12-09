@@ -188,7 +188,7 @@ export default function CreateUserForm({ onSuccess, onClose }: CreateUserFormPro
       )}
 
       {/* Persoonlijke Gegevens - Eerste rij */}
-      <div className="bg-white rounded-lg p-4 border border-neutral-200">
+      <div className="bg-surface rounded-lg p-4 border border-neutral-200">
         <h3 className="text-sm font-semibold text-mainAccent mb-3 flex items-center gap-2">
           <User className="h-3.5 w-3.5" />
           Persoonlijke Gegevens
@@ -231,7 +231,7 @@ export default function CreateUserForm({ onSuccess, onClose }: CreateUserFormPro
       </div>
 
       {/* Contactgegevens - Tweede rij */}
-      <div className="bg-white rounded-lg p-4 border border-neutral-200">
+      <div className="bg-surface rounded-lg p-4 border border-neutral-200">
         <h3 className="text-sm font-semibold text-mainAccent mb-3 flex items-center gap-2">
           <Mail className="h-3.5 w-3.5" />
           Contactgegevens
@@ -323,7 +323,7 @@ export default function CreateUserForm({ onSuccess, onClose }: CreateUserFormPro
       </div>
 
       {/* Schaakgegevens - Derde rij */}
-      <div className="bg-white rounded-lg p-4 border border-neutral-200">
+      <div className="bg-surface rounded-lg p-4 border border-neutral-200">
         <h3 className="text-sm font-semibold text-mainAccent mb-3 flex items-center gap-2">
           <Trophy className="h-3.5 w-3.5" />
           Schaakgegevens
@@ -365,7 +365,7 @@ export default function CreateUserForm({ onSuccess, onClose }: CreateUserFormPro
       </div>
 
       {/* Account Rechten - Vierde rij */}
-      <div className="bg-white rounded-lg p-4 border border-neutral-200">
+      <div className="bg-surface rounded-lg p-4 border border-neutral-200">
         <h3 className="text-sm font-semibold text-mainAccent mb-3 flex items-center gap-2">
           <Shield className="h-3.5 w-3.5" />
           Account Rechten
@@ -507,7 +507,7 @@ export default function CreateUserForm({ onSuccess, onClose }: CreateUserFormPro
       </div>
 
       {/* Adres Gegevens - Vijfde rij */}
-      <div className="bg-white rounded-lg p-4 border border-neutral-200">
+      <div className="bg-surface rounded-lg p-4 border border-neutral-200">
         <h3 className="text-sm font-semibold text-mainAccent mb-3 flex items-center gap-2">
           <MapPin className="h-3.5 w-3.5" />
           Adres Gegevens

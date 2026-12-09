@@ -259,7 +259,7 @@ export default function Standings({ tournament, rounds }: StandingsProps) {
                 className={`rounded-lg border p-3 ${
                   isTop
                     ? "bg-gradient-to-r from-mainAccent/5 to-mainAccentDark/5 border-mainAccent/20"
-                    : "bg-white border-gray-200"
+                    : "bg-surface border-gray-200"
                 }`}
                 onClick={() => setSelectedPlayer(player)}
               >
@@ -341,7 +341,7 @@ export default function Standings({ tournament, rounds }: StandingsProps) {
                 className={`transition-all hover:shadow-sm cursor-pointer ${
                   isTop
                     ? "bg-gradient-to-r from-mainAccent/5 to-mainAccentDark/5 border-mainAccent/20"
-                    : "bg-white hover:bg-gray-50"
+                    : "bg-surface hover:bg-gray-50"
                 } ${idx === playerScores.length - 1 ? 'rounded-b-lg' : ''}`}
                 onClick={() => setSelectedPlayer(player)}
               >
@@ -409,7 +409,7 @@ export default function Standings({ tournament, rounds }: StandingsProps) {
       {/* Modal */}
       {selectedPlayer && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
+          <div className="bg-surface rounded-lg shadow-xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
             {/* Header */}
             <div className="bg-gradient-to-r from-mainAccent/10 to-mainAccentDark/10 border-b border-mainAccent/20 p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">

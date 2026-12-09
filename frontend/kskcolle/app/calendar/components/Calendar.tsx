@@ -34,7 +34,7 @@ export default function Calendar() {
   if (error) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-white rounded-xl shadow-lg p-8 text-center">
+        <div className="bg-surface rounded-xl shadow-lg p-8 text-center">
           <div className="text-red-500 text-6xl mb-4">⚠️</div>
           <h2 className="text-2xl font-bold text-red-600 mb-2">Fout bij laden van evenementen</h2>
           <p className="text-gray-600">Er is een probleem opgetreden bij het ophalen van de kalendergegevens.</p>
@@ -46,7 +46,7 @@ export default function Calendar() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-white rounded-xl shadow-lg p-8 text-center">
+        <div className="bg-surface rounded-xl shadow-lg p-8 text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-mainAccent mx-auto mb-4"></div>
           <p className="text-gray-600 text-lg">Kalender wordt geladen...</p>
         </div>
@@ -66,7 +66,7 @@ export default function Calendar() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
       {/* Header */}
-      <div className="bg-white shadow-sm border-b border-neutral-200">
+      <div className="bg-surface shadow-sm border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -97,7 +97,7 @@ export default function Calendar() {
                 }`}
               >
                 <span
-                  className={`inline-block h-4 w-4 transform rounded-full transition-transform bg-white ${
+                  className={`inline-block h-4 w-4 transform rounded-full transition-transform bg-surface ${
                     showArchive ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />

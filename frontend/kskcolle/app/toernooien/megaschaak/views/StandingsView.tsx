@@ -33,7 +33,7 @@ export function StandingsView({
 
   if (standings.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-12 text-center">
+      <div className="bg-surface rounded-lg shadow-md p-12 text-center">
         <Trophy className="h-16 w-16 text-gray-300 mx-auto mb-4" />
         <h3 className="text-xl font-semibold text-gray-700 mb-2">
           Nog geen teams
@@ -48,7 +48,7 @@ export function StandingsView({
   return (
     <div className="space-y-2 max-w-4xl mx-auto">
       {/* Leaderboard */}
-      <div className="bg-white rounded-lg shadow-md overflow-hidden">
+      <div className="bg-surface rounded-lg shadow-md overflow-hidden">
         <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-3 py-2">
           {/* Header row aligned like data rows: [rank][team info][stats] */}
           <div className="flex items-center gap-3">
@@ -94,7 +94,7 @@ export function StandingsView({
                         <Medal className="h-4 w-4 text-white" />
                       </div>
                     ) : index === 2 ? (
-                      <div className="w-8 h-8 bg-gradient-to-br from-yellow-700 to-yellow-900 rounded-full flex items-center justify-center">
+                      <div className="w-8 h-8 bg-gradient-to-br from-[#a16207] to-[#713f12] rounded-full flex items-center justify-center">
                         <Medal className="h-4 w-4 text-white" />
                       </div>
                     ) : (

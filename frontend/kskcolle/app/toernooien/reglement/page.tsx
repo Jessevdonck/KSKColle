@@ -66,7 +66,7 @@ export default function ReglementPage() {
               onClick={() => setActiveTab('intern')}
               className={`py-2 px-3 rounded-md text-sm font-medium transition-colors ${
                 activeTab === 'intern'
-                  ? 'bg-white text-mainAccent shadow-sm'
+                  ? 'bg-surface text-mainAccent shadow-sm'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -76,7 +76,7 @@ export default function ReglementPage() {
               onClick={() => setActiveTab('herfst')}
               className={`py-2 px-3 rounded-md text-sm font-medium transition-colors ${
                 activeTab === 'herfst'
-                  ? 'bg-white text-mainAccent shadow-sm'
+                  ? 'bg-surface text-mainAccent shadow-sm'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -86,7 +86,7 @@ export default function ReglementPage() {
               onClick={() => setActiveTab('lente')}
               className={`py-2 px-3 rounded-md text-sm font-medium transition-colors ${
                 activeTab === 'lente'
-                  ? 'bg-white text-mainAccent shadow-sm'
+                  ? 'bg-surface text-mainAccent shadow-sm'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -96,7 +96,7 @@ export default function ReglementPage() {
               onClick={() => setActiveTab('blitz')}
               className={`py-2 px-3 rounded-md text-sm font-medium transition-colors ${
                 activeTab === 'blitz'
-                  ? 'bg-white text-mainAccent shadow-sm'
+                  ? 'bg-surface text-mainAccent shadow-sm'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -106,7 +106,7 @@ export default function ReglementPage() {
               onClick={() => setActiveTab('zomer')}
               className={`py-2 px-3 rounded-md text-sm font-medium transition-colors ${
                 activeTab === 'zomer'
-                  ? 'bg-white text-mainAccent shadow-sm'
+                  ? 'bg-surface text-mainAccent shadow-sm'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -116,7 +116,7 @@ export default function ReglementPage() {
               onClick={() => setActiveTab('fide')}
               className={`py-2 px-3 rounded-md text-sm font-medium transition-colors ${
                 activeTab === 'fide'
-                  ? 'bg-white text-mainAccent shadow-sm'
+                  ? 'bg-surface text-mainAccent shadow-sm'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >

@@ -39,7 +39,7 @@ export default function SponsoringOVJK2025Page() {
                   />
                   <div className="absolute inset-0 bg-black/10"></div>
                   <div className="absolute bottom-3 left-3 right-3">
-                    <div className="bg-white/90 backdrop-blur-sm rounded-lg p-3">
+                    <div className="bg-surface/90 backdrop-blur-sm rounded-lg p-3">
                       <h2 className="text-lg font-bold text-textColor mb-1">Meer dan 100 jonge schakers</h2>
                       <p className="text-gray-600 text-sm">Wachtend op hun kans om te schitteren</p>
                     </div>

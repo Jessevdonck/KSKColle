@@ -398,7 +398,7 @@ export default function PuzzleSolvePage() {
       <div className="min-h-screen bg-gray-50 py-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
-          <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
+          <div className="bg-surface rounded-xl shadow-lg p-6 mb-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <Link href="/puzzels">
@@ -426,7 +426,7 @@ export default function PuzzleSolvePage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Chess board */}
             <div className="lg:col-span-2">
-              <div className="bg-white rounded-xl shadow-lg p-6">
+              <div className="bg-surface rounded-xl shadow-lg p-6">
                 <div className="flex justify-center mb-4">
                   {currentGame && (
                     <ChessBoard
@@ -462,7 +462,7 @@ export default function PuzzleSolvePage() {
 
             {/* Info panel */}
             <div className="lg:col-span-1 space-y-6">
-              <div className="bg-white rounded-xl shadow-lg p-6">
+              <div className="bg-surface rounded-xl shadow-lg p-6">
                 <h2 className="text-lg font-semibold text-gray-900 mb-4">Puzzel informatie</h2>
                 <div className="space-y-3 text-sm">
                   <div>
@@ -511,7 +511,7 @@ export default function PuzzleSolvePage() {
               </div>
 
               {/* Leaderboard */}
-              <div className="bg-white rounded-xl shadow-lg p-6">
+              <div className="bg-surface rounded-xl shadow-lg p-6">
                 <div className="mb-4">
                   <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                     <Trophy className="h-5 w-5 text-yellow-500" />

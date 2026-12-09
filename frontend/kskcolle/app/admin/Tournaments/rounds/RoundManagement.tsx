@@ -100,7 +100,7 @@ export default function RoundManagement({ tournament }: Props) {
 
   if (!T) {
     return (
-      <div className="bg-white rounded-xl shadow-lg p-8 text-center">
+      <div className="bg-surface rounded-xl shadow-lg p-8 text-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-4"></div>
         <p className="text-gray-600">Toernooi wordt geladen...</p>
       </div>
@@ -346,7 +346,7 @@ export default function RoundManagement({ tournament }: Props) {
   return (
     <div className="space-y-4">
       {/* Tournament Status */}
-      <div className="bg-white rounded-lg shadow-md overflow-hidden">
+      <div className="bg-surface rounded-lg shadow-md overflow-hidden">
         <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
           <h2 className="text-lg font-bold text-white flex items-center gap-2">
             <Trophy className="h-4 w-4" />
@@ -377,7 +377,7 @@ export default function RoundManagement({ tournament }: Props) {
 
       {/* Add Makeup Day (Oude systeem voor niet-Sevilla toernooien) */}
       {!isSevillaTournament && (
-        <div className="bg-white rounded-lg shadow-md overflow-hidden">
+        <div className="bg-surface rounded-lg shadow-md overflow-hidden">
           <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
             <h3 className="text-base font-bold text-white flex items-center gap-2">
               <Plus className="h-4 w-4" />
@@ -431,7 +431,7 @@ export default function RoundManagement({ tournament }: Props) {
                   </div>
                 </div>
                 <div className="flex space-x-2">
-                  <Button onClick={handleAddMakeup} disabled={creatingMD} className="bg-green-600 hover:bg-green-700">
+                  <Button onClick={handleAddMakeup} disabled={creatingMD} className="bg-green-600 hover:bg-[#15803d]">
                     {creatingMD ? (
                       <div className="flex items-center gap-2">
                         <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
@@ -462,7 +462,7 @@ export default function RoundManagement({ tournament }: Props) {
 
       {/* Add Makeup Round (Nieuwe systeem voor Sevilla toernooien) */}
       {isSevillaTournament && (
-        <div className="bg-white rounded-lg shadow-md overflow-hidden">
+        <div className="bg-surface rounded-lg shadow-md overflow-hidden">
           <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
             <h3 className="text-base font-bold text-white flex items-center gap-2">
               <Plus className="h-4 w-4" />
@@ -512,7 +512,7 @@ export default function RoundManagement({ tournament }: Props) {
                   </div>
                 </div>
                 <div className="flex space-x-2">
-                  <Button onClick={handleAddMakeupRound} disabled={creatingMakeupRound} className="bg-green-600 hover:bg-green-700">
+                  <Button onClick={handleAddMakeupRound} disabled={creatingMakeupRound} className="bg-green-600 hover:bg-[#15803d]">
                     {creatingMakeupRound ? (
                       <div className="flex items-center gap-2">
                         <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
@@ -601,10 +601,10 @@ export default function RoundManagement({ tournament }: Props) {
           </h3>
 
           {sortedRounds.map((round) => (
-            <div key={round.round_id} className="bg-white rounded-lg shadow-md overflow-hidden">
+            <div key={round.round_id} className="bg-surface rounded-lg shadow-md overflow-hidden">
               <div className={`px-4 py-2 ${
                 round.type === 'MAKEUP'
-                  ? 'bg-gradient-to-r from-yellow-700 to-yellow-800'
+                  ? 'bg-gradient-to-r from-[#a16207] to-[#854d0e]'
                   : round.is_sevilla_imported
                     ? 'bg-gradient-to-r from-mainAccent to-mainAccentDark'
                     : 'bg-gradient-to-r from-gray-500 to-gray-600'
@@ -632,13 +632,13 @@ export default function RoundManagement({ tournament }: Props) {
                               type="date"
                               value={editDate}
                               onChange={(e) => setEditDate(e.target.value)}
-                              className="text-black text-sm w-32"
+                              className="bg-white text-black text-sm w-32"
                             />
                             <Input
                               type="time"
                               value={editStartuur}
                               onChange={(e) => setEditStartuur(e.target.value)}
-                              className="text-black text-sm w-24"
+                              className="bg-white text-black text-sm w-24"
                             />
                             <Button
                               onClick={() => handleSaveRoundDate(round.round_id)}
@@ -794,7 +794,7 @@ export default function RoundManagement({ tournament }: Props) {
                             onClick={() => handleAddGameToRound(round.round_id)}
                             disabled={addingGame || !newGameSpeler1}
                             size="sm"
-                            className="bg-green-600 hover:bg-green-700"
+                            className="bg-green-600 hover:bg-[#15803d]"
                           >
                             {addingGame ? "..." : "Toevoegen"}
                           </Button>
@@ -891,7 +891,7 @@ export default function RoundManagement({ tournament }: Props) {
                                   : 'border-gray-300'
                               }`}>
                                 {selectedGames.has(game.game_id) && (
-                                  <div className="w-2 h-2 bg-white rounded-sm"></div>
+                                  <div className="w-2 h-2 bg-surface rounded-sm"></div>
                                 )}
                               </div>
                             )}
@@ -992,7 +992,7 @@ export default function RoundManagement({ tournament }: Props) {
       {/* Game Uitstellen Modal */}
       {postponingGame && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-          <div className="bg-white rounded-xl p-6 max-w-md w-full mx-4 my-4 max-h-[90vh] flex flex-col">
+          <div className="bg-surface rounded-xl p-6 max-w-md w-full mx-4 my-4 max-h-[90vh] flex flex-col">
             <h3 className="text-lg font-semibold mb-4 flex-shrink-0">Game Uitstellen</h3>
             <p className="text-gray-600 mb-4 flex-shrink-0">
               Selecteer naar welke inhaaldag je deze game wilt uitstellen:

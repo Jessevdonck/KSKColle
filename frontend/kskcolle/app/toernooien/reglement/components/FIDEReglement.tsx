@@ -22,7 +22,7 @@ export default function FIDEReglement() {
                 href="/pdf/FIDE_Reglement_2025.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-[#1d4ed8] transition-colors font-medium"
               >
                 <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -33,7 +33,7 @@ export default function FIDEReglement() {
           </div>
 
           {/* PDF Viewer */}
-          <div className="bg-white border border-gray-300 rounded-lg overflow-hidden shadow-lg">
+          <div className="bg-surface border border-gray-300 rounded-lg overflow-hidden shadow-lg">
             <div className="bg-gray-100 px-4 py-2 border-b border-gray-300">
               <h3 className="text-sm font-medium text-gray-700">FIDE Reglement 2025</h3>
             </div>
@@ -53,7 +53,7 @@ export default function FIDEReglement() {
         <h2 className="text-2xl font-bold text-gray-900 mb-4">Belangrijke FIDE Regels</h2>
         
         <div className="grid md:grid-cols-2 gap-6">
-          <div className="bg-white border border-gray-200 rounded-lg p-6">
+          <div className="bg-surface border border-gray-200 rounded-lg p-6">
             <h3 className="text-xl font-semibold text-gray-800 mb-3">🏁 Eindspel Regels</h3>
             <ul className="space-y-2 text-gray-700">
               <li>• <strong>50-zetten regel:</strong> Een partij is remise als er 50 zetten zijn gedaan zonder pionzet of slaan</li>
@@ -62,7 +62,7 @@ export default function FIDEReglement() {
             </ul>
           </div>
 
-          <div className="bg-white border border-gray-200 rounded-lg p-6">
+          <div className="bg-surface border border-gray-200 rounded-lg p-6">
             <h3 className="text-xl font-semibold text-gray-800 mb-3">⏰ Tijdcontrole</h3>
             <ul className="space-y-2 text-gray-700">
               <li>• <strong>Klassiek:</strong> 90 minuten + 30 seconden per zet</li>
@@ -71,7 +71,7 @@ export default function FIDEReglement() {
             </ul>
           </div>
 
-          <div className="bg-white border border-gray-200 rounded-lg p-6">
+          <div className="bg-surface border border-gray-200 rounded-lg p-6">
             <h3 className="text-xl font-semibold text-gray-800 mb-3">📝 Notatie</h3>
             <ul className="space-y-2 text-gray-700">
               <li>• <strong>Algebraïsche notatie:</strong> Standaard voor alle partijen</li>
@@ -80,7 +80,7 @@ export default function FIDEReglement() {
             </ul>
           </div>
 
-          <div className="bg-white border border-gray-200 rounded-lg p-6">
+          <div className="bg-surface border border-gray-200 rounded-lg p-6">
             <h3 className="text-xl font-semibold text-gray-800 mb-3">🚫 Verboden Gedrag</h3>
             <ul className="space-y-2 text-gray-700">
               <li>• <strong>Hulp van buitenaf:</strong> Geen advies tijdens partij</li>

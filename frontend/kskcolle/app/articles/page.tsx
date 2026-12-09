@@ -129,7 +129,7 @@ export default function ArticlesPage() {
                   placeholder="Zoek in artikels..."
                   value={filters.search}
                   onChange={(e) => handleFilterChange("search", e.target.value)}
-                  className="pl-9 bg-white"
+                  className="pl-9 bg-surface"
                 />
               </div>
 
@@ -138,7 +138,7 @@ export default function ArticlesPage() {
                   value={filters.published}
                   onValueChange={(value) => handleFilterChange("published", value)}
                 >
-                  <SelectTrigger className="w-full sm:w-40 bg-white">
+                  <SelectTrigger className="w-full sm:w-40 bg-surface">
                     <SelectValue placeholder="Alle statussen" />
                   </SelectTrigger>
                   <SelectContent>
@@ -170,7 +170,7 @@ export default function ArticlesPage() {
           {loading ? (
             <ArticlesSkeleton />
           ) : articles.length === 0 ? (
-            <div className="bg-white rounded-xl border border-neutral-200 shadow-sm p-8 text-center">
+            <div className="bg-surface rounded-xl border border-neutral-200 shadow-sm p-8 text-center">
               <Newspaper className="h-10 w-10 text-gray-300 mx-auto mb-2" />
               <h3 className="text-lg font-semibold mb-1">Geen artikels gevonden</h3>
               <p className="text-sm text-gray-600 mb-4">
@@ -209,7 +209,7 @@ export default function ArticlesPage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="bg-white"
+                className="bg-surface"
                 onClick={() => goToPage(Math.max(1, currentPage - 1))}
                 disabled={currentPage === 1}
                 aria-label="Vorige pagina"
@@ -224,7 +224,7 @@ export default function ArticlesPage() {
                   className={`h-9 min-w-9 px-3 rounded-md text-sm font-medium transition-colors ${
                     currentPage === i + 1
                       ? "bg-mainAccent text-white"
-                      : "bg-white border border-neutral-200 text-gray-700 hover:border-mainAccent hover:text-mainAccent"
+                      : "bg-surface border border-neutral-200 text-gray-700 hover:border-mainAccent hover:text-mainAccent"
                   }`}
                 >
                   {i + 1}
@@ -233,7 +233,7 @@ export default function ArticlesPage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="bg-white"
+                className="bg-surface"
                 onClick={() => goToPage(Math.min(totalPages, currentPage + 1))}
                 disabled={currentPage === totalPages}
                 aria-label="Volgende pagina"
@@ -275,7 +275,7 @@ function ArticleThumbnail({ article, sizes, priority = false }: { article: Artic
 
 function DraftBadge() {
   return (
-    <span className="absolute top-2 left-2 z-10 inline-flex items-center gap-1 rounded-full bg-gray-900/80 px-2 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
+    <span className="absolute top-2 left-2 z-10 inline-flex items-center gap-1 rounded-full bg-zinc-900/80 px-2 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
       <EyeOff className="h-3 w-3" />
       Concept
     </span>
@@ -286,7 +286,7 @@ function FeaturedArticleCard({ article, showStatus }: { article: Article; showSt
   return (
     <Link
       href={`/articles/${article.article_id}`}
-      className="group mb-4 grid overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-shadow hover:shadow-lg md:grid-cols-5"
+      className="group mb-4 grid overflow-hidden rounded-xl border border-neutral-200 bg-surface shadow-sm transition-shadow hover:shadow-lg md:grid-cols-5"
     >
       <div className="relative aspect-[16/9] md:aspect-auto md:min-h-[300px] md:col-span-3 overflow-hidden bg-neutral-100">
         {showStatus && !article.published && <DraftBadge />}
@@ -318,7 +318,7 @@ function ArticleCard({ article, showStatus }: { article: Article; showStatus: bo
   return (
     <Link
       href={`/articles/${article.article_id}`}
-      className="group flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg"
+      className="group flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-surface shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg"
     >
       <div className="relative aspect-[16/9] overflow-hidden bg-neutral-100">
         {showStatus && !article.published && <DraftBadge />}
@@ -357,7 +357,7 @@ function ArticleMeta({ article }: { article: Article }) {
 function ArticlesSkeleton() {
   return (
     <div className="animate-pulse">
-      <div className="mb-4 grid overflow-hidden rounded-xl border border-neutral-200 bg-white md:grid-cols-5">
+      <div className="mb-4 grid overflow-hidden rounded-xl border border-neutral-200 bg-surface md:grid-cols-5">
         <div className="aspect-[16/9] md:aspect-auto md:min-h-[300px] md:col-span-3 bg-neutral-200" />
         <div className="space-y-3 p-6 md:col-span-2">
           <div className="h-4 w-24 rounded bg-neutral-200" />
@@ -368,7 +368,7 @@ function ArticlesSkeleton() {
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {[...Array(6)].map((_, i) => (
-          <div key={i} className="overflow-hidden rounded-xl border border-neutral-200 bg-white">
+          <div key={i} className="overflow-hidden rounded-xl border border-neutral-200 bg-surface">
             <div className="aspect-[16/9] bg-neutral-200" />
             <div className="space-y-2 p-3.5">
               <div className="h-4 w-3/4 rounded bg-neutral-200" />

@@ -130,7 +130,7 @@ export default function PhotosPage() {
   if (error) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-white rounded-lg shadow-md p-6 text-center">
+        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
           <AlertTriangle className="h-9 w-9 text-red-500 mx-auto mb-2" />
           <h2 className="text-xl font-bold text-red-600 mb-2">Fout bij laden albums</h2>
           <p className="text-gray-600 text-sm">{error.message}</p>
@@ -142,7 +142,7 @@ export default function PhotosPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-white rounded-lg shadow-md p-6 text-center">
+        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-3"></div>
           <p className="text-gray-600 text-sm">Albums laden...</p>
         </div>
@@ -152,7 +152,7 @@ export default function PhotosPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
-      <div className="bg-white shadow-sm border-b border-neutral-200">
+      <div className="bg-surface shadow-sm border-b border-neutral-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center">
           <div className="bg-mainAccent/10 p-2 rounded-lg inline-flex mb-2">
             <Camera className="text-mainAccent" size={24} />

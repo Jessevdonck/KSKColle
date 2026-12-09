@@ -67,7 +67,7 @@ export default function EventCarousel({ events }: CarouselProps) {
 
   if (visibleEvents.length === 0) {
     return (
-      <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+      <div className="bg-surface rounded-xl shadow-lg overflow-hidden">
         <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-6 py-4">
           <h2 className="text-2xl font-bold text-white flex items-center gap-2">
             <Clock className="h-6 w-6" />
@@ -88,7 +88,7 @@ export default function EventCarousel({ events }: CarouselProps) {
   const displayedEvents = visibleEvents.slice(currentIndex, currentIndex + eventsPerPage)
 
   return (
-    <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+    <div className="bg-surface rounded-xl shadow-lg overflow-hidden">
       <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-6 py-4">
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-bold text-white flex items-center gap-2">
@@ -137,7 +137,7 @@ export default function EventCarousel({ events }: CarouselProps) {
                 <tr
                   key={`${event.id}-${index}`}
                   className={`border-b border-gray-100 hover:bg-gray-50 transition-colors ${
-                    index % 2 === 0 ? "bg-white" : "bg-gray-25"
+                    index % 2 === 0 ? "bg-surface" : "bg-gray-25"
                   }`}
                 >
                   {/* Datum */}

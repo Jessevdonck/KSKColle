@@ -119,7 +119,7 @@ export default function MegaschaakConfigForm({ tournamentId, tournamentName }: M
 
   if (error) {
     return (
-      <Card className="bg-white">
+      <Card className="bg-surface">
         <CardContent className="pt-6">
           <div className="text-red-500 text-center">
             <p>Fout bij laden van configuratie</p>
@@ -131,7 +131,7 @@ export default function MegaschaakConfigForm({ tournamentId, tournamentName }: M
 
   if (!config) {
     return (
-      <Card className="bg-white">
+      <Card className="bg-surface">
         <CardContent className="pt-6">
           <div className="text-center">
             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-mainAccent mx-auto mb-3"></div>
@@ -227,7 +227,7 @@ export default function MegaschaakConfigForm({ tournamentId, tournamentName }: M
   const hasChanges = JSON.stringify(config) !== JSON.stringify(data)
 
   return (
-    <Card className="bg-white">
+    <Card className="bg-surface">
       <CardHeader>
         <div className="flex items-center gap-2">
           <Calculator className="h-5 w-5 text-mainAccent" />

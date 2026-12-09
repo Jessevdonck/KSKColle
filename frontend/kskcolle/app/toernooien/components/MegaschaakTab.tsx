@@ -231,7 +231,7 @@ export default function MegaschaakTab({ tournamentId, tournamentName, megaschaak
 
     if (standings.length === 0) {
       return (
-        <div className="bg-white rounded-lg shadow-md p-12 text-center">
+        <div className="bg-surface rounded-lg shadow-md p-12 text-center">
           <Trophy className="h-10 w-10 text-gray-300 mx-auto mb-3" />
           <h3 className="text-xl font-semibold text-gray-700 mb-2">Nog geen teams</h3>
           <p className="text-gray-500">Er zijn nog geen teams aangemaakt voor dit toernooi.</p>
@@ -243,7 +243,7 @@ export default function MegaschaakTab({ tournamentId, tournamentName, megaschaak
       <div className="space-y-6">
         
 
-        <div className="bg-white rounded-lg shadow-md overflow-hidden">
+        <div className="bg-surface rounded-lg shadow-md overflow-hidden">
           <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-6 py-4">
             <h2 className="text-xl font-bold text-white flex items-center gap-2">
               <Trophy className="h-5 w-5" />
@@ -262,7 +262,7 @@ export default function MegaschaakTab({ tournamentId, tournamentName, megaschaak
                       ? 'bg-gray-50 border-gray-300'
                       : index === 2
                       ? 'bg-yellow-50/60 border-yellow-200'
-                      : 'bg-white border-gray-200'
+                      : 'bg-surface border-gray-200'
                   }`}
                 >
                   <div className="flex items-center gap-4">
@@ -272,7 +272,7 @@ export default function MegaschaakTab({ tournamentId, tournamentName, megaschaak
                         : index === 1
                         ? 'bg-gray-400'
                         : index === 2
-                        ? 'bg-yellow-800'
+                        ? 'bg-[#854d0e]'
                         : 'bg-gray-300'
                     }`}>
                       {index + 1}
@@ -316,7 +316,7 @@ export default function MegaschaakTab({ tournamentId, tournamentName, megaschaak
           </div>
           <div>
             <h2 className="text-2xl font-bold">Megaschaak</h2>
-            <p className="text-purple-100">Stel je fantasy team samen!</p>
+            <p className="text-white/90">Stel je fantasy team samen!</p>
           </div>
         </div>
 
@@ -349,7 +349,7 @@ export default function MegaschaakTab({ tournamentId, tournamentName, megaschaak
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Speler Selectie */}
-        <div className="bg-white rounded-lg shadow-md p-6">
+        <div className="bg-surface rounded-lg shadow-md p-6">
           <div className="mb-4">
             <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
               <Search className="h-5 w-5 text-mainAccent" />
@@ -390,7 +390,7 @@ export default function MegaschaakTab({ tournamentId, tournamentName, megaschaak
                           selected
                             ? 'bg-mainAccent/10 border-mainAccent/30'
                             : canAdd
-                            ? 'bg-white border-gray-200 hover:border-mainAccent/30 hover:shadow-sm'
+                            ? 'bg-surface border-gray-200 hover:border-mainAccent/30 hover:shadow-sm'
                             : 'bg-gray-50 border-gray-200 opacity-50'
                         }`}
                       >
@@ -439,7 +439,7 @@ export default function MegaschaakTab({ tournamentId, tournamentName, megaschaak
         </div>
 
         {/* Jouw Team */}
-        <div className="bg-white rounded-lg shadow-md p-6">
+        <div className="bg-surface rounded-lg shadow-md p-6">
           <div className="mb-4">
             <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
               <Trophy className="h-5 w-5 text-mainAccent" />

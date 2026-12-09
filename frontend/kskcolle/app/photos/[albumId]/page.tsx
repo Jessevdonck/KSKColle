@@ -106,7 +106,7 @@ export default function PhotoAlbumPage() {
   if (!albumId) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-white rounded-lg shadow-md p-6 text-center">
+        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-3"></div>
           <p className="text-gray-600 text-sm">Album laden...</p>
         </div>
@@ -126,7 +126,7 @@ export default function PhotoAlbumPage() {
               </Button>
             </Link>
 
-            <div className="bg-white rounded-lg shadow-md p-6 text-center max-w-md mx-auto">
+            <div className="bg-surface rounded-lg shadow-md p-6 text-center max-w-md mx-auto">
               <AlertTriangle className="h-9 w-9 text-red-500 mx-auto mb-2" />
               <h2 className="text-xl font-bold text-red-600 mb-2">Fout bij laden album</h2>
               <p className="text-gray-600 text-sm">{error.message}</p>
@@ -149,7 +149,7 @@ export default function PhotoAlbumPage() {
               </Button>
             </Link>
 
-            <div className="bg-white rounded-lg shadow-md p-6 text-center max-w-md mx-auto">
+            <div className="bg-surface rounded-lg shadow-md p-6 text-center max-w-md mx-auto">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-3"></div>
               <p className="text-gray-600 text-sm">Foto&apos;s laden...</p>
             </div>

@@ -352,7 +352,7 @@ export default function AdminCreateTeamDialog({
                   {selectedPlayers.map((player, index) => (
                     <div
                       key={player.user_id}
-                      className="flex items-center justify-between p-2 bg-white border border-mainAccent/30 rounded-lg shadow-sm"
+                      className="flex items-center justify-between p-2 bg-surface border border-mainAccent/30 rounded-lg shadow-sm"
                     >
                       <div className="flex items-center gap-2 flex-1 min-w-0">
                         <div className="bg-mainAccent text-white rounded-full w-6 h-6 flex items-center justify-center font-bold text-xs flex-shrink-0">
@@ -461,7 +461,7 @@ export default function AdminCreateTeamDialog({
                                 : isReserve
                                 ? 'bg-blue-50 border-blue-300'
                                 : canAdd || (isReserveCandidate && !reservePlayer)
-                                ? 'bg-white hover:shadow-sm border-gray-200'
+                                ? 'bg-surface hover:shadow-sm border-gray-200'
                                 : 'bg-gray-50 border-gray-200 opacity-50'
                             }`}
                           >

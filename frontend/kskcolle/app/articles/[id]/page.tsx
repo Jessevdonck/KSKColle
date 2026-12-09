@@ -188,21 +188,21 @@ export default function ArticleDetailPage() {
         .article-content h1 {
           font-size: 2rem !important;
           font-weight: bold !important;
-          color: #111827 !important;
+          color: rgb(var(--gray-900)) !important;
           margin: 1.5rem 0 1rem 0 !important;
           line-height: 1.2 !important;
         }
         .article-content h2 {
           font-size: 1.5rem !important;
           font-weight: bold !important;
-          color: #111827 !important;
+          color: rgb(var(--gray-900)) !important;
           margin: 1.25rem 0 0.875rem 0 !important;
           line-height: 1.3 !important;
         }
         .article-content h3 {
           font-size: 1.25rem !important;
           font-weight: bold !important;
-          color: #111827 !important;
+          color: rgb(var(--gray-900)) !important;
           margin: 1rem 0 0.75rem 0 !important;
           line-height: 1.4 !important;
         }
@@ -227,8 +227,8 @@ export default function ArticleDetailPage() {
           list-style-type: decimal !important;
         }
         .article-content blockquote {
-          border-left: 4px solid #d1d5db !important;
-          background-color: #f9fafb !important;
+          border-left: 4px solid rgb(var(--gray-300)) !important;
+          background-color: rgb(var(--gray-50)) !important;
           padding: 1rem 1.5rem !important;
           margin: 1.5rem 0 !important;
           border-radius: 0 0.375rem 0.375rem 0 !important;

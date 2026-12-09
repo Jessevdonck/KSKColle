@@ -4,7 +4,7 @@ import { Info, BookOpen, Award, Users } from "lucide-react"
 export default function YouthInfo() {
   return (
     <section>
-      <div className="bg-white rounded-lg shadow-md overflow-hidden">
+      <div className="bg-surface rounded-lg shadow-md overflow-hidden">
         <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
           <h2 className="text-lg font-bold text-white flex items-center gap-2">
             <Info className="h-4 w-4" />
@@ -22,7 +22,7 @@ export default function YouthInfo() {
                   alt="Jeugdlokaal in Taverne De Graanmaat"
                   width={640}
                   height={360}
-                  className="rounded-lg shadow-md w-full object-cover bg-white"
+                  className="rounded-lg shadow-md w-full object-cover bg-surface"
                 />
               </div>
             </div>

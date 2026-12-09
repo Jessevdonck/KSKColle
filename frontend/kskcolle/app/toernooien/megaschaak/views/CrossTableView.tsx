@@ -23,7 +23,7 @@ export function CrossTableView({
 
   if (!data.teams || data.teams.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-12 text-center">
+      <div className="bg-surface rounded-lg shadow-md p-12 text-center">
         <Table2 className="h-16 w-16 text-gray-300 mx-auto mb-4" />
         <h3 className="text-xl font-semibold text-gray-700 mb-2">
           Nog geen teams
@@ -52,7 +52,7 @@ export function CrossTableView({
   );
 
   return (
-    <div className="bg-white rounded-lg shadow-md overflow-hidden">
+    <div className="bg-surface rounded-lg shadow-md overflow-hidden">
       <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-3">
         <h2 className="text-xl font-bold text-white flex items-center gap-2">
           <Table2 className="h-5 w-5" />
@@ -68,7 +68,7 @@ export function CrossTableView({
           <thead>
             {/* Class headers */}
             <tr>
-              <th className="sticky left-0 z-20 bg-white border-b-2 border-mainAccent"></th>
+              <th className="sticky left-0 z-20 bg-surface border-b-2 border-mainAccent"></th>
               <th className="px-1.5 py-1.5 text-center bg-mainAccent/20 border-b-2 border-mainAccent font-bold text-mainAccent border-r border-mainAccent">
                 Totaal
               </th>
@@ -156,13 +156,13 @@ export function CrossTableView({
             {teams.map((team: any, idx: number) => (
               <tr
                 key={team.team_id}
-                className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}
+                className={idx % 2 === 0 ? "bg-surface" : "bg-gray-50"}
               >
                 <td
                   className="sticky left-0 z-10 px-2 py-2 font-semibold text-gray-800 border-r-2 border-gray-300 text-xs whitespace-nowrap"
                   style={{
                     backgroundColor:
-                      idx % 2 === 0 ? "white" : "rgb(249, 250, 251)",
+                      idx % 2 === 0 ? "rgb(var(--surface))" : "rgb(var(--gray-50))",
                   }}
                 >
                   <div>{team.team_name}</div>
@@ -191,8 +191,8 @@ export function CrossTableView({
                   style={{
                     backgroundColor:
                       idx % 2 === 0
-                        ? "rgb(249, 250, 251)"
-                        : "rgb(243, 244, 246)",
+                        ? "rgb(var(--gray-50))"
+                        : "rgb(var(--gray-100))",
                   }}
                 >
                   {team.gamesPlayed ?? 0}

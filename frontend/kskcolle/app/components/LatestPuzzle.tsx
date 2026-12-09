@@ -371,7 +371,7 @@ export default function LatestPuzzle() {
   }
 
   return (
-    <section id="puzzel" className="bg-white py-16">
+    <section id="puzzel" className="bg-surface py-16">
       <div className="container mx-auto px-4">
         <div className="max-w-6xl mx-auto">
           {/* Header */}
@@ -453,7 +453,7 @@ export default function LatestPuzzle() {
             </div>
 
             {/* Leaderboard Card */}
-            <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-200 h-full flex flex-col">
+            <div className="bg-surface rounded-xl shadow-lg p-6 border border-gray-200 h-full flex flex-col">
               <div className="mb-4">
                 <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                   <Trophy className="h-5 w-5 text-yellow-500" />

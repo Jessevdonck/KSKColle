@@ -114,7 +114,7 @@ const CalendarEventList: React.FC<CalendarEventListProps> = ({
         <Button
           onClick={onAddEvent}
           size="sm"
-          className="bg-white text-mainAccent hover:bg-white/90 transition-colors flex-shrink-0"
+          className="bg-surface text-mainAccent hover:bg-surface/90 transition-colors flex-shrink-0"
         >
           <Plus className="h-4 w-4 mr-1.5" />
           Nieuw Evenement
@@ -131,7 +131,7 @@ const CalendarEventList: React.FC<CalendarEventListProps> = ({
           className={`flex items-center gap-2 text-sm text-gray-700 ${isAutoPastEvents ? 'cursor-not-allowed opacity-60' : ''}`}
         >
           <span className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${showPastEvents ? 'bg-mainAccent' : 'bg-gray-300'}`}>
-            <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${showPastEvents ? 'translate-x-5' : 'translate-x-1'}`} />
+            <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform ${showPastEvents ? 'translate-x-5' : 'translate-x-1'}`} />
           </span>
           <History className="h-3.5 w-3.5 text-gray-500 flex-shrink-0" />
           Toon afgelopen
@@ -145,7 +145,7 @@ const CalendarEventList: React.FC<CalendarEventListProps> = ({
           <button
             type="button"
             onClick={() => setShowYouth(false)}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded-full transition-colors ${!showYouth ? 'bg-white text-mainAccent shadow-sm' : 'text-gray-500'}`}
+            className={`flex items-center gap-1 px-2.5 py-1 rounded-full transition-colors ${!showYouth ? 'bg-surface text-mainAccent shadow-sm' : 'text-gray-500'}`}
           >
             <User className="h-3.5 w-3.5" />
             Normaal
@@ -153,7 +153,7 @@ const CalendarEventList: React.FC<CalendarEventListProps> = ({
           <button
             type="button"
             onClick={() => setShowYouth(true)}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded-full transition-colors ${showYouth ? 'bg-white text-mainAccent shadow-sm' : 'text-gray-500'}`}
+            className={`flex items-center gap-1 px-2.5 py-1 rounded-full transition-colors ${showYouth ? 'bg-surface text-mainAccent shadow-sm' : 'text-gray-500'}`}
           >
             <Users className="h-3.5 w-3.5" />
             Jeugd
@@ -167,7 +167,7 @@ const CalendarEventList: React.FC<CalendarEventListProps> = ({
           <Filter className="h-4 w-4 text-gray-400 flex-shrink-0" />
 
           <Select value={typeFilter} onValueChange={setTypeFilter}>
-            <SelectTrigger className="h-8 w-36 text-xs bg-white">
+            <SelectTrigger className="h-8 w-36 text-xs bg-surface">
               <SelectValue placeholder="Filter op type" />
             </SelectTrigger>
             <SelectContent>
@@ -181,7 +181,7 @@ const CalendarEventList: React.FC<CalendarEventListProps> = ({
           </Select>
 
           <Select value={monthFilter} onValueChange={setMonthFilter}>
-            <SelectTrigger className="h-8 w-36 text-xs bg-white">
+            <SelectTrigger className="h-8 w-36 text-xs bg-surface">
               <SelectValue placeholder="Filter op maand" />
             </SelectTrigger>
             <SelectContent>
@@ -195,7 +195,7 @@ const CalendarEventList: React.FC<CalendarEventListProps> = ({
           </Select>
 
           <Select value={yearFilter} onValueChange={setYearFilter}>
-            <SelectTrigger className="h-8 w-28 text-xs bg-white">
+            <SelectTrigger className="h-8 w-28 text-xs bg-surface">
               <SelectValue placeholder="Filter op jaar" />
             </SelectTrigger>
             <SelectContent>
@@ -214,7 +214,7 @@ const CalendarEventList: React.FC<CalendarEventListProps> = ({
 
   if (!events || events.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow-md overflow-hidden">
+      <div className="bg-surface rounded-lg shadow-md overflow-hidden">
         {header("Geen evenementen gevonden")}
         <div className="p-4 text-center">
           <div className="bg-mainAccent/10 rounded-full w-10 h-10 flex items-center justify-center mx-auto mb-2">
@@ -229,7 +229,7 @@ const CalendarEventList: React.FC<CalendarEventListProps> = ({
 
   return (
     <div className="space-y-3">
-      <div className="bg-white rounded-lg shadow-md overflow-hidden">
+      <div className="bg-surface rounded-lg shadow-md overflow-hidden">
         {header(
           `${events.length} ${events.length === 1 ? 'evenement' : 'evenementen'} ${showPastEvents ? '(inclusief afgelopen)' : '(toekomstig)'}`
         )}
@@ -302,7 +302,7 @@ const CalendarEventList: React.FC<CalendarEventListProps> = ({
                   <tr
                     key={event.event_id}
                     className={`border-b border-neutral-100 transition-all hover:bg-mainAccent/5 ${
-                      index % 2 === 0 ? "bg-white" : "bg-neutral-50/50"
+                      index % 2 === 0 ? "bg-surface" : "bg-neutral-50/50"
                     } ${isPast ? "opacity-60" : ""}`}
                   >
                     <td className="p-2">

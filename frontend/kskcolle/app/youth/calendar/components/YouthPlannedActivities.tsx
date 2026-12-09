@@ -73,7 +73,7 @@ const YouthPlannedActivities = () => {
   if (error) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-white rounded-lg shadow-md p-6 text-center">
+        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
           <AlertTriangle className="h-9 w-9 text-red-500 mx-auto mb-2" />
           <h2 className="text-xl font-bold text-red-600 mb-2">Fout bij laden van jeugd activiteiten</h2>
           <p className="text-gray-600 text-sm">Er is een probleem opgetreden bij het ophalen van de jeugd activiteiten.</p>
@@ -85,7 +85,7 @@ const YouthPlannedActivities = () => {
   if (!events) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-white rounded-lg shadow-md p-6 text-center">
+        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-3"></div>
           <p className="text-gray-600 text-base">Jeugd activiteiten worden geladen...</p>
         </div>
@@ -158,7 +158,7 @@ const YouthPlannedActivities = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
       {/* Header */}
-      <div className="bg-white shadow-sm border-b border-neutral-200">
+      <div className="bg-surface shadow-sm border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-3">
           <div className="flex flex-col items-center gap-3">
             <div className="text-center">
@@ -184,7 +184,7 @@ const YouthPlannedActivities = () => {
                 }`}
               >
                 <span
-                  className={`inline-block h-4 w-4 transform rounded-full transition-transform bg-white ${
+                  className={`inline-block h-4 w-4 transform rounded-full transition-transform bg-surface ${
                     showArchive ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />
@@ -220,7 +220,7 @@ const YouthPlannedActivities = () => {
           )}
         </div>
 
-        <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+        <div className="bg-surface rounded-xl shadow-lg overflow-hidden">
           {/* Stats */}
           <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-3 rounded-t-xl">
             <div className="flex items-center justify-between">
@@ -252,7 +252,7 @@ const YouthPlannedActivities = () => {
           ) : (
             <div className="space-y-0">
               {monthEntries.map(([monthKey, { monthName, events: monthEvents }], index) => (
-                <div key={monthKey} className={`bg-white shadow-md overflow-hidden ${index === 0 ? 'rounded-t-lg' : ''} ${index === monthEntries.length - 1 ? 'rounded-b-lg' : ''}`}>
+                <div key={monthKey} className={`bg-surface shadow-md overflow-hidden ${index === 0 ? 'rounded-t-lg' : ''} ${index === monthEntries.length - 1 ? 'rounded-b-lg' : ''}`}>
                   {/* Month Header */}
                   <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-3 py-2">
                     <h2 className="text-lg font-bold text-white flex items-center gap-2">
@@ -290,7 +290,7 @@ const YouthPlannedActivities = () => {
                         <tr
                           key={event.event_id}
                           className={`border-b border-neutral-200 transition-all hover:bg-mainAccent/5 ${
-                            index % 2 === 0 ? "bg-white" : "bg-neutral-50/30"
+                            index % 2 === 0 ? "bg-surface" : "bg-neutral-50/30"
                           }`}
                         >
                           {/* Datum & Tijd */}

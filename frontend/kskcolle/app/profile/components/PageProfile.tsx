@@ -176,7 +176,7 @@ export default function PlayerProfile() {
               {periodElo.length + periodBlitz.length > 0 ? (
                 <EloHistoryChart history={periodElo} blitzHistory={periodBlitz} compact />
               ) : (
-                <div className="flex h-full items-center justify-center rounded-lg border border-border/50 bg-white p-4 text-sm text-muted-foreground">
+                <div className="flex h-full items-center justify-center rounded-lg border border-border/50 bg-surface p-4 text-sm text-muted-foreground">
                   {(eloHistory?.length ?? 0) + (blitzHistory?.length ?? 0) > 0
                     ? "Geen ratingdata in deze periode."
                     : "Nog geen ratinghistoriek."}

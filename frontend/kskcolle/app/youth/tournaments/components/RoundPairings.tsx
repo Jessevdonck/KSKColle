@@ -146,7 +146,7 @@ export default function RoundPairings({ round, tournament, allRounds }: RoundPai
         getScore={hasScores ? getPlayerScore : null}
       />
 
-      <div className="hidden sm:block bg-white rounded-lg border border-neutral-200 shadow-sm overflow-hidden">
+      <div className="hidden sm:block bg-surface rounded-lg border border-neutral-200 shadow-sm overflow-hidden">
         <table className="w-full">
           <thead>
             <tr className="bg-gradient-to-r from-mainAccent to-mainAccentDark text-white">
@@ -169,7 +169,7 @@ export default function RoundPairings({ round, tournament, allRounds }: RoundPai
               <tr
                 key={game.game_id}
                 className={`border-b border-neutral-100 ${
-                  index % 2 === 0 ? "bg-white" : "bg-neutral-50/50"
+                  index % 2 === 0 ? "bg-surface" : "bg-neutral-50/50"
                 } hover:bg-mainAccent/5 transition-colors`}
               >
                 <td className="px-2 py-1">
@@ -177,7 +177,7 @@ export default function RoundPairings({ round, tournament, allRounds }: RoundPai
                     href={`/profile/${createUrlFriendlyName(game.speler1.voornaam, game.speler1.achternaam)}`}
                     className="font-medium text-textColor hover:text-mainAccent transition-colors flex items-center gap-2 group text-sm whitespace-nowrap"
                   >
-                    <div className="w-6 h-6 bg-white border-2 border-neutral-300 rounded-full flex items-center justify-center text-xs font-bold group-hover:border-mainAccent transition-colors">
+                    <div className="w-6 h-6 bg-white text-zinc-800 border-2 border-zinc-300 rounded-full flex items-center justify-center text-xs font-bold group-hover:border-mainAccent transition-colors">
                       W
                     </div>
                     <span>{`${game.speler1.voornaam} ${game.speler1.achternaam}`}</span>
@@ -210,7 +210,7 @@ export default function RoundPairings({ round, tournament, allRounds }: RoundPai
                       href={`/profile/${createUrlFriendlyName(game.speler2.voornaam, game.speler2.achternaam)}`}
                       className="font-medium text-textColor hover:text-mainAccent transition-colors flex items-center gap-2 group text-sm whitespace-nowrap"
                     >
-                      <div className="w-6 h-6 bg-gray-800 border-2 border-gray-600 rounded-full flex items-center justify-center text-xs font-bold text-white group-hover:border-mainAccent transition-colors">
+                      <div className="w-6 h-6 bg-zinc-800 border-2 border-zinc-600 rounded-full flex items-center justify-center text-xs font-bold text-white group-hover:border-mainAccent transition-colors">
                         Z
                       </div>
                       <span>{`${game.speler2.voornaam} ${game.speler2.achternaam}`}</span>

@@ -34,7 +34,7 @@ export function PopularPlayersView({
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-md overflow-hidden">
+    <div className="bg-surface rounded-lg shadow-md overflow-hidden">
       <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2">
         <h2 className="text-lg font-bold text-white flex items-center gap-2">
           <Star className="h-4 w-4" />

@@ -166,7 +166,7 @@ export default function LidgeldManagement({ embedded = false, onLidgeldUpdated }
   if (error) {
     return (
       <div className={embedded ? "py-6" : "min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center"}>
-        <div className="bg-white rounded-lg shadow-md p-6 text-center">
+        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
           <div className="bg-red-100 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-2">
             <Users className="h-6 w-6 text-red-500" />
           </div>
@@ -185,7 +185,7 @@ export default function LidgeldManagement({ embedded = false, onLidgeldUpdated }
     <div className={shellClass}>
       <div className={embedded ? "" : "max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4"}>
         {!embedded && (
-          <div className="bg-white shadow-sm border-b border-neutral-200 rounded-lg mb-4">
+          <div className="bg-surface shadow-sm border-b border-neutral-200 rounded-lg mb-4">
             <div className="px-4 py-3">
               <div className="flex items-center gap-2.5">
                 <div className="bg-mainAccent/10 p-2 rounded-lg">
@@ -200,7 +200,7 @@ export default function LidgeldManagement({ embedded = false, onLidgeldUpdated }
           </div>
         )}
 
-        <div className="bg-white rounded-lg shadow-md p-4 mb-4">
+        <div className="bg-surface rounded-lg shadow-md p-4 mb-4">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="flex-1">
               <Label htmlFor="search" className="text-sm font-medium text-gray-700 mb-2 block">
@@ -460,7 +460,7 @@ function LidgeldEditModal({ user, onClose, onSave }: {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-surface rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="p-4">
           <h2 className="text-lg font-bold mb-3">Lidgeld bewerken - {user.voornaam} {user.achternaam}</h2>
 

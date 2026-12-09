@@ -57,7 +57,7 @@ const columnOf = (category: Category, className?: string | null): string => {
 const bucketToCategory = (bucket: string): Category =>
   bucket === "snelschaak" ? "blitz" : (["herfst", "lente", "zomer"].includes(bucket) ? bucket : "overige") as Category
 
-const MEDAL: Record<number, string> = { 1: "bg-yellow-400 text-yellow-950", 2: "bg-gray-300 text-gray-800", 3: "bg-amber-700 text-white" }
+const MEDAL: Record<number, string> = { 1: "bg-yellow-400 text-[#422006]", 2: "bg-[#d1d5db] text-[#1f2937]", 3: "bg-[#b45309] text-white" }
 
 /**
  * Palmares als tabel: per jaar een rij, per competitie een kolom (Lentecompetitie per klasse),
@@ -151,7 +151,7 @@ export default function Palmares({
   const th = "border-b border-l border-gray-200 px-1.5 py-1 text-center text-[11px] font-semibold text-gray-700"
 
   return (
-    <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-lg border border-gray-200 bg-surface shadow-sm">
       <div className="flex items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 px-4 py-2.5">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-800">
           <Trophy className="h-4 w-4 text-mainAccent" />
@@ -191,7 +191,7 @@ export default function Palmares({
               const row = table.get(jaar)!
               const cols = [...(showHerfst ? ["herfst"] : []), ...lenteCols, ...other.map((c) => c.key)]
               return (
-                <tr key={jaar} className={i % 2 === 0 ? "bg-white" : "bg-gray-50/60"}>
+                <tr key={jaar} className={i % 2 === 0 ? "bg-surface" : "bg-gray-50/60"}>
                   <td className="border-b border-gray-100 px-2 py-1 font-semibold tabular-nums text-gray-700">{jaar}</td>
                   {cols.map((col) => (
                     <td key={col} className="border-b border-l border-gray-100 px-1 py-1 text-center">

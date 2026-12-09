@@ -273,7 +273,7 @@ export default function SchaaklessenPage() {
                        const instructorInfo = getInstructorInfo(lesson)
                        
                        return (
-                         <div key={lesson.event_id} className={`bg-white border-t border-r border-b border-gray-200 rounded-lg p-3 hover:shadow-md transition-all ${
+                         <div key={lesson.event_id} className={`bg-surface border-t border-r border-b border-gray-200 rounded-lg p-3 hover:shadow-md transition-all ${
                            instructorInfo.type === 'tom' ? 'border-l-4 border-l-blue-400' :
                            instructorInfo.type === 'bruno' ? 'border-l-4 border-l-green-400' :
                            'border-l-4 border-l-gray-400'
@@ -376,7 +376,7 @@ export default function SchaaklessenPage() {
           <div className="relative max-w-4xl max-h-full">
             <button
               onClick={() => setSelectedImage(null)}
-              className="absolute top-4 right-4 bg-white rounded-full p-2 hover:bg-gray-100 transition-colors z-10"
+              className="absolute top-4 right-4 bg-surface rounded-full p-2 hover:bg-gray-100 transition-colors z-10"
             >
               <X className="h-6 w-6 text-gray-600" />
             </button>

@@ -123,7 +123,7 @@ const PlannedActivities = () => {
   if (error) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-white rounded-lg shadow-md p-6 text-center">
+        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
           <AlertTriangle className="h-9 w-9 text-red-500 mx-auto mb-2" />
           <h2 className="text-xl font-bold text-red-600 mb-2">Fout bij laden van activiteiten</h2>
           <p className="text-gray-600 text-sm">Er is een probleem opgetreden bij het ophalen van de activiteiten.</p>
@@ -135,7 +135,7 @@ const PlannedActivities = () => {
   if (!events) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-white rounded-lg shadow-md p-6 text-center">
+        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-3"></div>
           <p className="text-gray-600 text-base">Activiteiten worden geladen...</p>
         </div>
@@ -204,7 +204,7 @@ const PlannedActivities = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
       {/* Header */}
-      <div className="bg-white shadow-sm border-b border-neutral-200">
+      <div className="bg-surface shadow-sm border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -231,7 +231,7 @@ const PlannedActivities = () => {
                 }`}
               >
                 <span
-                  className={`inline-block h-4 w-4 transform rounded-full transition-transform bg-white ${
+                  className={`inline-block h-4 w-4 transform rounded-full transition-transform bg-surface ${
                     showArchive ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />
@@ -249,7 +249,7 @@ const PlannedActivities = () => {
       <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4">
         {/* Filters */}
         <div className="mb-3">
-          <div className="bg-white rounded-lg shadow-md p-3">
+          <div className="bg-surface rounded-lg shadow-md p-3">
             <div className="flex flex-col lg:flex-row gap-3">
               {/* Search Field */}
               <div className="flex-1">
@@ -283,7 +283,7 @@ const PlannedActivities = () => {
                 </button>
                 
                 {isTypeDropdownOpen && (
-                  <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                  <div className="absolute z-10 mt-1 w-full bg-surface border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
                     {eventTypes.map((type) => (
                       <label
                         key={type.value}
@@ -329,7 +329,7 @@ const PlannedActivities = () => {
         </div>
 
         {filteredEvents.length === 0 ? (
-          <div className="bg-white rounded-lg shadow-md overflow-hidden">
+          <div className="bg-surface rounded-lg shadow-md overflow-hidden">
             <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-3">
               <h2 className="text-xl font-bold text-white flex items-center gap-2">
                 <Calendar className="h-5 w-5" />
@@ -357,7 +357,7 @@ const PlannedActivities = () => {
               const isExpanded = expandedMonths.has(monthKey)
               
               return (
-              <div key={monthKey} className="bg-white rounded-lg shadow-md overflow-hidden">
+              <div key={monthKey} className="bg-surface rounded-lg shadow-md overflow-hidden">
                 {/* Month Header - Clickable */}
                 <div 
                   className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-3 py-2 cursor-pointer hover:from-mainAccentDark hover:to-mainAccent transition-all"
@@ -409,7 +409,7 @@ const PlannedActivities = () => {
                         <tr
                           key={event.event_id}
                           className={`border-b border-neutral-200 transition-all hover:bg-mainAccent/5 ${
-                            index % 2 === 0 ? "bg-white" : "bg-neutral-50/30"
+                            index % 2 === 0 ? "bg-surface" : "bg-neutral-50/30"
                           }`}
                         >
                           {/* Datum & Tijd */}

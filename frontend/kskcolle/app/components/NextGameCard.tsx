@@ -65,7 +65,7 @@ export default function NextGameCard() {
       >
         {/* Bolletje in je eigen kleur */}
         <span
-          className={`h-3 w-3 shrink-0 rounded-full border border-white ${isWhite ? "bg-white" : "bg-gray-900"}`}
+          className={`h-3 w-3 shrink-0 rounded-full border border-white ${isWhite ? "bg-white" : "bg-zinc-900"}`}
           aria-label={isWhite ? "Wit" : "Zwart"}
         />
         <span className="min-w-0 flex-1">

@@ -228,7 +228,7 @@ export default function UserList({ users, onDelete, isDeleting = false, paginati
 
   if (!users.length) {
     return (
-      <div className="bg-white rounded-lg shadow-md overflow-hidden">
+      <div className="bg-surface rounded-lg shadow-md overflow-hidden">
         <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-3">
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
             <Users className="h-5 w-5" />
@@ -248,7 +248,7 @@ export default function UserList({ users, onDelete, isDeleting = false, paginati
 
   return (
     <>
-      <div className="bg-white rounded-lg shadow-md overflow-hidden">
+      <div className="bg-surface rounded-lg shadow-md overflow-hidden">
         <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-3">
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
             <Users className="h-5 w-5" />
@@ -459,7 +459,7 @@ export default function UserList({ users, onDelete, isDeleting = false, paginati
                   <tr
                     key={user.user_id}
                     className={`border-b border-neutral-100 transition-all hover:bg-mainAccent/5 ${
-                      index % 2 === 0 ? "bg-white" : "bg-neutral-50/50"
+                      index % 2 === 0 ? "bg-surface" : "bg-neutral-50/50"
                     }`}
                   >
                     <td className="p-3">
@@ -622,7 +622,7 @@ export default function UserList({ users, onDelete, isDeleting = false, paginati
 
       {/* Pagination - only show when not searching */}
       {pagination && pagination.totalPages > 1 && !searchTerm && (
-        <div className="bg-white rounded-lg shadow-md p-4">
+        <div className="bg-surface rounded-lg shadow-md p-4">
           <div className="flex items-center justify-between">
             <div className="text-sm text-gray-600">
               Pagina {pagination.currentPage} van {pagination.totalPages} 

@@ -128,7 +128,7 @@ const InstructorAutocomplete: React.FC<InstructorAutocompleteProps> = ({
         {showSuggestions && filteredUsers.length > 0 && (
           <div
             ref={suggestionsRef}
-            className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-48 overflow-y-auto"
+            className="absolute z-10 w-full mt-1 bg-surface border border-gray-200 rounded-md shadow-lg max-h-48 overflow-y-auto"
           >
             {filteredUsers.map((user) => (
               <button

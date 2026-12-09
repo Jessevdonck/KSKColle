@@ -108,7 +108,7 @@ export default function UitstappenManagement() {
   }
 
   return (
-    <div className="overflow-hidden rounded-lg bg-white shadow-md">
+    <div className="overflow-hidden rounded-lg bg-surface shadow-md">
       <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
         <div>
           <h2 className="flex items-center gap-2 text-lg font-bold text-white">

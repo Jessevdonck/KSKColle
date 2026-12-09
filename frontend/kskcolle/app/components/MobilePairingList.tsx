@@ -56,11 +56,11 @@ export default function MobilePairingList({
   className = "",
 }: MobilePairingListProps) {
   return (
-    <ul className={`bg-white rounded-lg border border-neutral-200 shadow-sm divide-y divide-neutral-100 overflow-hidden ${className}`}>
+    <ul className={`bg-surface rounded-lg border border-neutral-200 shadow-sm divide-y divide-neutral-100 overflow-hidden ${className}`}>
       {games.map((game, index) => (
         <li
           key={game.game_id}
-          className={`flex items-center gap-2 px-2 py-1.5 ${index % 2 === 0 ? "bg-white" : "bg-neutral-50/50"} ${
+          className={`flex items-center gap-2 px-2 py-1.5 ${index % 2 === 0 ? "bg-surface" : "bg-neutral-50/50"} ${
             onGameClick && game.speler2 ? "cursor-pointer active:bg-mainAccent/5" : ""
           }`}
           onClick={onGameClick && game.speler2 ? () => onGameClick(game, index + 1) : undefined}
@@ -117,7 +117,7 @@ function PlayerLine({
     <div className="flex items-center gap-1.5 text-sm leading-5">
       <span
         className={`h-2.5 w-2.5 shrink-0 rounded-full border ${
-          color === "white" ? "bg-white border-neutral-400" : "bg-gray-800 border-gray-800"
+          color === "white" ? "bg-white text-zinc-800 border-zinc-400" : "bg-zinc-800 text-white border-zinc-800"
         }`}
         aria-hidden
       />

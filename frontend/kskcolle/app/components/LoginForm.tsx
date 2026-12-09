@@ -113,10 +113,10 @@ export default function LoginForm({ onSuccess, onClose }: LoginFormProps) {
         </div>
       </div>
       <div className="flex justify-end space-x-2">
-        <Button className='text-textColor bg-neutral-50 hover:bg-mainAccent hover:text-neutral-50' type="button" onClick={handleCancel} data-cy="cancel-button">
+        <Button className='text-textColor bg-neutral-50 hover:bg-mainAccent hover:text-white' type="button" onClick={handleCancel} data-cy="cancel-button">
           Annuleer
         </Button>
-        <Button className='bg-mainAccent hover:bg-mainAccentDark text-neutral-50' type="submit" disabled={loading} data-cy="submit_button">
+        <Button className='bg-mainAccent hover:bg-mainAccentDark text-white' type="submit" disabled={loading} data-cy="submit_button">
           Log in
         </Button>
       </div>

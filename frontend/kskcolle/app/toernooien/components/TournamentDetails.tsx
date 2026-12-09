@@ -386,7 +386,7 @@ export default function TournamentDetails() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
       {/* Header */}
-      <div className="bg-white shadow-sm border-b border-neutral-200">
+      <div className="bg-surface shadow-sm border-b border-neutral-200">
         <div className="max-w-[90rem] mx-auto px-3 sm:px-8 lg:px-12 py-3">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div className="flex items-center gap-2">
@@ -445,7 +445,7 @@ export default function TournamentDetails() {
 
       {/* Class Tabs - Only show if tournament has multiple classes */}
       {hasMultipleClasses && (
-        <div className="bg-white border-b border-neutral-200">
+        <div className="bg-surface border-b border-neutral-200">
           <div className={isLentecompetitie ? "max-w-4xl mx-auto px-2" : "max-w-[90rem] mx-auto px-3 sm:px-8 lg:px-12"}>
             <div className="flex gap-2 overflow-x-auto py-2">
               {tournamentClasses.map((tournamentClass, index) => (
@@ -484,7 +484,7 @@ export default function TournamentDetails() {
       {/* For lentecompetitie: hide tabs completely (kruistabel is already shown, megaschaak is in class bar) */}
       {/* For other tournaments with megaschaak: show tabs if there's more than just "rounds" */}
       {(!isLentecompetitie && tournament.megaschaak_enabled) && (
-        <div className="hidden xl:block bg-white border-b border-neutral-200">
+        <div className="hidden xl:block bg-surface border-b border-neutral-200">
           <div className="max-w-[90rem] mx-auto px-3 sm:px-8 lg:px-12">
             <div className="flex gap-2">
               <button
@@ -535,7 +535,7 @@ export default function TournamentDetails() {
       {/* For lentecompetitie: hide tabs completely (kruistabel is already shown, megaschaak is in class bar) */}
       {/* For other tournaments with megaschaak: show tabs if there's more than just "rounds" */}
       {(!isLentecompetitie && tournament.megaschaak_enabled) && (
-        <div className="xl:hidden bg-white border-b border-neutral-200 sticky top-0 z-10">
+        <div className="xl:hidden bg-surface border-b border-neutral-200 sticky top-0 z-10">
           <div className="max-w-[90rem] mx-auto px-3 sm:px-6">
             <div className="flex gap-1">
               <button
@@ -614,7 +614,7 @@ export default function TournamentDetails() {
           <div className={`space-y-3 max-w-4xl mx-auto px-2 ${activeTab === 'megaschaak' ? 'hidden' : ''}`}>
             {/* Rounds & Makeup Days with Navigation - Only show on rounds tab */}
             <div className={`${activeTab === 'rounds' ? 'block' : 'hidden'}`}>
-              <div className="bg-white rounded-lg shadow-md overflow-hidden">
+              <div className="bg-surface rounded-lg shadow-md overflow-hidden">
                 <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-2 py-1.5">
                   <div className="flex items-center justify-between">
                     <h2 className="text-base font-bold text-white flex items-center gap-1.5">
@@ -655,7 +655,7 @@ export default function TournamentDetails() {
                           onClick={() => setCurrentIndex(index)}
                           className={`flex-shrink-0 px-1.5 py-0.5 rounded-full text-xs font-medium transition-colors ${
                             index === currentIndex
-                              ? "bg-white text-mainAccent"
+                              ? "bg-surface text-mainAccent"
                               : "bg-white/20 text-white hover:bg-white/30"
                           }`}
                         >
@@ -697,7 +697,7 @@ export default function TournamentDetails() {
 
             {/* Cross Table - Full width below rounds for Lentecompetitie, on rounds tab */}
             {activeTab === 'rounds' && (
-              <div className="bg-white rounded-lg shadow-md overflow-hidden">
+              <div className="bg-surface rounded-lg shadow-md overflow-hidden">
                 <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-2 py-1.5">
                   <h2 className="text-base font-bold text-white flex items-center gap-1.5">
                     <Users className="h-3.5 w-3.5" />
@@ -715,7 +715,7 @@ export default function TournamentDetails() {
           <div className={`grid grid-cols-1 xl:grid-cols-3 gap-3 max-w-7xl mx-auto px-0 sm:px-2 ${activeTab === 'megaschaak' ? 'hidden' : ''}`}>
             {/* Rounds & Makeup Days - op mobile eerst (order-1), op desktop links */}
             <div className={`xl:col-span-2 order-1 xl:order-1 ${activeTab === 'rounds' || activeTab === 'standings' ? 'block' : 'hidden xl:block'}`}>
-              <div className="bg-white rounded-lg shadow-md overflow-hidden">
+              <div className="bg-surface rounded-lg shadow-md overflow-hidden">
                 <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-2 py-1.5">
                   <div className="flex items-center justify-between">
                     <h2 className="text-base font-bold text-white flex items-center gap-1.5">
@@ -756,7 +756,7 @@ export default function TournamentDetails() {
                           onClick={() => setCurrentIndex(index)}
                           className={`flex-shrink-0 px-1.5 py-0.5 rounded-full text-xs font-medium transition-colors ${
                             index === currentIndex
-                              ? "bg-white text-mainAccent"
+                              ? "bg-surface text-mainAccent"
                               : "bg-white/20 text-white hover:bg-white/30"
                           }`}
                         >
@@ -798,7 +798,7 @@ export default function TournamentDetails() {
 
             {/* Standings - op mobile onder de rondes (order-2), compacter; op desktop rechts */}
             <div className={`xl:col-span-1 order-2 xl:order-2 ${activeTab === 'rounds' || activeTab === 'standings' ? 'block' : 'hidden xl:block'}`}>
-              <div className="bg-white rounded-lg shadow-md overflow-hidden">
+              <div className="bg-surface rounded-lg shadow-md overflow-hidden">
                 <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-2 py-1.5 sm:px-3 sm:py-2">
                   <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
                     <Trophy className="h-4 w-4" />
@@ -814,7 +814,7 @@ export default function TournamentDetails() {
             {/* Cross Table - Full width on separate crosstable tab for other tournaments */}
             {activeTab === 'crosstable' && (
               <div className="xl:col-span-3 order-3">
-                <div className="bg-white rounded-lg shadow-md overflow-hidden">
+                <div className="bg-surface rounded-lg shadow-md overflow-hidden">
                   <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-3 py-2">
                     <h2 className="text-lg font-bold text-white flex items-center gap-2">
                       <Users className="h-4 w-4" />

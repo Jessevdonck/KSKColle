@@ -198,7 +198,7 @@ export default function CrossTable({ tournament, rounds }: CrossTableProps) {
 
   if (standings.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-6">
+      <div className="bg-surface rounded-lg shadow-md p-6">
         <p className="text-gray-500 text-center">Geen spelers gevonden</p>
       </div>
     );
@@ -207,7 +207,7 @@ export default function CrossTable({ tournament, rounds }: CrossTableProps) {
   return (
     <div className="space-y-6">
       {/* Desktop Table */}
-      <div className="hidden md:block bg-white rounded-lg shadow-md overflow-hidden">
+      <div className="hidden md:block bg-surface rounded-lg shadow-md overflow-hidden">
         <div className="overflow-x-auto">
           <table
             className="border-collapse text-xs"
@@ -275,7 +275,7 @@ export default function CrossTable({ tournament, rounds }: CrossTableProps) {
                       >
                         <Link
                           href={`/profile/${createUrlFriendlyName(player.voornaam, player.achternaam)}`}
-                          className="hover:text-yellow-200 transition-colors inline-block"
+                          className="hover:text-[#fef08a] transition-colors inline-block"
                           title={`${player.voornaam} ${player.achternaam}`}
                         >
                           <span className="whitespace-nowrap">
@@ -295,7 +295,7 @@ export default function CrossTable({ tournament, rounds }: CrossTableProps) {
                 return (
                   <tr
                     key={player.user_id}
-                    className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}
+                    className={rowIndex % 2 === 0 ? "bg-surface" : "bg-gray-50"}
                   >
                     {/* Position number */}
                     <td
@@ -386,7 +386,7 @@ export default function CrossTable({ tournament, rounds }: CrossTableProps) {
       </div>
 
       {/* Mobile View - Full cross table with horizontal scroll */}
-      <div className="md:hidden bg-white rounded-lg shadow-md overflow-hidden">
+      <div className="md:hidden bg-surface rounded-lg shadow-md overflow-hidden">
         <div className="overflow-x-auto">
           <table
             className="border-collapse text-xs"
@@ -454,7 +454,7 @@ export default function CrossTable({ tournament, rounds }: CrossTableProps) {
                       >
                         <Link
                           href={`/profile/${createUrlFriendlyName(player.voornaam, player.achternaam)}`}
-                          className="hover:text-yellow-200 transition-colors inline-block"
+                          className="hover:text-[#fef08a] transition-colors inline-block"
                           title={`${player.voornaam} ${player.achternaam}`}
                         >
                           <span className="whitespace-nowrap">
@@ -474,7 +474,7 @@ export default function CrossTable({ tournament, rounds }: CrossTableProps) {
                 return (
                   <tr
                     key={player.user_id}
-                    className={rowIndex % 2 === 0 ? "bg-white" : "bg-gray-50"}
+                    className={rowIndex % 2 === 0 ? "bg-surface" : "bg-gray-50"}
                   >
                     {/* Position number */}
                     <td

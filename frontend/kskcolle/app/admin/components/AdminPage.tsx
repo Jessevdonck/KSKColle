@@ -117,7 +117,7 @@ const AdminPage = () => {
   if (!isClient) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-white rounded-xl shadow-lg p-8 text-center">
+        <div className="bg-surface rounded-xl shadow-lg p-8 text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-mainAccent mx-auto mb-4"></div>
           <p className="text-gray-600 text-lg">Dashboard wordt geladen...</p>
         </div>
@@ -128,7 +128,7 @@ const AdminPage = () => {
   if (!hasAccess) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-white rounded-lg shadow-md p-6 text-center max-w-sm">
+        <div className="bg-surface rounded-lg shadow-md p-6 text-center max-w-sm">
           <div className="bg-red-100 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
             <Shield className="h-6 w-6 text-red-500" />
           </div>
@@ -144,7 +144,7 @@ const AdminPage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
       {/* Header */}
-      <div className="bg-white shadow-sm border-b border-neutral-200">
+      <div className="bg-surface shadow-sm border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <div className="flex items-center gap-2.5">
             <div className="bg-mainAccent/10 p-2 rounded-lg">
@@ -162,7 +162,7 @@ const AdminPage = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
           {/* Tab Navigation */}
-          <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-2 mb-4">
+          <div className="bg-surface rounded-lg shadow-sm border border-neutral-200 p-2 mb-4">
             {/* Desktop Navigation */}
             <div className="hidden lg:block">
               <TabsList className="grid w-full gap-1.5 bg-transparent p-0" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
@@ -215,7 +215,7 @@ const AdminPage = () => {
 
           {/* Dashboard */}
           <TabsContent value="dashboard" className="mt-0">
-            <div className="bg-white rounded-lg shadow-md overflow-hidden">
+            <div className="bg-surface rounded-lg shadow-md overflow-hidden">
               <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
                 <h2 className="text-lg font-bold text-white flex items-center gap-2">
                   <BarChart3 className="h-4 w-4" />
@@ -294,7 +294,7 @@ const AdminPage = () => {
           </TabsContent>
           {currentUser && !isAdmin(currentUser) && (
             <TabsContent value="lidgeld" className="mt-0">
-              <div className="bg-white rounded-lg shadow-md p-6 text-center max-w-sm mx-auto">
+              <div className="bg-surface rounded-lg shadow-md p-6 text-center max-w-sm mx-auto">
                 <div className="bg-mainAccent/10 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-2">
                   <Euro className="h-6 w-6 text-mainAccent" />
                 </div>
@@ -316,7 +316,7 @@ const AdminPage = () => {
             <UitstappenManagement />
           </TabsContent>
           <TabsContent value="puzzles" className="mt-0">
-            <div className="bg-white rounded-lg shadow-md p-6 text-center max-w-sm mx-auto">
+            <div className="bg-surface rounded-lg shadow-md p-6 text-center max-w-sm mx-auto">
               <div className="bg-mainAccent/10 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-2">
                 <Puzzle className="h-6 w-6 text-mainAccent" />
               </div>

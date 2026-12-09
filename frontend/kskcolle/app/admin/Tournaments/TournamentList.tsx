@@ -198,7 +198,7 @@ export default function TournamentList({ onSelectTournament }: TournamentListPro
 
   if (error) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-6 text-center">
+      <div className="bg-surface rounded-lg shadow-md p-6 text-center">
         <AlertTriangle className="h-9 w-9 text-red-500 mx-auto mb-2" />
         <h3 className="text-base font-semibold text-red-700 mb-1">Fout bij laden van toernooien</h3>
         <p className="text-red-600 text-sm">Probeer de pagina opnieuw te laden.</p>
@@ -208,7 +208,7 @@ export default function TournamentList({ onSelectTournament }: TournamentListPro
 
   if (!tournaments) {
     return (
-      <div className="bg-white rounded-xl shadow-lg p-8 text-center">
+      <div className="bg-surface rounded-xl shadow-lg p-8 text-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-4"></div>
         <p className="text-gray-600">Toernooien worden geladen...</p>
       </div>
@@ -390,7 +390,7 @@ export default function TournamentList({ onSelectTournament }: TournamentListPro
         </DialogContent>
       </Dialog>
       
-      <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+      <div className="bg-surface rounded-xl shadow-lg overflow-hidden">
         <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 sm:px-6 py-3 sm:py-4">
           <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
             <Trophy className="h-5 w-5 sm:h-6 sm:w-6" />
@@ -676,7 +676,7 @@ export default function TournamentList({ onSelectTournament }: TournamentListPro
                     {filteredTeams.map((team) => (
                   <div
                     key={team.team_id}
-                    className="border rounded-lg p-4 bg-white hover:bg-gray-50 transition-colors"
+                    className="border rounded-lg p-4 bg-surface hover:bg-gray-50 transition-colors"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                       <div className="flex-1 min-w-0">

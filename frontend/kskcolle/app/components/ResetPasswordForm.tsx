@@ -115,7 +115,7 @@ export default function ResetPasswordForm() {
         </Alert>
         <div className="flex justify-end">
           <Button 
-            className='bg-mainAccent hover:bg-mainAccentDark text-neutral-50' 
+            className='bg-mainAccent hover:bg-mainAccentDark text-white' 
             onClick={handleBackToLogin}
           >
             Terug naar Login
@@ -136,7 +136,7 @@ export default function ResetPasswordForm() {
         </Alert>
         <div className="flex justify-end">
           <Button 
-            className='bg-mainAccent hover:bg-mainAccentDark text-neutral-50' 
+            className='bg-mainAccent hover:bg-mainAccentDark text-white' 
             onClick={handleBackToLogin}
           >
             Ga naar Login
@@ -186,7 +186,7 @@ export default function ResetPasswordForm() {
 
       <div className="flex justify-end space-x-2">
         <Button 
-          className='text-textColor bg-neutral-50 hover:bg-mainAccent hover:text-neutral-50' 
+          className='text-textColor bg-neutral-50 hover:bg-mainAccent hover:text-white' 
           type="button" 
           onClick={handleBackToLogin}
           data-cy="cancel_reset_password_button"
@@ -194,7 +194,7 @@ export default function ResetPasswordForm() {
           Annuleer
         </Button>
         <Button 
-          className='bg-mainAccent hover:bg-mainAccentDark text-neutral-50' 
+          className='bg-mainAccent hover:bg-mainAccentDark text-white' 
           type="submit" 
           disabled={loading}
           data-cy="submit_reset_password_button"

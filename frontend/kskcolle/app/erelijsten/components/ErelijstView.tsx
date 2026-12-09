@@ -135,7 +135,7 @@ function ErelijstTable<T>({
         </thead>
         <tbody className="divide-y divide-gray-100">
           {rows.map((row, index) => (
-            <tr key={keyFn(row, index)} className={index % 2 === 0 ? "bg-white" : "bg-gray-50/70"}>
+            <tr key={keyFn(row, index)} className={index % 2 === 0 ? "bg-surface" : "bg-gray-50/70"}>
               {columns.map((col, i) => (
                 <td
                   key={i}
@@ -544,7 +544,7 @@ export default function ErelijstView({ slug }: { slug: string }) {
   if (!tournament) {
     return (
       <main className="container mx-auto px-3 py-4">
-        <div className="bg-white rounded-lg border border-gray-200 p-6 text-center">
+        <div className="bg-surface rounded-lg border border-gray-200 p-6 text-center">
           <Trophy className="mx-auto text-gray-400 mb-2" size={28} />
           <p className="text-sm text-gray-600 mb-3">Deze erelijst bestaat niet.</p>
           <Link href="/erelijsten" className="text-sm font-medium text-mainAccent hover:underline">
@@ -566,10 +566,10 @@ export default function ErelijstView({ slug }: { slug: string }) {
       </Link>
 
       {selectedTournament && (
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">
+        <div className="bg-surface rounded-lg shadow-md border border-gray-200 overflow-hidden">
           <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-3 py-2">
             <h2 className="text-base font-bold text-white flex items-center space-x-2">
-              <Crown className="text-yellow-300" size={18} />
+              <Crown className="text-yellow-400" size={18} />
               <span>{selectedTournament}</span>
             </h2>
           </div>

@@ -57,7 +57,7 @@ export default function LocatiePage() {
               return (
                 <div key={idx} className="grid gap-4 md:grid-cols-2 items-stretch">
                   {/* First photo (rechts op desktop) */}
-                  <div className="md:order-2 relative w-full aspect-[16/10] overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+                  <div className="md:order-2 relative w-full aspect-[16/10] overflow-hidden rounded-xl border border-neutral-200 bg-surface shadow-sm">
                     {img && (
                       <Image
                         src={img}
@@ -71,7 +71,7 @@ export default function LocatiePage() {
                   </div>
                   {/* Two stacked cards (links op desktop) */}
                   <div className="md:order-1 flex flex-col gap-4">
-                    <div className="bg-white border border-neutral-200 rounded-xl shadow-sm p-4">
+                    <div className="bg-surface border border-neutral-200 rounded-xl shadow-sm p-4">
                       <h2 className="text-xl font-semibold text-textColor mb-3">Taverne De Graanmaat</h2>
                       <p className="text-gray-700 leading-7">
                         Al onze wederkerende activiteiten vinden plaats in Taverne De Graanmaat op de Grote Markt van Sint-Niklaas.
@@ -80,7 +80,7 @@ export default function LocatiePage() {
                         Adres: Grote Markt 24, 9100 Sint-Niklaas
                       </div>
                     </div>
-                    <div className="bg-white border border-neutral-200 rounded-xl shadow-sm p-4">
+                    <div className="bg-surface border border-neutral-200 rounded-xl shadow-sm p-4">
                       <h3 className="text-sm font-semibold text-textColor mb-2">Toegankelijkheid</h3>
                       <p className="text-sm text-gray-700">
                         Zowel het café vooraan als alle zalen achteraan en de toiletten zijn volledig rolstoeltoegankelijk.
@@ -95,7 +95,7 @@ export default function LocatiePage() {
             return (
               <div key={idx} className="grid gap-4 md:grid-cols-2 items-center">
                 {/* Image */}
-                <div className={`${imageFirst ? '' : 'md:order-2'} relative w-full aspect-[16/10] overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm`}>
+                <div className={`${imageFirst ? '' : 'md:order-2'} relative w-full aspect-[16/10] overflow-hidden rounded-xl border border-neutral-200 bg-surface shadow-sm`}>
                   {img && (
                     <Image
                       src={img}
@@ -107,7 +107,7 @@ export default function LocatiePage() {
                   )}
                 </div>
                 {/* Text */}
-                <div className={`${imageFirst ? 'md:order-2' : ''} bg-white border border-neutral-200 rounded-xl shadow-sm p-4`}>
+                <div className={`${imageFirst ? 'md:order-2' : ''} bg-surface border border-neutral-200 rounded-xl shadow-sm p-4`}>
                   <p className="text-gray-800 leading-7">{text}</p>
                 </div>
               </div>

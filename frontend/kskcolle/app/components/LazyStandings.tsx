@@ -15,7 +15,7 @@ export function LazyStandings({ tournament, rounds }: LazyStandingsProps) {
   return (
     <LazyComponent 
       fallback={
-        <div className="bg-white rounded-lg shadow-md p-6">
+        <div className="bg-surface rounded-lg shadow-md p-6">
           <div className="animate-pulse">
             <div className="h-6 bg-gray-200 rounded w-1/4 mb-4"></div>
             <div className="space-y-3">

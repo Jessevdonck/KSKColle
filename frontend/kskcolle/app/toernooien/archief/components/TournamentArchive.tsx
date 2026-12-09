@@ -206,7 +206,7 @@ export default function TournamentArchive() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Zoek op toernooi, jaar, klasse of speler…"
-              className="w-full rounded-lg border border-neutral-200 bg-white py-1.5 pl-8 pr-8 text-sm outline-none focus:border-mainAccent focus:ring-1 focus:ring-mainAccent"
+              className="w-full rounded-lg border border-neutral-200 bg-surface py-1.5 pl-8 pr-8 text-sm outline-none focus:border-mainAccent focus:ring-1 focus:ring-mainAccent"
               aria-label="Zoek in het archief"
             />
             {search && (
@@ -233,7 +233,7 @@ export default function TournamentArchive() {
                   className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
                     active
                       ? "border-mainAccent bg-mainAccent text-white"
-                      : "border-neutral-200 bg-white text-gray-600 hover:border-mainAccent/40"
+                      : "border-neutral-200 bg-surface text-gray-600 hover:border-mainAccent/40"
                   }`}
                 >
                   {c.label}
@@ -248,7 +248,7 @@ export default function TournamentArchive() {
         {isLoading ? (
           <div className="space-y-1.5" data-cy="is_loading">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="h-12 animate-pulse rounded-lg bg-white" />
+              <div key={i} className="h-12 animate-pulse rounded-lg bg-surface" />
             ))}
           </div>
         ) : error ? (
@@ -256,7 +256,7 @@ export default function TournamentArchive() {
             Er is een fout opgetreden bij het laden van het archief.
           </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-lg bg-white p-6 text-center text-sm text-gray-500" data-cy="no_tournaments_message">
+          <div className="rounded-lg bg-surface p-6 text-center text-sm text-gray-500" data-cy="no_tournaments_message">
             {search || category !== "alle" ? (
               <>
                 Geen toernooien gevonden.{" "}
@@ -289,7 +289,7 @@ export default function TournamentArchive() {
                   <span className="h-px flex-1 bg-neutral-200" />
                   <span className="text-xs font-normal text-gray-400 tabular-nums">{list.length}</span>
                 </h2>
-                <ul className="divide-y divide-neutral-100 overflow-hidden rounded-lg border border-neutral-200 bg-white">
+                <ul className="divide-y divide-neutral-100 overflow-hidden rounded-lg border border-neutral-200 bg-surface">
                   {list.map((g) => (
                     <li key={g.key}>
                       <Link

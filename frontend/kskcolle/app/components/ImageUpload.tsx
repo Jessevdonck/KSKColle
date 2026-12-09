@@ -108,7 +108,7 @@ export default function ImageUpload({ onImageSelect, onClose }: ImageUploadProps
             <span className="w-full border-t" />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-white px-2 text-gray-500">Of</span>
+            <span className="bg-surface px-2 text-gray-500">Of</span>
           </div>
         </div>
 

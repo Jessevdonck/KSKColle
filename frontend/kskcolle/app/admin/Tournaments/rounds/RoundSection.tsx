@@ -142,7 +142,7 @@ export default function RoundSection({
   const games = roundData?.games ?? []
 
   return (
-    <div className="bg-white rounded-lg shadow-md overflow-hidden">
+    <div className="bg-surface rounded-lg shadow-md overflow-hidden">
       <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <h3 className="text-base font-bold text-white">Ronde {roundNumber}</h3>

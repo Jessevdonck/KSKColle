@@ -196,7 +196,7 @@ export default function Navbar() {
 
   return (
     <nav
-      className={`bg-white/95 backdrop-blur-sm text-textColor px-4 py-3 sticky top-0 z-50 transition-shadow duration-200 ${
+      className={`bg-surface/95 backdrop-blur-sm text-textColor px-4 py-3 sticky top-0 z-50 transition-shadow duration-200 ${
         isScrolled ? "shadow-md" : "shadow-sm"
       }`}
     >
@@ -226,7 +226,7 @@ export default function Navbar() {
               <span>Over Ons</span>
               <ChevronDown size={12} className="group-hover:rotate-180 transition-transform duration-200" />
             </div>
-            <div className="absolute top-full left-0 mt-1 w-48 bg-white border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
+            <div className="absolute top-full left-0 mt-1 w-48 bg-surface border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
               <div className="py-2">
                 <Link href="/about" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
                   Club Info
@@ -257,7 +257,7 @@ export default function Navbar() {
               <span>Toernooien</span>
               <ChevronDown size={12} className="group-hover:rotate-180 transition-transform duration-200" />
             </div>
-            <div className="absolute top-full left-0 mt-1 w-56 bg-white border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
+            <div className="absolute top-full left-0 mt-1 w-56 bg-surface border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
               <div className="py-2">
                 <Link href="/toernooien" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
                   Interne toernooien
@@ -335,7 +335,7 @@ export default function Navbar() {
               <span>Jeugd</span>
               <ChevronDown size={12} className="group-hover:rotate-180 transition-transform duration-200" />
             </div>
-            <div className="absolute top-full left-0 mt-1 w-64 bg-white border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
+            <div className="absolute top-full left-0 mt-1 w-64 bg-surface border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
               <div className="py-2">
                 <Link href="/youth/info" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
                   Info
@@ -381,7 +381,7 @@ export default function Navbar() {
               <span>Historiek</span>
               <ChevronDown size={12} className="group-hover:rotate-180 transition-transform duration-200" />
             </div>
-            <div className="absolute top-full left-0 mt-1 w-56 bg-white border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
+            <div className="absolute top-full left-0 mt-1 w-56 bg-surface border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
               <div className="py-2">
                 <Link href="/erelijsten" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
                   Erelijsten
@@ -406,7 +406,7 @@ export default function Navbar() {
               <span>Links</span>
               <ChevronDown size={12} className="group-hover:rotate-180 transition-transform duration-200" />
             </div>
-            <div className="absolute top-full left-0 mt-1 w-48 bg-white border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
+            <div className="absolute top-full left-0 mt-1 w-48 bg-surface border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
               <div className="py-2">
                 <a href="https://blog.frbe-kbsb-ksb.be/nl/" target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
                   KBSB
@@ -448,7 +448,7 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="xl:hidden absolute top-full left-0 right-0 bg-white shadow-xl rounded-b-2xl border-t border-gray-100 max-h-[calc(100vh-80px)] flex flex-col">
+        <div className="xl:hidden absolute top-full left-0 right-0 bg-surface shadow-xl rounded-b-2xl border-t border-gray-100 max-h-[calc(100vh-80px)] flex flex-col">
           {/* Scrollable Menu Content */}
           <div className="overflow-y-auto flex-1">
             <div className="container mx-auto py-4 space-y-4">
@@ -839,7 +839,7 @@ export default function Navbar() {
           </div>
 
           {/* Profile - Fixed at bottom */}
-          <div className="border-t border-gray-100 bg-white px-4 py-3 flex items-center gap-3 sticky bottom-0 z-10">
+          <div className="border-t border-gray-100 bg-surface px-4 py-3 flex items-center gap-3 sticky bottom-0 z-10">
             {isAuthed ? (
               <>
                 <ProfileDropdown />

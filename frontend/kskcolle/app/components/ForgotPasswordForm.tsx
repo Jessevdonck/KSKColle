@@ -67,7 +67,7 @@ export default function ForgotPasswordForm({ onSuccess, onClose, onBackToLogin }
         </Alert>
         <div className="flex justify-end space-x-2">
           <Button 
-            className='bg-mainAccent hover:bg-mainAccentDark text-neutral-50' 
+            className='bg-mainAccent hover:bg-mainAccentDark text-white' 
             onClick={handleBackToLogin}
           >
             Terug naar Login
@@ -105,7 +105,7 @@ export default function ForgotPasswordForm({ onSuccess, onClose, onBackToLogin }
 
       <div className="flex justify-end space-x-2">
         <Button 
-          className='text-textColor bg-neutral-50 hover:bg-mainAccent hover:text-neutral-50' 
+          className='text-textColor bg-neutral-50 hover:bg-mainAccent hover:text-white' 
           type="button" 
           onClick={onClose}
           data-cy="cancel-forgot-password-button"
@@ -113,7 +113,7 @@ export default function ForgotPasswordForm({ onSuccess, onClose, onBackToLogin }
           Annuleer
         </Button>
         <Button 
-          className='bg-mainAccent hover:bg-mainAccentDark text-neutral-50' 
+          className='bg-mainAccent hover:bg-mainAccentDark text-white' 
           type="submit" 
           disabled={loading}
           data-cy="submit_forgot_password_button"

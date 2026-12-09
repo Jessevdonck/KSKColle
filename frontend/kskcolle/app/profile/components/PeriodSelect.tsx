@@ -36,7 +36,7 @@ export default function PeriodSelect({ value, onChange }: { value: Period; onCha
         Periode
       </span>
       <Select value={value.preset} onValueChange={(v) => onChange({ ...value, preset: v as RangePreset })}>
-        <SelectTrigger className="h-8 w-[140px] bg-white text-sm" aria-label="Periode">
+        <SelectTrigger className="h-8 w-[140px] bg-surface text-sm" aria-label="Periode">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -53,7 +53,7 @@ export default function PeriodSelect({ value, onChange }: { value: Period; onCha
             type="date"
             value={value.customStart}
             onChange={(e) => onChange({ ...value, customStart: e.target.value })}
-            className="h-8 w-[135px] bg-white text-xs"
+            className="h-8 w-[135px] bg-surface text-xs"
             aria-label="Van"
           />
           <span className="text-xs text-muted-foreground">–</span>
@@ -61,7 +61,7 @@ export default function PeriodSelect({ value, onChange }: { value: Period; onCha
             type="date"
             value={value.customEnd}
             onChange={(e) => onChange({ ...value, customEnd: e.target.value })}
-            className="h-8 w-[135px] bg-white text-xs"
+            className="h-8 w-[135px] bg-surface text-xs"
             aria-label="Tot"
           />
         </>

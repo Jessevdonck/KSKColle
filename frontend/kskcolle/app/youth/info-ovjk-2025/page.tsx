@@ -55,7 +55,7 @@ export default function InfoOVJK2025Page() {
                 key={flyer.src}
                 type="button"
                 onClick={() => setSelectedImage(flyer.src)}
-                className="group overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+                className="group overflow-hidden rounded-lg border border-gray-200 bg-surface shadow-sm transition-shadow hover:shadow-md"
               >
                 <Image
                   src={flyer.src}

@@ -8,10 +8,12 @@ import {
   DropdownMenuPortal,
   DropdownMenuSub,
   DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
+import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
+import useTheme from "@/hooks/useTheme"
 import NotificationsPanel from "@/components/NotificationsPanel"
-import { User, LogOut, Settings, Lock, FileText, Puzzle, Bell } from 'lucide-react'
+import { User, LogOut, Settings, Lock, FileText, Puzzle, Bell, Moon, Sun } from 'lucide-react'
 import useUnreadNotifications from "@/components/useUnreadNotifications"
 import { useAuth } from "../contexts/auth"
 import { useRouter } from 'next/navigation'
@@ -28,6 +30,8 @@ export default function ProfileDropdown() {
   const router = useRouter();
   const unreadCount = useUnreadNotifications(!!user);
   const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount);
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === 'dark';
 
   const handleLogout = async () => {
     await logout();
@@ -75,35 +79,17 @@ export default function ProfileDropdown() {
           )}
         </div>
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold leading-[18px] text-center ring-2 ring-white">
+          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold leading-[18px] text-center ring-2 ring-surface">
             {unreadLabel}
           </span>
         )}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56" align="end" forceMount>
+      <DropdownMenuContent className="w-60 p-1" align="end" forceMount>
         <DropdownMenuItem className="cursor-pointer" onClick={handleViewProfile}>
           <User className="mr-2 h-4 w-4" />
           <span>Profiel bekijken</span>
         </DropdownMenuItem>
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger className="cursor-pointer gap-0">
-            <Bell className="mr-2 h-4 w-4" />
-            <span className="flex-1">Notificaties</span>
-            {unreadCount > 0 && (
-              <span className="mr-1 h-2.5 w-2.5 rounded-full bg-red-500" aria-label={`${unreadLabel} ongelezen`} />
-            )}
-          </DropdownMenuSubTrigger>
-          <DropdownMenuPortal>
-            <DropdownMenuSubContent
-              sideOffset={6}
-              collisionPadding={12}
-              className="w-[min(20rem,calc(100vw-1.5rem))] p-0 rounded-xl border-gray-100 shadow-xl ring-1 ring-black/5"
-            >
-              <NotificationsPanel />
-            </DropdownMenuSubContent>
-          </DropdownMenuPortal>
-        </DropdownMenuSub>
         {hasAdminAccess && (
           <>
             <DropdownMenuItem className="cursor-pointer" onClick={() => router.push('/admin')}>
@@ -122,15 +108,76 @@ export default function ProfileDropdown() {
             <span>Puzzels aanmaken</span>
           </DropdownMenuItem>
         )}
-
-      <DropdownMenuItem className="cursor-pointer" onClick={() => router.push('/change-password')}>
-        <Lock className="mr-2 h-4 w-4" />
-        <span>Wachtwoord wijzigen</span>
-      </DropdownMenuItem>
+        <DropdownMenuItem className="cursor-pointer" onClick={() => router.push('/change-password')}>
+          <Lock className="mr-2 h-4 w-4" />
+          <span>Wachtwoord wijzigen</span>
+        </DropdownMenuItem>
         <DropdownMenuItem className="cursor-pointer" onClick={handleLogout} data-cy="logout_button">
           <LogOut className="mr-2 h-4 w-4" />
           <span>Uitloggen</span>
         </DropdownMenuItem>
+
+        <DropdownMenuSeparator />
+
+        {/* Donkere modus: menu blijft open zodat je het effect meteen ziet */}
+        <DropdownMenuItem
+          className="cursor-pointer"
+          onSelect={(e) => {
+            e.preventDefault()
+            toggleTheme()
+          }}
+          role="menuitemcheckbox"
+          aria-checked={isDark}
+        >
+          {isDark ? <Moon className="mr-2 h-4 w-4" /> : <Sun className="mr-2 h-4 w-4" />}
+          <span className="flex-1">Donkere modus</span>
+          <span
+            aria-hidden
+            className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${isDark ? 'bg-mainAccent' : 'bg-gray-300'}`}
+          >
+            <span
+              className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${isDark ? 'translate-x-[18px]' : 'translate-x-0.5'}`}
+            />
+          </span>
+        </DropdownMenuItem>
+
+        <DropdownMenuSeparator />
+
+        {/* Onderste rij: avatar + naam, en de bel die het notificatievenster opent */}
+        <div className="flex items-center gap-1">
+          <DropdownMenuItem className="min-w-0 flex-1 cursor-pointer gap-2 py-1.5" onClick={handleViewProfile}>
+            <span className="h-7 w-7 shrink-0 overflow-hidden rounded-full bg-gray-200 flex items-center justify-center">
+              {user?.avatar_url ? (
+                <Image src={user.avatar_url} alt="" width={28} height={28} className="h-full w-full object-cover" />
+              ) : (
+                <User className="h-4 w-4 text-gray-500" />
+              )}
+            </span>
+            <span className="truncate text-sm font-medium">
+              {user?.voornaam} {user?.achternaam}
+            </span>
+          </DropdownMenuItem>
+          <DropdownMenuSub>
+            <DropdownMenuPrimitive.SubTrigger
+              className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md outline-none transition-colors hover:bg-accent focus:bg-accent data-[state=open]:bg-accent data-[state=open]:text-mainAccent"
+              aria-label={unreadCount > 0 ? `Notificaties, ${unreadLabel} ongelezen` : 'Notificaties'}
+            >
+              <Bell className="h-4 w-4" />
+              {unreadCount > 0 && (
+                <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-popover" />
+              )}
+            </DropdownMenuPrimitive.SubTrigger>
+            <DropdownMenuPortal>
+              <DropdownMenuSubContent
+                sideOffset={8}
+                collisionPadding={12}
+                className="w-[min(20rem,calc(100vw-1.5rem))] p-0 rounded-xl border-gray-100 shadow-xl ring-1 ring-black/5"
+              >
+                <NotificationsPanel />
+              </DropdownMenuSubContent>
+            </DropdownMenuPortal>
+          </DropdownMenuSub>
+        </div>
       </DropdownMenuContent>
     </DropdownMenu>
   )

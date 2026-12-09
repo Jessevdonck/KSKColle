@@ -216,7 +216,7 @@ export default function MakeupSection({ makeup, rounds, tournamentId, onUpdate }
             {games.map((game) => (
               <div
                 key={game.game_id}
-                className="bg-white rounded-lg p-3 border border-yellow-200 hover:border-yellow-300 transition-colors"
+                className="bg-surface rounded-lg p-3 border border-yellow-200 hover:border-yellow-300 transition-colors"
               >
                 <div className="flex items-center justify-between">
                   {/* Players */}
@@ -225,7 +225,7 @@ export default function MakeupSection({ makeup, rounds, tournamentId, onUpdate }
                       href={`/profile/${createUrlFriendlyName(game.speler1.voornaam, game.speler1.achternaam)}`}
                       className="group flex items-center gap-3 hover:text-mainAccent transition-colors"
                     >
-                      <div className="w-8 h-8 bg-white border-2 border-yellow-300 rounded-full flex items-center justify-center text-xs font-bold group-hover:border-mainAccent transition-colors">
+                      <div className="w-8 h-8 bg-white text-zinc-800 border-2 border-yellow-400 rounded-full flex items-center justify-center text-xs font-bold group-hover:border-mainAccent transition-colors">
                         W
                       </div>
                       <span className="font-medium text-gray-800 group-hover:text-mainAccent transition-colors">
@@ -241,7 +241,7 @@ export default function MakeupSection({ makeup, rounds, tournamentId, onUpdate }
                           href={`/profile/${createUrlFriendlyName(game.speler2.voornaam, game.speler2.achternaam)}`}
                           className="group flex items-center gap-3 hover:text-mainAccent transition-colors"
                         >
-                          <div className="w-8 h-8 bg-gray-800 border-2 border-gray-600 rounded-full flex items-center justify-center text-xs font-bold text-white group-hover:border-mainAccent transition-colors">
+                          <div className="w-8 h-8 bg-zinc-800 border-2 border-zinc-600 rounded-full flex items-center justify-center text-xs font-bold text-white group-hover:border-mainAccent transition-colors">
                             Z
                           </div>
                           <span className="font-medium text-gray-800 group-hover:text-mainAccent transition-colors">

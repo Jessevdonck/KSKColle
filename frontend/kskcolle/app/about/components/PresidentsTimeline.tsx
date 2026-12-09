@@ -75,7 +75,7 @@ export default function PresidentsTimeline() {
 
   return (
     <section>
-      <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+      <div className="bg-surface rounded-xl shadow-lg overflow-hidden">
         <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-white flex items-center gap-2">

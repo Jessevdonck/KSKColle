@@ -674,7 +674,7 @@ export default function ChessBoard({
               key={`white-${type}`}
               draggable
               onDragStart={(e) => handlePiecePaletteDragStart(e, type, 'w')}
-              className="w-12 h-12 bg-white border-2 border-gray-300 rounded flex items-center justify-center cursor-grab hover:bg-gray-50 transition-colors p-1"
+              className="w-12 h-12 bg-white text-zinc-800 border-2 border-zinc-300 rounded flex items-center justify-center cursor-grab hover:bg-gray-50 transition-colors p-1"
               title={`Witte ${pieceLabels[type]}`}
             >
               <ChessPieceSVG type={type} color="w" className="w-full h-full" />
@@ -685,7 +685,7 @@ export default function ChessBoard({
               key={`black-${type}`}
               draggable
               onDragStart={(e) => handlePiecePaletteDragStart(e, type, 'b')}
-              className="w-12 h-12 bg-gray-800 border-2 border-gray-600 rounded flex items-center justify-center cursor-grab hover:bg-gray-700 transition-colors p-1"
+              className="w-12 h-12 bg-zinc-800 border-2 border-zinc-600 rounded flex items-center justify-center cursor-grab hover:bg-gray-700 transition-colors p-1"
               title={`Zwarte ${pieceLabels[type]}`}
             >
               <ChessPieceSVG type={type} color="b" className="w-full h-full" />

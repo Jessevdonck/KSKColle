@@ -27,8 +27,8 @@ interface TournamentCardProps {
 export default function TournamentCard({ tournament }: TournamentCardProps) {
   return (
     <Link href={`/toernooien/${tournament.tournament_id}`} className="block group">
-      <div className="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-all duration-300 border border-gray-200 hover:border-mainAccent/30">
-        <h2 className="text-lg font-semibold text-[#2e2c2c] mb-0.5 leading-snug">
+      <div className="bg-surface rounded-lg shadow-md p-4 hover:shadow-lg transition-all duration-300 border border-gray-200 hover:border-mainAccent/30">
+        <h2 className="text-lg font-semibold text-textColor mb-0.5 leading-snug">
           {tournament.naam}
         </h2>
         {tournament._isMultiClass && (
@@ -41,12 +41,12 @@ export default function TournamentCard({ tournament }: TournamentCardProps) {
             {tournament.class_name}
           </p>
         )}
-        <div className="flex items-center text-[#2e2c2c] mb-1.5 mt-2 text-sm">
+        <div className="flex items-center text-textColor mb-1.5 mt-2 text-sm">
           <Calendar className="h-4 w-4 mr-1.5 text-mainAccent" />
           <span className="font-semibold">Rondes:</span>
           <span className="ml-1.5">{tournament.rondes}</span>
         </div>
-        <div className="flex items-center text-[#2e2c2c] text-sm">
+        <div className="flex items-center text-textColor text-sm">
           <Users className="h-4 w-4 mr-1.5 text-mainAccent" />
           <span className="font-semibold">Deelnemers:</span>
           <span className="ml-1.5">{tournament.participations.length}</span>

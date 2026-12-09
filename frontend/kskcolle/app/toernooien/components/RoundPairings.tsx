@@ -197,7 +197,7 @@ export default function RoundPairings({ round: roundInput, tournament, allRounds
       {round.games.length > 0 ? (
         <>
           {/* Desktop Table View */}
-          <div className="hidden md:block bg-white rounded-lg border border-neutral-200 shadow-sm overflow-hidden">
+          <div className="hidden md:block bg-surface rounded-lg border border-neutral-200 shadow-sm overflow-hidden">
             <table className="w-full">
               <thead>
                 <tr className="bg-gradient-to-r from-mainAccent to-mainAccentDark text-white">
@@ -226,7 +226,7 @@ export default function RoundPairings({ round: roundInput, tournament, allRounds
                 <tr
                   key={game.game_id}
                   className={`border-b border-neutral-100 ${
-                    index % 2 === 0 ? "bg-white" : "bg-neutral-50/50"
+                    index % 2 === 0 ? "bg-surface" : "bg-neutral-50/50"
                   } hover:bg-mainAccent/5 transition-colors ${game.speler2 ? "cursor-pointer" : ""}`}
                   onClick={() => openDetail(game, index + 1)}
                   onKeyDown={(e) => {
@@ -250,7 +250,7 @@ export default function RoundPairings({ round: roundInput, tournament, allRounds
                       className="font-medium text-textColor hover:text-mainAccent transition-colors flex items-center gap-1.5 group text-xs truncate"
                       title={`${game.speler1.voornaam} ${game.speler1.achternaam}`}
                     >
-                      <div className="w-5 h-5 bg-white border-2 border-neutral-300 rounded-full flex items-center justify-center text-[0.7em] font-bold group-hover:border-mainAccent transition-colors flex-shrink-0">
+                      <div className="w-5 h-5 bg-white text-zinc-800 border-2 border-zinc-300 rounded-full flex items-center justify-center text-[0.7em] font-bold group-hover:border-mainAccent transition-colors flex-shrink-0">
                         W
                       </div>
                       <span className="truncate">{`${game.speler1.voornaam} ${game.speler1.achternaam}`}</span>
@@ -265,7 +265,7 @@ export default function RoundPairings({ round: roundInput, tournament, allRounds
                   )}
                   <td className="px-1 py-0.5 text-center w-[50px]">
                     {playerScores.length > 0 ? (
-                      <span className="text-sm font-bold text-black">
+                      <span className="text-sm font-bold text-textColor">
                         {getPlayerScore(game.speler1.user_id)}
                       </span>
                     ) : (
@@ -293,7 +293,7 @@ export default function RoundPairings({ round: roundInput, tournament, allRounds
                         className="font-medium text-textColor hover:text-mainAccent transition-colors flex items-center gap-2 group text-xs truncate"
                         title={`${game.speler2.voornaam} ${game.speler2.achternaam}`}
                       >
-                        <div className="w-5 h-5 bg-gray-800 border-2 border-gray-600 rounded-full flex items-center justify-center text-[0.7em] font-bold text-white group-hover:border-mainAccent transition-colors flex-shrink-0">
+                        <div className="w-5 h-5 bg-zinc-800 border-2 border-zinc-600 rounded-full flex items-center justify-center text-[0.7em] font-bold text-white group-hover:border-mainAccent transition-colors flex-shrink-0">
                           Z
                         </div>
                         <span className="truncate">{`${game.speler2.voornaam} ${game.speler2.achternaam}`}</span>
@@ -322,7 +322,7 @@ export default function RoundPairings({ round: roundInput, tournament, allRounds
                   )}
                   <td className="px-1 py-0.5 text-center w-[50px]">
                     {game.speler2 && playerScores.length > 0 ? (
-                      <span className="text-sm font-bold text-black">
+                      <span className="text-sm font-bold text-textColor">
                         {getPlayerScore(game.speler2.user_id)}
                       </span>
                     ) : (
@@ -374,7 +374,7 @@ export default function RoundPairings({ round: roundInput, tournament, allRounds
         />
       </>
       ) : (
-        <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6 text-center">
+        <div className="bg-surface rounded-lg border border-neutral-200 shadow-sm p-6 text-center">
           <div className="text-gray-500 text-lg mb-2">{title}</div>
           <div className="text-gray-400 text-sm">
             {!round.round_id ? "Nog niet gegenereerd" : "Geen partijen beschikbaar"}

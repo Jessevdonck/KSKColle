@@ -269,7 +269,7 @@ export default function PostponeGameButton({ tournamentId, tournamentName, isHer
                             {!isHerfst && (
                               <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
                                 selectedMakeupRound === round.round_id
-                                  ? 'bg-white border-white'
+                                  ? 'bg-surface border-white'
                                   : 'border-gray-400'
                               }`}>
                                 {selectedMakeupRound === round.round_id && (
@@ -296,7 +296,7 @@ export default function PostponeGameButton({ tournamentId, tournamentName, isHer
                 </>
               )}
 
-              <div className="flex justify-end pt-4 border-t sticky bottom-0 bg-white pb-2">
+              <div className="flex justify-end pt-4 border-t sticky bottom-0 bg-surface pb-2">
                 <Button 
                   onClick={() => setIsOpen(false)}
                   variant="outline"

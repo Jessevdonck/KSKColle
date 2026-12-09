@@ -177,7 +177,7 @@ export default function RoundGames({ games, makeupRounds = [], participations, r
                 href={`/profile/${createUrlFriendlyName(game.speler1.voornaam, game.speler1.achternaam)}`}
                 className="group flex items-center gap-2 flex-1 min-w-0 hover:text-mainAccent transition-colors"
               >
-                <div className="w-6 h-6 bg-white border-2 border-neutral-300 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 group-hover:border-mainAccent transition-colors">
+                <div className="w-6 h-6 bg-white text-zinc-800 border-2 border-zinc-300 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 group-hover:border-mainAccent transition-colors">
                   W
                 </div>
                 <span className="font-medium text-textColor truncate text-sm group-hover:text-mainAccent transition-colors">
@@ -193,7 +193,7 @@ export default function RoundGames({ games, makeupRounds = [], participations, r
                     href={`/profile/${createUrlFriendlyName(game.speler2.voornaam, game.speler2.achternaam)}`}
                     className="group flex items-center gap-2 flex-1 min-w-0 hover:text-mainAccent transition-colors"
                   >
-                    <div className="w-6 h-6 bg-gray-800 border-2 border-gray-600 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0 group-hover:border-mainAccent transition-colors">
+                    <div className="w-6 h-6 bg-zinc-800 border-2 border-zinc-600 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0 group-hover:border-mainAccent transition-colors">
                       Z
                     </div>
                     <span className="font-medium text-textColor truncate text-sm group-hover:text-mainAccent transition-colors">
@@ -313,7 +313,7 @@ export default function RoundGames({ games, makeupRounds = [], participations, r
                   <Button
                     onClick={handlePostpone}
                     disabled={selectedMD === ""}
-                    className="bg-green-600 hover:bg-green-700 flex-1 sm:flex-none text-sm"
+                    className="bg-green-600 hover:bg-[#15803d] flex-1 sm:flex-none text-sm"
                   >
                     Bevestig
                   </Button>

@@ -107,7 +107,7 @@ export function MegaschaakTeamEditor({
 
       {/* Team Selector */}
       {myTeams.length > 0 && (
-        <div className="bg-white rounded-lg shadow-md p-4">
+        <div className="bg-surface rounded-lg shadow-md p-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-semibold text-gray-800">
               Jouw Teams ({myTeams.length})
@@ -115,7 +115,7 @@ export function MegaschaakTeamEditor({
             <Button
               onClick={handleNewTeam}
               size="sm"
-              className="bg-green-600 hover:bg-green-700"
+              className="bg-green-600 hover:bg-[#15803d]"
             >
               <Plus className="h-4 w-4 mr-1" />
               Nieuw Team
@@ -140,7 +140,7 @@ export function MegaschaakTeamEditor({
                     currentEditingTeam?.team_id === team.team_id &&
                     !isCreatingNew
                       ? "border-mainAccent bg-mainAccent/10 text-mainAccent font-semibold"
-                      : "border-gray-200 bg-white hover:border-mainAccent/50"
+                      : "border-gray-200 bg-surface hover:border-mainAccent/50"
                   }`}
                 >
                   <div className="text-sm font-medium">
@@ -199,14 +199,14 @@ export function MegaschaakTeamEditor({
       )}
 
       {myTeams.length === 0 && !isCreatingNew && (
-        <div className="bg-white rounded-lg shadow-md p-6 text-center">
+        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
           <Trophy className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-600 mb-4">
             Je hebt nog geen team aangemaakt
           </p>
           <Button
             onClick={handleNewTeam}
-            className="bg-green-600 hover:bg-green-700"
+            className="bg-green-600 hover:bg-[#15803d]"
           >
             <Plus className="h-4 w-4 mr-2" />
             Maak je Eerste Team
@@ -269,7 +269,7 @@ export function MegaschaakTeamEditor({
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Speler Selectie */}
-            <div className="bg-white rounded-lg shadow-md p-6">
+            <div className="bg-surface rounded-lg shadow-md p-6">
               <div className="mb-4">
                 <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
                   <Search className="h-5 w-5 text-mainAccent" />
@@ -449,7 +449,7 @@ export function MegaschaakTeamEditor({
             </div>
 
             {/* Jouw Team */}
-            <div className="bg-white rounded-lg shadow-md p-6">
+            <div className="bg-surface rounded-lg shadow-md p-6">
               <div className="mb-4">
                 <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
                   <Trophy className="h-5 w-5 text-mainAccent" />
@@ -506,7 +506,7 @@ export function MegaschaakTeamEditor({
                               </span>
                             )}
                           {player.class_name && (
-                            <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-white/80 text-mainAccent border border-mainAccent/30 flex-shrink-0">
+                            <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-surface/80 text-mainAccent border border-mainAccent/30 flex-shrink-0">
                               {player.class_name}
                             </span>
                           )}

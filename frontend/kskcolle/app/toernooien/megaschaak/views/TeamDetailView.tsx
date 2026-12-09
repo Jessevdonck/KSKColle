@@ -78,13 +78,13 @@ export function TeamDetailView({ teamDetails }: { teamDetails: any }) {
               .map((playerData: any, idx: number) => (
                 <tr
                   key={playerData.id}
-                  className={idx % 2 === 0 ? "bg-white" : "bg-gray-50"}
+                  className={idx % 2 === 0 ? "bg-surface" : "bg-gray-50"}
                 >
                   <td
                     className="px-2 py-1.5 text-xs font-medium text-gray-800 sticky left-0 z-10"
                     style={{
                       backgroundColor:
-                        idx % 2 === 0 ? "white" : "rgb(249, 250, 251)",
+                        idx % 2 === 0 ? "rgb(var(--surface))" : "rgb(var(--gray-50))",
                     }}
                   >
                     <Link

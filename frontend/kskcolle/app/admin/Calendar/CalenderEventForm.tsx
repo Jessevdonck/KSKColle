@@ -125,7 +125,7 @@ const CalendarEventForm: React.FC<CalendarEventFormProps> = ({ event, mutate, on
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-lg overflow-hidden max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-surface rounded-lg shadow-lg overflow-hidden max-w-4xl w-full max-h-[90vh] overflow-y-auto">
         <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-white flex items-center gap-2">
@@ -144,7 +144,7 @@ const CalendarEventForm: React.FC<CalendarEventFormProps> = ({ event, mutate, on
         <div className="p-4">
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
           {/* Event Details */}
-          <div className="bg-white rounded-lg p-3 border border-neutral-200">
+          <div className="bg-surface rounded-lg p-3 border border-neutral-200">
             <h3 className="text-sm font-semibold text-mainAccent mb-2.5 flex items-center gap-2">
               <FileText className="h-3.5 w-3.5" />
               Evenement Details
@@ -182,7 +182,7 @@ const CalendarEventForm: React.FC<CalendarEventFormProps> = ({ event, mutate, on
           </div>
 
           {/* Date & Time */}
-          <div className="bg-white rounded-lg p-3 border border-neutral-200">
+          <div className="bg-surface rounded-lg p-3 border border-neutral-200">
             <h3 className="text-sm font-semibold text-mainAccent mb-2.5 flex items-center gap-2">
               <CalendarIconLucide className="h-3.5 w-3.5" />
               Datum & Tijd
@@ -252,7 +252,7 @@ const CalendarEventForm: React.FC<CalendarEventFormProps> = ({ event, mutate, on
           </div>
 
           {/* Event Type */}
-          <div className="bg-white rounded-lg p-3 border border-neutral-200">
+          <div className="bg-surface rounded-lg p-3 border border-neutral-200">
             <h3 className="text-sm font-semibold text-mainAccent mb-2.5 flex items-center gap-2">
               <Type className="h-3.5 w-3.5" />
               Evenement Type
@@ -288,7 +288,7 @@ const CalendarEventForm: React.FC<CalendarEventFormProps> = ({ event, mutate, on
 
           {/* Begeleider voor niet-jeugd activiteiten */}
           {!form.watch("is_youth") && (
-            <div className="bg-white rounded-lg p-3 border border-neutral-200">
+            <div className="bg-surface rounded-lg p-3 border border-neutral-200">
               <h3 className="text-sm font-semibold text-mainAccent mb-2.5 flex items-center gap-2">
                 <User className="h-3.5 w-3.5" />
                 Begeleider
@@ -304,7 +304,7 @@ const CalendarEventForm: React.FC<CalendarEventFormProps> = ({ event, mutate, on
           )}
 
           {/* Jeugd & Categorieën */}
-          <div className="bg-white rounded-lg p-3 border border-neutral-200">
+          <div className="bg-surface rounded-lg p-3 border border-neutral-200">
             <h3 className="text-sm font-semibold text-mainAccent mb-2.5 flex items-center gap-2">
               <Users className="h-3.5 w-3.5" />
               Jeugd & Categorieën

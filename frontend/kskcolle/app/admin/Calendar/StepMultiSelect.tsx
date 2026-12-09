@@ -89,7 +89,7 @@ const StepMultiSelect: React.FC<StepMultiSelectProps> = ({
         </button>
 
         {isOpen && (
-          <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg">
+          <div className="absolute z-10 w-full mt-1 bg-surface border border-gray-200 rounded-md shadow-lg">
             {availableSteps.map((step) => (
               <button
                 key={step.id}

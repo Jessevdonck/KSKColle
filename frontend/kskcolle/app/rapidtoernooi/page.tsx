@@ -24,7 +24,7 @@ export default function RapidtoernooiPage() {
           <button
             type="button"
             onClick={() => setSelectedImage("/images/Ovjk/flyer-rapid-volwassenen-24-okt-2026.png")}
-            className="group overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md w-full max-w-sm mx-auto"
+            className="group overflow-hidden rounded-lg border border-gray-200 bg-surface shadow-sm transition-shadow hover:shadow-md w-full max-w-sm mx-auto"
           >
             <Image
               src="/images/Ovjk/flyer-rapid-volwassenen-24-okt-2026.png"

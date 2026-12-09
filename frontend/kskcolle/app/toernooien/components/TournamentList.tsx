@@ -311,7 +311,7 @@ export default function TournamentList() {
 
     return (
       <div ref={sectionRef} id={`${isArchive ? 'archive-' : ''}${sectionId}`} className="mb-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-[#2e2c2c] mb-3 border-b-2 border-mainAccent pb-1.5">
+        <h2 className="text-xl font-bold text-textColor mb-3 border-b-2 border-mainAccent pb-1.5">
           {title}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -337,8 +337,8 @@ export default function TournamentList() {
 
     return (
       <div className="sticky top-2 z-10 mb-4">
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3">
-          <h3 className="text-sm font-semibold text-[#2e2c2c] mb-2 flex items-center">
+        <div className="bg-surface rounded-lg shadow-md border border-gray-200 p-3">
+          <h3 className="text-sm font-semibold text-textColor mb-2 flex items-center">
             <ChevronUp className="mr-1.5 h-4 w-4 text-mainAccent" />
             Navigeer naar:
           </h3>
@@ -366,7 +366,7 @@ export default function TournamentList() {
     <div className="min-h-screen bg-neutral-50">
       <div className="container mx-auto px-4 py-6">
         <div className="text-center mb-6">
-          <h1 className="text-2xl font-bold text-[#2e2c2c] mb-3 flex items-center justify-center">
+          <h1 className="text-2xl font-bold text-textColor mb-3 flex items-center justify-center">
             <Trophy className="mr-2 h-6 w-6 text-mainAccent" />
             KSK Colle Toernooien
           </h1>
@@ -407,7 +407,7 @@ export default function TournamentList() {
                 }`}
               >
                 <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                  className={`inline-block h-4 w-4 transform rounded-full bg-surface transition-transform ${
                     showArchive ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />
@@ -433,7 +433,7 @@ export default function TournamentList() {
           (() => {
             if (!archiveTournaments || archiveTournaments.length === 0) {
               return (
-                <div className="text-center text-[#2e2c2c] mt-6" data-cy="no_archive_tournaments_message">
+                <div className="text-center text-textColor mt-6" data-cy="no_archive_tournaments_message">
                   <Archive className="mx-auto h-10 w-10 text-gray-400 mb-2" />
                   <p className="text-lg font-semibold">Geen archief toernooien gevonden</p>
                   <p className="mt-2">Er zijn momenteel geen afgelopen toernooien in het archief.</p>
@@ -446,7 +446,7 @@ export default function TournamentList() {
             
             if (filteredArchiveTournaments.length === 0) {
               return (
-                <div className="text-center text-[#2e2c2c] mt-6" data-cy="no_filtered_archive_tournaments_message">
+                <div className="text-center text-textColor mt-6" data-cy="no_filtered_archive_tournaments_message">
                   <Archive className="mx-auto h-10 w-10 text-gray-400 mb-2" />
                   <p className="text-lg font-semibold">Geen {selectedType === 'all' ? 'archief' : selectedType} toernooien gevonden</p>
                   <p className="mt-2">Er zijn momenteel geen afgelopen toernooien van dit type in het archief.</p>
@@ -459,7 +459,7 @@ export default function TournamentList() {
               return (
                 <div className="space-y-4">
                   <div ref={sectionRefs.archive} id="archive" className="mb-6 scroll-mt-20">
-                    <h2 className="text-xl font-bold text-[#2e2c2c] mb-3 border-b-2 border-mainAccent pb-1.5 flex items-center">
+                    <h2 className="text-xl font-bold text-textColor mb-3 border-b-2 border-mainAccent pb-1.5 flex items-center">
                       <Archive className="mr-2 h-5 w-5 text-mainAccent" />
                       Archief - {[
                         { id: 'herfst', label: 'Herfstcompetitie' },
@@ -485,7 +485,7 @@ export default function TournamentList() {
             
             if (!hasAnyTournaments) {
               return (
-                <div className="text-center text-[#2e2c2c] mt-6" data-cy="no_archive_tournaments_message">
+                <div className="text-center text-textColor mt-6" data-cy="no_archive_tournaments_message">
                   <Archive className="mx-auto h-10 w-10 text-gray-400 mb-2" />
                   <p className="text-lg font-semibold">Geen archief toernooien gevonden</p>
                   <p className="mt-2">Er zijn momenteel geen afgelopen toernooien in het archief.</p>
@@ -496,7 +496,7 @@ export default function TournamentList() {
             return (
               <div className="space-y-4">
                 <div ref={sectionRefs.archive} id="archive" className="mb-6 scroll-mt-20">
-                  <h2 className="text-xl font-bold text-[#2e2c2c] mb-3 border-b-2 border-mainAccent pb-1.5 flex items-center">
+                  <h2 className="text-xl font-bold text-textColor mb-3 border-b-2 border-mainAccent pb-1.5 flex items-center">
                     <Archive className="mr-2 h-5 w-5 text-mainAccent" />
                     Archief Toernooien
                   </h2>
@@ -515,7 +515,7 @@ export default function TournamentList() {
           (() => {
             if (!tournaments || tournaments.length === 0) {
               return (
-                <div className="text-center text-[#2e2c2c] mt-6" data-cy="no_tournaments_message">
+                <div className="text-center text-textColor mt-6" data-cy="no_tournaments_message">
                   <Calendar className="mx-auto h-10 w-10 text-gray-400 mb-2" />
                   <p className="text-lg font-semibold">Geen actieve toernooien gevonden</p>
                   <p className="mt-2">Er zijn momenteel geen actieve toernooien. Kom later terug voor updates!</p>
@@ -528,7 +528,7 @@ export default function TournamentList() {
             
             if (filteredTournaments.length === 0) {
               return (
-                <div className="text-center text-[#2e2c2c] mt-6" data-cy="no_filtered_tournaments_message">
+                <div className="text-center text-textColor mt-6" data-cy="no_filtered_tournaments_message">
                   <Calendar className="mx-auto h-10 w-10 text-gray-400 mb-2" />
                   <p className="text-lg font-semibold">Geen {selectedType === 'all' ? 'actieve' : selectedType} toernooien gevonden</p>
                   <p className="mt-2">Er zijn momenteel geen actieve toernooien van dit type.</p>
@@ -541,7 +541,7 @@ export default function TournamentList() {
               return (
                 <div className="space-y-4">
                   <div className="mb-6 scroll-mt-20">
-                    <h2 className="text-xl font-bold text-[#2e2c2c] mb-3 border-b-2 border-mainAccent pb-1.5 flex items-center">
+                    <h2 className="text-xl font-bold text-textColor mb-3 border-b-2 border-mainAccent pb-1.5 flex items-center">
                       <Calendar className="mr-2 h-5 w-5 text-mainAccent" />
                       Interne toernooien{selectedType !== 'all' ? ` - ${[
                         { id: 'herfst', label: 'Herfstcompetitie' },
@@ -567,7 +567,7 @@ export default function TournamentList() {
             
             if (!hasAnyTournaments) {
               return (
-                <div className="text-center text-[#2e2c2c] mt-6" data-cy="no_tournaments_message">
+                <div className="text-center text-textColor mt-6" data-cy="no_tournaments_message">
                   <Calendar className="mx-auto h-10 w-10 text-gray-400 mb-2" />
                   <p className="text-lg font-semibold">Geen actieve toernooien gevonden</p>
                   <p className="mt-2">Er zijn momenteel geen actieve toernooien. Kom later terug voor updates!</p>

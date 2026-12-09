@@ -35,7 +35,7 @@ export default function NationaleELOPage() {
     <div className="min-h-screen bg-gray-50">
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
-        <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+        <div className="bg-surface rounded-lg shadow-md p-6 mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <h1 className="text-3xl font-bold text-gray-900 mb-2">
@@ -68,7 +68,7 @@ export default function NationaleELOPage() {
         </div>
 
         {/* Iframe Container */}
-        <div className="bg-white rounded-lg shadow-md overflow-hidden">
+        <div className="bg-surface rounded-lg shadow-md overflow-hidden">
           <div className="border-b border-gray-200 px-6 py-3 bg-gray-50">
             <h2 className="text-lg font-semibold text-gray-900">
               Nationaal ELO-archief FRBE-KBSB-KSB
@@ -85,7 +85,7 @@ export default function NationaleELOPage() {
             />
             {/* Loading overlay */}
             {isLoading && (
-              <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center">
+              <div className="absolute inset-0 bg-surface bg-opacity-75 flex items-center justify-center">
                 <div className="flex items-center gap-2 text-gray-600">
                   <RefreshCw className="h-5 w-5 animate-spin" />
                   <span>Gegevens laden...</span>

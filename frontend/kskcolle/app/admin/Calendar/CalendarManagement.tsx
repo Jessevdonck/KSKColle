@@ -127,7 +127,7 @@ const CalendarManagement = () => {
   if (error) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-white rounded-lg shadow-md p-6 text-center">
+        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
           <AlertTriangle className="h-9 w-9 text-red-500 mx-auto mb-2" />
           <h2 className="text-lg font-bold text-red-600 mb-1.5">Fout bij laden van evenementen</h2>
           <p className="text-gray-600 text-sm">Er is een probleem opgetreden bij het ophalen van de kalendergegevens.</p>
@@ -139,7 +139,7 @@ const CalendarManagement = () => {
   if (!events) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-white rounded-lg shadow-md p-6 text-center">
+        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-3"></div>
           <p className="text-gray-600 text-sm">Evenementen worden geladen...</p>
         </div>
@@ -150,7 +150,7 @@ const CalendarManagement = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
       {/* Header */}
-      <div className="bg-white shadow-sm border-b border-neutral-200">
+      <div className="bg-surface shadow-sm border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <div className="flex items-center gap-2.5">
             <div className="bg-mainAccent/10 p-2 rounded-lg">

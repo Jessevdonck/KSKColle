@@ -45,7 +45,7 @@ export default function ErelijstenPage() {
             <Link
               key={erelijst.slug}
               href={`/erelijsten/${erelijst.slug}`}
-              className="group flex items-center gap-3 bg-white rounded-lg border border-gray-200 p-3 hover:border-mainAccent hover:shadow-md transition-all"
+              className="group flex items-center gap-3 bg-surface rounded-lg border border-gray-200 p-3 hover:border-mainAccent hover:shadow-md transition-all"
             >
               <div className="shrink-0 rounded-lg bg-mainAccent/10 p-2 text-mainAccent">
                 <Icon size={20} />

@@ -15,7 +15,7 @@ export default function ResetPasswordPage() {
           </p>
         </div>
         
-        <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+        <div className="bg-surface py-8 px-4 shadow sm:rounded-lg sm:px-10">
           <Suspense fallback={
             <div className="space-y-4 w-full max-w-sm">
               <h2 className="text-2xl font-bold text-textColor">Laden...</h2>

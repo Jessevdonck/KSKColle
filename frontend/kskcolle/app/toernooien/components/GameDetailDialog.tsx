@@ -240,7 +240,7 @@ export default function GameDetailDialog({
             </h4>
             <div className="flex items-center gap-2 text-xs font-semibold tabular-nums">
               <span className="w-9 text-right">{Math.round(chance * 100)}%</span>
-              <div className="flex h-3 flex-1 overflow-hidden rounded-full bg-gray-800 ring-1 ring-neutral-300">
+              <div className="flex h-3 flex-1 overflow-hidden rounded-full bg-zinc-800 ring-1 ring-neutral-300">
                 <div className="h-full bg-white" style={{ width: `${chance * 100}%` }} />
               </div>
               <span className="w-9">{100 - Math.round(chance * 100)}%</span>
@@ -330,7 +330,7 @@ function PlayerBlock({
       <div className={`flex items-center gap-1.5 ${align === "right" ? "justify-end" : ""}`}>
         <span
           className={`h-3 w-3 shrink-0 rounded-full border ${
-            color === "white" ? "bg-white border-neutral-400" : "bg-gray-800 border-gray-800"
+            color === "white" ? "bg-white text-zinc-800 border-zinc-400" : "bg-zinc-800 text-white border-zinc-800"
           }`}
           aria-label={color === "white" ? "Wit" : "Zwart"}
         />
@@ -404,7 +404,7 @@ function ColorDot({ color }: { color: "white" | "black" }) {
   return (
     <span
       className={`h-2.5 w-2.5 shrink-0 rounded-full border ${
-        color === "white" ? "bg-white border-gray-500" : "bg-gray-800 border-gray-800"
+        color === "white" ? "bg-white text-zinc-800 border-zinc-500" : "bg-zinc-800 text-white border-zinc-800"
       }`}
       aria-label={color === "white" ? "Wit" : "Zwart"}
     />

@@ -7,6 +7,7 @@ import { SWRProvider } from "./components/SWRProvider";
 import { PerformanceMonitor } from "./components/PerformanceMonitor";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import { themeInitScript } from "@/hooks/useTheme";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -35,8 +36,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="nl">
+    <html lang="nl" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="//kskcolle-production.up.railway.app" />
