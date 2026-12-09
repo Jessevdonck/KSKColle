@@ -188,7 +188,7 @@ function Newsfeed({ articles }: { articles: Article[] }) {
           maskImage: canNext ? "linear-gradient(to right, black calc(100% - 48px), transparent)" : undefined,
           WebkitMaskImage: canNext ? "linear-gradient(to right, black calc(100% - 48px), transparent)" : undefined,
         }}
-        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:scroll-px-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 [scrollbar-width:none] sm:mx-0 sm:scroll-px-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
       >
         {articles.map((article) => (
           <ArticleCard key={article.article_id} article={article} />

@@ -13,7 +13,6 @@ import {
   ChevronRight,
   Globe,
   PersonStanding,
-  Mail,
   BookOpen,
   History,
   Puzzle,
@@ -23,7 +22,7 @@ import { usePathname } from "next/navigation"
 import LoginSheet from "./LoginSheet"
 import { useAuth } from "../contexts/auth"
 import ProfileDropdown from "./ProfileDropdown"
-import NotificationBell from "../../components/NotificationBell"
+import useUnreadNotifications from "../../components/useUnreadNotifications"
 import useSWR from "swr"
 import { getAll } from "../api/index"
 
@@ -75,6 +74,7 @@ function pickLatestTournament(
 
 export default function Navbar() {
   const { isAuthed } = useAuth()
+  const unreadCount = useUnreadNotifications(isAuthed)
   const pathname = usePathname()
   const [isClient, setIsClient] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
@@ -92,7 +92,7 @@ export default function Navbar() {
   const isGroupActive = (prefixes: string[]) =>
     prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`))
   const navTriggerClass = (active: boolean) =>
-    `flex items-center gap-1.5 font-medium transition-colors text-sm px-2.5 py-1.5 rounded-md cursor-pointer ${
+    `flex items-center gap-1.5 whitespace-nowrap font-medium transition-colors text-sm px-2 2xl:px-2.5 py-1.5 rounded-md cursor-pointer ${
       active ? "bg-mainAccent/10 text-mainAccent" : "hover:bg-mainAccent/10 hover:text-mainAccent"
     }`
   const navLinkClass = (href: string) => navTriggerClass(isActive(href)).replace(" cursor-pointer", "")
@@ -201,7 +201,7 @@ export default function Navbar() {
       }`}
     >
       <div className="container mx-auto flex items-center justify-between">
-        <Link href="/" className="flex items-center space-x-2">
+        <Link href="/" className="flex items-center gap-2 shrink-0">
           <img 
             src="/images/logo.png" 
             alt="KSK Colle Logo" 
@@ -209,20 +209,20 @@ export default function Navbar() {
             height={32} 
             className="object-contain"
           />
-          <span className="text-xl font-bold text-textColor">KSK Colle</span>
+          <span className="text-lg 2xl:text-xl font-bold text-textColor whitespace-nowrap">KSK Colle</span>
         </Link>
 
-        <div className="hidden xl:flex items-center gap-1">
+        <div className="hidden xl:flex items-center gap-0.5 2xl:gap-1">
           {/* Home */}
           <Link href="/" className={navLinkClass("/")}>
-            <Home size={14} />
+            <Home size={14} className="hidden 2xl:block shrink-0" />
             <span>Home</span>
           </Link>
 
           {/* About Us Dropdown */}
           <div className="relative group">
-            <div className={navTriggerClass(isGroupActive(["/about", "/locatie", "/photos", "/articles"]))}>
-              <Users size={14} />
+            <div className={navTriggerClass(isGroupActive(["/about", "/locatie", "/photos", "/articles", "/contact"]))}>
+              <Users size={14} className="hidden 2xl:block shrink-0" />
               <span>Over Ons</span>
               <ChevronDown size={12} className="group-hover:rotate-180 transition-transform duration-200" />
             </div>
@@ -233,6 +233,9 @@ export default function Navbar() {
                 </Link>
                 <Link href="/locatie" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
                   Locatie
+                </Link>
+                <Link href="/contact" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                  Contact
                 </Link>
                 <Link href="/photos" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
                   Foto&apos;s
@@ -250,7 +253,7 @@ export default function Navbar() {
           {/* Tournaments Dropdown */}
           <div className="relative group">
             <div className={navTriggerClass(isGroupActive(["/toernooien", "/rapidtoernooi"]))}>
-              <Trophy size={14} />
+              <Trophy size={14} className="hidden 2xl:block shrink-0" />
               <span>Toernooien</span>
               <ChevronDown size={12} className="group-hover:rotate-180 transition-transform duration-200" />
             </div>
@@ -306,21 +309,21 @@ export default function Navbar() {
 
           {/* Schaaklessen */}
           <Link href="/schaaklessen" className={navLinkClass("/schaaklessen")}>
-            <BookOpen size={14} />
+            <BookOpen size={14} className="hidden 2xl:block shrink-0" />
             <span>Schaaklessen</span>
           </Link>
 
           {/* Puzzels */}
           {isAuthed && (
             <Link href="/puzzels" className={navLinkClass("/puzzels")}>
-              <Puzzle size={14} />
+              <Puzzle size={14} className="hidden 2xl:block shrink-0" />
               <span>Puzzels</span>
             </Link>
           )}
 
           {/* Kalender */}
           <Link href="/calendar" className={navLinkClass("/calendar")}>
-            <CalendarDays size={14} />
+            <CalendarDays size={14} className="hidden 2xl:block shrink-0" />
             <span>Kalender</span>
           </Link>
 
@@ -328,7 +331,7 @@ export default function Navbar() {
           {/* Jeugd werking */}
           <div className="relative group">
             <div className={navTriggerClass(isGroupActive(["/youth"]))}>
-              <PersonStanding size={14} />
+              <PersonStanding size={14} className="hidden 2xl:block shrink-0" />
               <span>Jeugd</span>
               <ChevronDown size={12} className="group-hover:rotate-180 transition-transform duration-200" />
             </div>
@@ -367,14 +370,14 @@ export default function Navbar() {
 
           {/* Spelers */}
           <Link href="/spelers" className={navLinkClass("/spelers")}>
-            <ChartColumnBig size={14} />
+            <ChartColumnBig size={14} className="hidden 2xl:block shrink-0" />
             <span>Spelers</span>
           </Link>
 
           {/* Historiek Dropdown */}
           <div className="relative group">
             <div className={navTriggerClass(isGroupActive(["/erelijsten", "/historiek", "/nationale-elo", "/interviews"]))}>
-              <History size={14} />
+              <History size={14} className="hidden 2xl:block shrink-0" />
               <span>Historiek</span>
               <ChevronDown size={12} className="group-hover:rotate-180 transition-transform duration-200" />
             </div>
@@ -399,7 +402,7 @@ export default function Navbar() {
           {/* External Links Dropdown */}
           <div className="relative group">
             <div className={navTriggerClass(false)}>
-              <Globe size={14} />
+              <Globe size={14} className="hidden 2xl:block shrink-0" />
               <span>Links</span>
               <ChevronDown size={12} className="group-hover:rotate-180 transition-transform duration-200" />
             </div>
@@ -426,25 +429,19 @@ export default function Navbar() {
         </div>
 
         <div className="xl:hidden flex items-center gap-1">
-          {isAuthed && <NotificationBell />}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="text-textColor hover:text-mainAccent hover:bg-mainAccent/10 transition-colors p-2 rounded-md"
+            className="relative text-textColor hover:text-mainAccent hover:bg-mainAccent/10 transition-colors p-2 rounded-md"
             aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
           >
             {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+            {isAuthed && unreadCount > 0 && !isMobileMenuOpen && (
+              <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white" />
+            )}
           </button>
         </div>
 
-        <div className="hidden xl:flex items-center gap-2">
-          <Link
-            href="/contact"
-            className="text-textColor hover:text-mainAccent hover:bg-mainAccent/10 transition-colors p-2 rounded-md"
-            aria-label="Contact"
-          >
-            <Mail size={18} />
-          </Link>
-          {isAuthed && <NotificationBell />}
+        <div className="hidden xl:flex items-center shrink-0 pl-2">
           {isAuthed ? <ProfileDropdown /> : <LoginSheet />}
         </div>
       </div>
@@ -458,9 +455,6 @@ export default function Navbar() {
               {/* Home */}
               <NavItem href="/" icon={<Home size={18} />} text="Home" onClick={() => setIsMobileMenuOpen(false)} />
               
-              {/* Contact */}
-              <NavItem href="/contact" icon={<Mail size={18} />} text="Contact" onClick={() => setIsMobileMenuOpen(false)} />
-
             {/* Mobile About Us Dropdown */}
             <div className="space-y-2">
               <button
@@ -489,6 +483,13 @@ export default function Navbar() {
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Locatie
+                  </Link>
+                  <Link
+                    href="/contact"
+                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    Contact
                   </Link>
                   <Link
                     href="/photos"
