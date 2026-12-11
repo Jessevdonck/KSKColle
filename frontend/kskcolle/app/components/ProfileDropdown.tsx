@@ -20,6 +20,7 @@ import { useRouter } from 'next/navigation'
 import { parseRoles } from "@/lib/utils"
 import { isPuzzleMaster } from "@/lib/roleUtils"
 import Image from 'next/image'
+import { useState } from 'react'
 
 const createUrlFriendlyName = (voornaam: string, achternaam: string) => {
   return `${voornaam.toLowerCase()}_${achternaam.toLowerCase()}`.replace(/\s+/g, '_')
@@ -32,6 +33,13 @@ export default function ProfileDropdown() {
   const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount);
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === 'dark';
+  // Submenu's (account en notificaties) openen enkel bij klikken, niet bij hoveren
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const geenHover = {
+    onPointerMove: (e: React.PointerEvent) => e.preventDefault(),
+    onPointerLeave: (e: React.PointerEvent) => e.preventDefault(),
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -56,7 +64,14 @@ export default function ProfileDropdown() {
   const isPuzzlemaster = isPuzzleMaster(user);
 
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      onOpenChange={(open) => {
+        if (!open) {
+          setAccountOpen(false)
+          setNotifOpen(false)
+        }
+      }}
+    >
       <DropdownMenuTrigger asChild data-cy="profile_button">
         <button
           type="button"
@@ -86,10 +101,6 @@ export default function ProfileDropdown() {
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-60 p-1" align="end" forceMount>
-        <DropdownMenuItem className="cursor-pointer" onClick={handleViewProfile}>
-          <User className="mr-2 h-4 w-4" />
-          <span>Profiel bekijken</span>
-        </DropdownMenuItem>
         <DropdownMenuItem className="cursor-pointer" onClick={() => router.push('/partijen')}>
           <BookOpen className="mr-2 h-4 w-4" />
           <span>Partijendatabase</span>
@@ -112,15 +123,6 @@ export default function ProfileDropdown() {
             <span>Puzzels aanmaken</span>
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem className="cursor-pointer" onClick={() => router.push('/change-password')}>
-          <Lock className="mr-2 h-4 w-4" />
-          <span>Wachtwoord wijzigen</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem className="cursor-pointer" onClick={handleLogout} data-cy="logout_button">
-          <LogOut className="mr-2 h-4 w-4" />
-          <span>Uitloggen</span>
-        </DropdownMenuItem>
-
         <DropdownMenuSeparator />
 
         {/* Donkere modus: menu blijft open zodat je het effect meteen ziet */}
@@ -147,22 +149,53 @@ export default function ProfileDropdown() {
 
         <DropdownMenuSeparator />
 
-        {/* Onderste rij: avatar + naam, en de bel die het notificatievenster opent */}
+        {/* Onderste rij: avatar + naam (opent menu met profiel en uitloggen), en de bel voor notificaties */}
         <div className="flex items-center gap-1">
-          <DropdownMenuItem className="min-w-0 flex-1 cursor-pointer gap-2 py-1.5" onClick={handleViewProfile}>
-            <span className="h-7 w-7 shrink-0 overflow-hidden rounded-full bg-gray-200 flex items-center justify-center">
-              {user?.avatar_url ? (
-                <Image src={user.avatar_url} alt="" width={28} height={28} className="h-full w-full object-cover" />
-              ) : (
-                <User className="h-4 w-4 text-gray-500" />
-              )}
-            </span>
-            <span className="truncate text-sm font-medium">
-              {user?.voornaam} {user?.achternaam}
-            </span>
-          </DropdownMenuItem>
-          <DropdownMenuSub>
+          <DropdownMenuSub open={accountOpen} onOpenChange={setAccountOpen}>
             <DropdownMenuPrimitive.SubTrigger
+              {...geenHover}
+              onClick={() => {
+                if (accountOpen) setAccountOpen(false)
+                setNotifOpen(false)
+              }}
+              className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent focus:bg-accent data-[state=open]:bg-accent"
+              aria-label="Accountmenu"
+            >
+              <span className="h-7 w-7 shrink-0 overflow-hidden rounded-full bg-gray-200 flex items-center justify-center">
+                {user?.avatar_url ? (
+                  <Image src={user.avatar_url} alt="" width={28} height={28} className="h-full w-full object-cover" />
+                ) : (
+                  <User className="h-4 w-4 text-gray-500" />
+                )}
+              </span>
+              <span className="truncate text-sm font-medium">
+                {user?.voornaam} {user?.achternaam}
+              </span>
+            </DropdownMenuPrimitive.SubTrigger>
+            <DropdownMenuPortal>
+              <DropdownMenuSubContent sideOffset={8} collisionPadding={12} className="w-52 p-1">
+                <DropdownMenuItem className="cursor-pointer" onClick={handleViewProfile}>
+                  <User className="mr-2 h-4 w-4" />
+                  <span>Profiel bekijken</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer" onClick={() => router.push('/change-password')}>
+                  <Lock className="mr-2 h-4 w-4" />
+                  <span>Wachtwoord wijzigen</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer" onClick={handleLogout} data-cy="logout_button">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Uitloggen</span>
+                </DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuPortal>
+          </DropdownMenuSub>
+          <DropdownMenuSub open={notifOpen} onOpenChange={setNotifOpen}>
+            <DropdownMenuPrimitive.SubTrigger
+              {...geenHover}
+              onClick={() => {
+                if (notifOpen) setNotifOpen(false)
+                setAccountOpen(false)
+              }}
               className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md outline-none transition-colors hover:bg-accent focus:bg-accent data-[state=open]:bg-accent data-[state=open]:text-mainAccent"
               aria-label={unreadCount > 0 ? `Notificaties, ${unreadLabel} ongelezen` : 'Notificaties'}
             >
