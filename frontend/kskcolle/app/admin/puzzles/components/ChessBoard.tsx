@@ -14,83 +14,20 @@ interface ChessBoardProps {
   freePlacement?: boolean // If true, allow placing pieces anywhere without move validation
   showPiecePalette?: boolean // If true, show a palette to add new pieces
   customContentBeforePalette?: React.ReactNode // Custom content to render before the piece palette
+  fillWidth?: boolean // If true, the board fills its container (no 672px cap), e.g. for a resizable board
 }
 
-// SVG Chess Pieces - consistent rendering across all platforms
-const ChessPieceSVG = ({ type, color, className }: { type: string; color: 'w' | 'b'; className?: string }) => {
-  const isWhite = color === 'w'
-  const fill = isWhite ? '#fff' : '#000'
-  const stroke = isWhite ? '#000' : '#fff'
-  const strokeWidth = 1.5
-  
-  const pieces: { [key: string]: JSX.Element } = {
-    k: ( // King
-      <svg viewBox="0 0 45 45" className={className}>
-        <g fill={fill} stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M22.5 11.63V6M20 8h5" strokeWidth="1.5" fill="none"/>
-          <path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5" fill={fill} stroke={stroke} strokeLinecap="butt" strokeLinejoin="miter"/>
-          <path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z" fill={fill}/>
-          <path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" fill="none"/>
-        </g>
-      </svg>
-    ),
-    q: ( // Queen
-      <svg viewBox="0 0 45 45" className={className}>
-        <g fill={fill} stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="6" cy="12" r="2.75"/>
-          <circle cx="14" cy="9" r="2.75"/>
-          <circle cx="22.5" cy="8" r="2.75"/>
-          <circle cx="31" cy="9" r="2.75"/>
-          <circle cx="39" cy="12" r="2.75"/>
-          <path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-3.5-7-5.5 9.5-5.5-9.5-3.5 7-7.5-11.5L9 26z" strokeLinecap="butt"/>
-          <path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z" strokeLinecap="butt"/>
-          <path d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0" fill="none"/>
-        </g>
-      </svg>
-    ),
-    r: ( // Rook
-      <svg viewBox="0 0 45 45" className={className}>
-        <g fill={fill} stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5" strokeLinecap="butt"/>
-          <path d="M34 14l-3 3H14l-3-3"/>
-          <path d="M31 17v12.5H14V17" strokeLinecap="butt" strokeLinejoin="miter"/>
-          <path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/>
-          <path d="M11 14h23" fill="none" strokeLinejoin="miter"/>
-        </g>
-      </svg>
-    ),
-    b: ( // Bishop
-      <svg viewBox="0 0 45 45" className={className}>
-        <g fill={fill} stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
-          <g strokeLinecap="butt">
-            <path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/>
-            <path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/>
-            <path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/>
-          </g>
-          <path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" fill="none" stroke={isWhite ? stroke : '#fff'} strokeLinejoin="miter"/>
-        </g>
-      </svg>
-    ),
-    n: ( // Knight
-      <svg viewBox="0 0 45 45" className={className}>
-        <g fill={fill} stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" fill={fill}/>
-          <path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3" fill={fill}/>
-          <path d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0z" fill={isWhite ? stroke : '#fff'}/>
-          <path d="M14.933 15.75a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5z" fill={isWhite ? stroke : '#fff'}/>
-        </g>
-      </svg>
-    ),
-    p: ( // Pawn
-      <svg viewBox="0 0 45 45" className={className}>
-        <path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill={fill} stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round"/>
-      </svg>
-    ),
-  }
-  
-  if (!type) return null
-  return pieces[type.toLowerCase()] || null
-}
+// Stukken: "Maestro" door sadsnake1, via Lichess (CC BY-NC-SA 4.0).
+// Bestanden in /public/pieces/maestro, licentie in LICENSE.txt in diezelfde map.
+const ChessPieceSVG = ({ type, color, className }: { type: string; color: 'w' | 'b'; className?: string }) => (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img
+    src={`/pieces/maestro/${color}${type.toUpperCase()}.svg`}
+    alt=""
+    draggable={false}
+    className={`${className ?? ''} pointer-events-none select-none`}
+  />
+)
 
 // Legacy mapping for compatibility
 const PIECE_SYMBOLS: { [key: string]: string } = {
@@ -108,7 +45,8 @@ export default function ChessBoard({
   errorSquare = null,
   freePlacement = false,
   showPiecePalette = false,
-  customContentBeforePalette
+  customContentBeforePalette,
+  fillWidth = false
 }: ChessBoardProps) {
   const [selectedSquare, setSelectedSquare] = useState<string | null>(null)
   const [dragSquare, setDragSquare] = useState<string | null>(null)
@@ -195,10 +133,13 @@ export default function ChessBoard({
     }
   }, [])
 
-  useEffect(() => {
+  // Nieuwe stelling meteen laden tijdens het renderen (niet in een effect): het bord wordt
+  // getekend uit gameRef, dus via een effect liep het altijd één stelling achter.
+  const loadedFenRef = useRef(normalizedFen)
+  if (loadedFenRef.current !== normalizedFen) {
+    loadedFenRef.current = normalizedFen
     try {
-      const normalized = normalizeFen(fen)
-      gameRef.current.load(normalized)
+      gameRef.current.load(normalizedFen)
     } catch (e) {
       console.error("Invalid FEN:", fen, e)
       // Try to load a default position if FEN is completely invalid
@@ -208,7 +149,7 @@ export default function ChessBoard({
         console.error("Failed to load default position:", e2)
       }
     }
-  }, [fen])
+  }
 
   const getSquareColor = (row: number, col: number): string => {
     // Calculate color based on the actual square position
@@ -621,7 +562,7 @@ export default function ChessBoard({
               <ChessPieceSVG 
                 type={piece.type} 
                 color={piece.color as 'w' | 'b'} 
-                className="w-full h-full drop-shadow-md"
+                className="w-full h-full"
               />
             </div>
           )}
@@ -639,13 +580,21 @@ export default function ChessBoard({
             </div>
           )}
           {hasError && (
+            // Foute zet: rode cirkel met kruis rechtsboven op het doelveld
             <div
-              className="absolute top-0 right-0 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center z-10 shadow-md"
+              className="pointer-events-none absolute right-0 top-0 z-10 flex items-center justify-center rounded-full bg-[#dc2626] shadow-md ring-2 ring-[#ffffff]"
               style={{
-                transform: 'translate(25%, -25%)',
+                width: '38%',
+                height: '38%',
+                transform: 'translate(22%, -22%)',
+                animation: 'fout-pop 180ms ease-out',
               }}
+              aria-label="Foute zet"
             >
-              <span className="text-white text-xs font-bold leading-none" style={{ fontSize: '10px', lineHeight: '1' }}>×</span>
+              <svg viewBox="0 0 24 24" className="h-[62%] w-[62%]" aria-hidden>
+                <path d="M6 6l12 12M18 6L6 18" stroke="#ffffff" strokeWidth="3.5" strokeLinecap="round" />
+              </svg>
+              <style>{`@keyframes fout-pop { from { transform: translate(22%, -22%) scale(0.3); opacity: 0 } to { transform: translate(22%, -22%) scale(1); opacity: 1 } }`}</style>
             </div>
           )}
         </div>
@@ -697,7 +646,7 @@ export default function ChessBoard({
   }
 
   return (
-    <div className="w-full max-w-2xl mx-auto">
+    <div className={`w-full mx-auto ${fillWidth ? "" : "max-w-2xl"}`}>
       {/* File labels (a-h) - top */}
       <div className="grid grid-cols-8 mb-1">
         {orientation === "white" 
@@ -734,7 +683,7 @@ export default function ChessBoard({
         {/* Board */}
         <div 
           ref={boardRef}
-          className="grid grid-cols-8 border-4 border-gray-800 shadow-xl flex-1"
+          className="grid grid-cols-8 border-4 border-[#262421] shadow-xl flex-1"
           style={{ 
             aspectRatio: '1',
             boxSizing: 'border-box',

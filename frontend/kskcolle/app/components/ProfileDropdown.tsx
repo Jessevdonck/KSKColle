@@ -13,7 +13,7 @@ import {
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
 import useTheme from "@/hooks/useTheme"
 import NotificationsPanel from "@/components/NotificationsPanel"
-import { User, LogOut, Settings, Lock, FileText, Puzzle, Bell, Moon, Sun } from 'lucide-react'
+import { User, LogOut, Settings, Lock, FileText, Puzzle, Bell, Moon, Sun, BookOpen } from 'lucide-react'
 import useUnreadNotifications from "@/components/useUnreadNotifications"
 import { useAuth } from "../contexts/auth"
 import { useRouter } from 'next/navigation'
@@ -89,6 +89,10 @@ export default function ProfileDropdown() {
         <DropdownMenuItem className="cursor-pointer" onClick={handleViewProfile}>
           <User className="mr-2 h-4 w-4" />
           <span>Profiel bekijken</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem className="cursor-pointer" onClick={() => router.push('/partijen')}>
+          <BookOpen className="mr-2 h-4 w-4" />
+          <span>Partijendatabase</span>
         </DropdownMenuItem>
         {hasAdminAccess && (
           <>

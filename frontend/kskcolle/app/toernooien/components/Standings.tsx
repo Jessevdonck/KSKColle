@@ -3,7 +3,12 @@
 import { sevillaBuchholz, isAbsenceRow } from "@/lib/sevillaBuchholz"
 import Link from "next/link"
 import { Medal, User, X, Calendar } from "lucide-react"
-import { useState } from "react"
+import { useMemo, useState } from "react"
+import useSWR from "swr"
+import { useAuth } from "../../contexts/auth"
+import * as api from "../../api/index.js"
+import type { PartijOverzicht } from "@/data/partij"
+import ChessboardIcon from "@/components/ChessboardIcon"
 import { normalizedResultForDisplay } from "@/lib/gameResultDisplay"
 import {
   countsAsSpeeldagPartij,
@@ -79,6 +84,9 @@ interface PlayerGame {
   color: "white" | "black" | null
   score: number
   isRealBye?: boolean
+  gameId?: number
+  whiteId?: number
+  blackId?: number | null
 }
 
 const createUrlFriendlyName = (voornaam: string, achternaam: string) =>
@@ -86,6 +94,33 @@ const createUrlFriendlyName = (voornaam: string, achternaam: string) =>
 
 export default function Standings({ tournament, rounds }: StandingsProps) {
   const [selectedPlayer, setSelectedPlayer] = useState<PlayerScore | null>(null)
+
+  // Partijen met notatie in de partijendatabase van de ingelogde speler. Enkel eigen partijen:
+  // de API geeft niets van anderen terug, dus bij partijen van anderen verschijnt geen icoon.
+  const { user } = useAuth()
+  const { data: mijnPartijen } = useSWR<PartijOverzicht[]>(
+    user && selectedPlayer ? ["partijen", user.user_id] : null,
+    () => api.getMijnPartijen(),
+  )
+  const notatieZoeker = useMemo(() => {
+    const metNotatie = (mijnPartijen ?? []).filter(
+      (p) => p.heeft_notatie && p.toernooi.tournament_id === tournament.tournament_id,
+    )
+    const perId = new Map(metNotatie.map((p) => [p.game_id, p.game_id]))
+    // Uitgestelde partij: de notatie kan aan de inhaalpartij hangen (ander game_id, zelfde kleuren)
+    const perPaar = new Map<string, number[]>()
+    for (const p of metNotatie) {
+      const k = `${p.wit.user_id}-${p.zwart?.user_id}`
+      perPaar.set(k, [...(perPaar.get(k) ?? []), p.game_id])
+    }
+    return (g: PlayerGame): number | undefined => {
+      if (g.gameId == null) return undefined
+      const direct = perId.get(g.gameId)
+      if (direct) return direct
+      const paar = perPaar.get(`${g.whiteId}-${g.blackId}`)
+      return paar?.length === 1 ? paar[0] : undefined
+    }
+  }, [mijnPartijen, tournament.tournament_id])
 
   const isLentecompetitie = isLentecompetitieTieBreak(tournament)
   const tieBreakLabel = getTieBreakColumnLabel(tournament)
@@ -212,6 +247,9 @@ export default function Standings({ tournament, rounds }: StandingsProps) {
           color: isPlayer1 ? "white" : "black",
           score,
           isRealBye,
+          gameId: playerGame.game_id,
+          whiteId: playerGame.speler1.user_id,
+          blackId: playerGame.speler2?.user_id ?? null,
         })
       } else {
         // Player is
@@ -482,12 +520,27 @@ export default function Standings({ tournament, rounds }: StandingsProps) {
                       </div>
                       <div>
                         {game.opponent && game.opponent !== "Abs with msg" && game.opponent !== "Tegenstander onbekend" ? (
-                          <Link
-                            href={`/profile/${createUrlFriendlyName(game.opponent.split(' ')[0], game.opponent.split(' ').slice(1).join(' '))}`}
-                            className="font-medium text-xs text-textColor hover:text-mainAccent transition-colors"
-                          >
-                            {game.opponent}{game.opponentRating ? ` (${game.opponentRating})` : ''}
-                          </Link>
+                          <div className="flex items-center gap-1">
+                            <Link
+                              href={`/profile/${createUrlFriendlyName(game.opponent.split(' ')[0], game.opponent.split(' ').slice(1).join(' '))}`}
+                              className="font-medium text-xs text-textColor hover:text-mainAccent transition-colors"
+                            >
+                              {game.opponent}{game.opponentRating ? ` (${game.opponentRating})` : ''}
+                            </Link>
+                            {(() => {
+                              const partijId = notatieZoeker(game)
+                              return partijId ? (
+                                <Link
+                                  href={`/partijen/${partijId}`}
+                                  title="Bekijk de partij in je partijendatabase"
+                                  aria-label="Bekijk de partij in je partijendatabase"
+                                  className="rounded p-0.5 text-mainAccent transition-colors hover:bg-mainAccent/10"
+                                >
+                                  <ChessboardIcon className="h-3.5 w-3.5" />
+                                </Link>
+                              ) : null
+                            })()}
+                          </div>
                         ) : (
                           <div className="font-medium text-xs text-textColor">
                             {game.opponent || "BYE"}

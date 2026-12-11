@@ -477,3 +477,23 @@ export const removeUitstapDeelnemer = async (id, userId) => {
   const { data } = await axios.delete(`${baseUrl}/uitstappen/${id}/deelnemers/${userId}`);
   return data;
 };
+
+// Partijendatabase: notatie van je eigen gespeelde partijen (enkel jij en je tegenstander)
+export const getMijnPartijen = async () => {
+  const { data } = await axios.get(`${baseUrl}/partijen`);
+  return data.items;
+};
+
+export const getPartij = async (gameId) => {
+  const { data } = await axios.get(`${baseUrl}/partijen/${gameId}`);
+  return data;
+};
+
+export const savePartij = async (gameId, { pgn, expected_updated_at }) => {
+  const { data } = await axios.put(`${baseUrl}/partijen/${gameId}`, { pgn, expected_updated_at });
+  return data;
+};
+
+export const deletePartij = async (gameId) => {
+  await axios.delete(`${baseUrl}/partijen/${gameId}`);
+};

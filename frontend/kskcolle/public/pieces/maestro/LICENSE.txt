@@ -1,0 +1,14 @@
+Schaakstukken "Maestro"
+
+Auteur:  sadsnake1
+Bron:    Lichess (https://github.com/lichess-org/lila, public/piece/maestro)
+Licentie: Creative Commons Naamsvermelding-NietCommercieel-GelijkDelen 4.0 Internationaal
+          (CC BY-NC-SA 4.0) - https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+De bestanden in deze map zijn ongewijzigd overgenomen.
+
+Gebruik op deze site:
+- Naamsvermelding staat in de footer van elke pagina.
+- Niet-commercieel: de site van KSK Colle is een clubsite zonder commercieel doel.
+- Gelijk delen: worden de stukken zelf aangepast, dan valt die aangepaste versie
+  onder dezelfde licentie.

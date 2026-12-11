@@ -73,6 +73,7 @@ model User {
   eloHistory         EloHistory[]
   blitzRatingHistory BlitzRatingHistory[]
   uitstapDeelnames   UitstapDeelnemer[]
+  bewerktePartijen   GamePgn[]        @relation("GamePgnUpdatedBy")
 
   @@index([is_youth])
 }
@@ -133,7 +134,23 @@ model Game {
   round              Round             @relation("RoundGames", fields: [round_id], references: [round_id], onDelete: Cascade) 
   speler1           User              @relation("Speler1", fields: [speler1_id], references: [user_id])
   speler2           User?              @relation("Speler2", fields: [speler2_id], references: [user_id])
-  winnaar           User?             @relation("Winnaar", fields: [winnaar_id], references: [user_id]) 
+  winnaar           User?             @relation("Winnaar", fields: [winnaar_id], references: [user_id])
+  partijNotatie     GamePgn?
+}
+
+/// Notatie (PGN met commentaar) van een gespeelde partij.
+/// Bewust een aparte tabel: bestaande (publieke) Game-queries nemen deze relatie nooit mee,
+/// zodat de notatie enkel via /partijen bereikbaar is, en daar enkel voor de twee spelers.
+model GamePgn {
+  game_id       Int      @id
+  pgn           String   @db.MediumText
+  updated_at    DateTime @updatedAt
+  updated_by_id Int?
+
+  game          Game     @relation(fields: [game_id], references: [game_id], onDelete: Cascade)
+  updatedBy     User?    @relation("GamePgnUpdatedBy", fields: [updated_by_id], references: [user_id], onDelete: SetNull)
+
+  @@index([updated_by_id])
 }
 
 model Participation {

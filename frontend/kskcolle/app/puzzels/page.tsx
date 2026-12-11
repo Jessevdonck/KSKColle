@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import { Chess } from "chess.js"
 import ChessBoard from "../admin/puzzles/components/ChessBoard"
+import { FOUT_PAUZE_MS, usePuzzelAfkoeling } from "@/components/PuzzelAfkoeling"
 import Link from "next/link"
 
 // Analog Clock Component
@@ -192,6 +193,7 @@ export default function PuzzlesPage() {
   const [isSolved, setIsSolved] = useState(false)
   const [resetCounter, setResetCounter] = useState(0)
   const [errorSquare, setErrorSquare] = useState<string | null>(null)
+  const afkoeling = usePuzzelAfkoeling() // korte blokkering na een foute zet (tegen spammen)
   const [startTime, setStartTime] = useState<number | null>(null)
   const [currentTime, setCurrentTime] = useState<number>(0)
   const [leaderboard, setLeaderboard] = useState<any[]>([])
@@ -309,6 +311,7 @@ export default function PuzzlesPage() {
   }
 
   const handleMove = (from: string, to: string) => {
+    if (afkoeling.actief) return // na een foute zet even wachten
     if (!currentGame || isSolved || userAttempt || !currentPuzzle) return
 
     if (!isUserTurn(allMoves.length)) {
@@ -325,19 +328,21 @@ export default function PuzzlesPage() {
       const expectedMove = currentPuzzle.solution[moveIndex]
       if (!expectedMove) {
         setErrorSquare(to)
+        afkoeling.fout()
         setTimeout(() => {
           resetToLastCorrectPosition()
           setErrorSquare(null)
-        }, 800)
+        }, FOUT_PAUZE_MS)
         return
       }
 
       if (expectedMove.from !== from || expectedMove.to !== to) {
         setErrorSquare(to)
+        afkoeling.fout()
         setTimeout(() => {
           resetToLastCorrectPosition()
           setErrorSquare(null)
-        }, 800)
+        }, FOUT_PAUZE_MS)
         return
       }
 
@@ -577,7 +582,7 @@ export default function PuzzlesPage() {
                       key={`${currentGame.fen()}-${resetCounter}-${allMoves.length}`}
                       fen={currentGame.fen()}
                       onMove={handleMove}
-                      draggable={!isSolved && !userAttempt && isUserTurn(allMoves.length)}
+                      draggable={!isSolved && !userAttempt && isUserTurn(allMoves.length) && !afkoeling.actief}
                       orientation={currentPuzzle.active_color === "white" ? "white" : "black"}
                       highlightedSquares={[]}
                       errorSquare={errorSquare}

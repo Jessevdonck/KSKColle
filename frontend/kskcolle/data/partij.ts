@@ -1,0 +1,29 @@
+export interface PartijSpeler {
+  user_id: number
+  naam: string | null
+}
+
+interface PartijBasis {
+  game_id: number
+  result: string | null
+  datum: string
+  wit: PartijSpeler
+  zwart: PartijSpeler | null
+  toernooi: { tournament_id: number; naam: string; class_name: string | null }
+  ronde: { nummer: number; type: "REGULAR" | "MAKEUP"; label: string | null }
+  updated_at: string | null
+}
+
+/** Rij in "mijn partijen" (zonder de notatie zelf). */
+export interface PartijOverzicht extends PartijBasis {
+  heeft_notatie: boolean
+}
+
+/** Eén partij met notatie; enkel zichtbaar voor de twee spelers. */
+export interface PartijDetail extends PartijBasis {
+  pgn: string | null
+  updated_by: PartijSpeler | null
+}
+
+export const rondeLabel = (r: PartijBasis["ronde"]) =>
+  r.type === "MAKEUP" ? r.label || `Inhaaldag ${r.nummer}` : `Ronde ${r.nummer}`

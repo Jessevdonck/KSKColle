@@ -6,6 +6,7 @@ import { getAllPuzzles, getPuzzleLeaderboard, savePuzzleAttempt, getUserPuzzleAt
 import { Puzzle, Trophy, Clock, CheckCircle, Medal } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import ChessBoard from "../admin/puzzles/components/ChessBoard"
+import { FOUT_PAUZE_MS, usePuzzelAfkoeling } from "@/components/PuzzelAfkoeling"
 import { Chess } from "chess.js"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "../contexts/auth"
@@ -54,6 +55,7 @@ export default function LatestPuzzle() {
   const [isSolved, setIsSolved] = useState(false)
   const [resetCounter, setResetCounter] = useState(0)
   const [errorSquare, setErrorSquare] = useState<string | null>(null)
+  const afkoeling = usePuzzelAfkoeling() // korte blokkering na een foute zet (tegen spammen)
   const [startTime, setStartTime] = useState<number | null>(null)
   const [currentTime, setCurrentTime] = useState<number>(0)
   const [userAttempt, setUserAttempt] = useState<any | null>(null)
@@ -214,6 +216,7 @@ export default function LatestPuzzle() {
   }, [latestPuzzle, isAuthed]) // Removed isSolved to prevent infinite loop
 
   const handleMove = (from: string, to: string) => {
+    if (afkoeling.actief) return // na een foute zet even wachten
     if (!isAuthed) {
       toast({
         title: "Login vereist",
@@ -239,19 +242,21 @@ export default function LatestPuzzle() {
       const expectedMove = latestPuzzle!.solution[moveIndex]
       if (!expectedMove) {
         setErrorSquare(to)
+        afkoeling.fout()
         setTimeout(() => {
           resetToLastCorrectPosition()
           setErrorSquare(null)
-        }, 800)
+        }, FOUT_PAUZE_MS)
         return
       }
 
       if (expectedMove.from !== from || expectedMove.to !== to) {
         setErrorSquare(to)
+        afkoeling.fout()
         setTimeout(() => {
           resetToLastCorrectPosition()
           setErrorSquare(null)
-        }, 800)
+        }, FOUT_PAUZE_MS)
         return
       }
 
@@ -411,7 +416,7 @@ export default function LatestPuzzle() {
                     key={`${currentGame.fen()}-${resetCounter}-${allMoves.length}`}
                     fen={currentGame.fen()}
                     onMove={handleMove}
-                    draggable={!isSolved && !userAttempt && isAuthed && isUserTurn(allMoves.length)}
+                    draggable={!isSolved && !userAttempt && isAuthed && isUserTurn(allMoves.length) && !afkoeling.actief}
                     orientation={latestPuzzle.active_color === "white" ? "white" : "black"}
                     highlightedSquares={[]}
                     errorSquare={errorSquare}

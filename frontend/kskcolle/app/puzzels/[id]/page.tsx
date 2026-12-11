@@ -7,6 +7,7 @@ import { getPuzzleById, savePuzzleAttempt, getPuzzleLeaderboard, getUserPuzzleAt
 import { useState, useEffect } from "react"
 import { Chess } from "chess.js"
 import ChessBoard from "../../admin/puzzles/components/ChessBoard"
+import { FOUT_PAUZE_MS, usePuzzelAfkoeling } from "@/components/PuzzelAfkoeling"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import { ArrowLeft, CheckCircle, AlertCircle, Trophy, Clock, Medal } from "lucide-react"
@@ -45,6 +46,7 @@ export default function PuzzleSolvePage() {
   const [isSolved, setIsSolved] = useState(false)
   const [resetCounter, setResetCounter] = useState(0) // Force re-render of ChessBoard on reset
   const [errorSquare, setErrorSquare] = useState<string | null>(null) // Square with error indicator
+  const afkoeling = usePuzzelAfkoeling() // korte blokkering na een foute zet (tegen spammen)
   const [startTime, setStartTime] = useState<number | null>(null) // Start time in milliseconds
   const [currentTime, setCurrentTime] = useState<number>(0) // Current elapsed time in milliseconds
   const [leaderboard, setLeaderboard] = useState<any[]>([])
@@ -158,6 +160,7 @@ export default function PuzzleSolvePage() {
   }, [puzzleId]) // Only reload when puzzleId changes - removed isSolved to prevent infinite loop
 
   const handleMove = (from: string, to: string) => {
+    if (afkoeling.actief) return // na een foute zet even wachten
     if (!currentGame || isSolved || userAttempt) return // Don't allow moves if already solved
 
     // Check if it's the user's turn
@@ -177,10 +180,11 @@ export default function PuzzleSolvePage() {
       if (!expectedMove) {
         // User has made more moves than the solution - show error and reset
         setErrorSquare(to)
+        afkoeling.fout()
         setTimeout(() => {
           resetToLastCorrectPosition()
           setErrorSquare(null)
-        }, 800)
+        }, FOUT_PAUZE_MS)
         return
       }
 
@@ -188,12 +192,13 @@ export default function PuzzleSolvePage() {
       if (expectedMove.from !== from || expectedMove.to !== to) {
         // Wrong move - show error indicator on the destination square
         setErrorSquare(to)
+        afkoeling.fout()
         
         // Reset after a short delay to show the error
         setTimeout(() => {
           resetToLastCorrectPosition()
           setErrorSquare(null)
-        }, 800) // Show error for 800ms before resetting
+        }, FOUT_PAUZE_MS) // Foute zet even tonen, daarna terugzetten
         return
       }
 
@@ -433,7 +438,7 @@ export default function PuzzleSolvePage() {
                       key={`${currentGame.fen()}-${resetCounter}-${allMoves.length}`}
                       fen={currentGame.fen()}
                       onMove={handleMove}
-                      draggable={!isSolved && !userAttempt && isUserTurn(allMoves.length)}
+                      draggable={!isSolved && !userAttempt && isUserTurn(allMoves.length) && !afkoeling.actief}
                       orientation={puzzle.active_color === "white" ? "white" : "black"}
                       highlightedSquares={[]}
                       errorSquare={errorSquare}

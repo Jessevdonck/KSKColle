@@ -53,6 +53,28 @@ const Footer = () => {
               Jesse Vaerendonck
             </a>
           </p>
+          {/* Bronvermelding verplicht door de licentie van de schaakstukken */}
+          <p className="text-xs text-gray-500">
+            Schaakstukken: &ldquo;Maestro&rdquo; door sadsnake1 (via Lichess),{" "}
+            <a
+              href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+              target="_blank"
+              rel="noopener noreferrer license"
+              className="underline underline-offset-2 hover:text-mainAccent"
+            >
+              CC BY-NC-SA 4.0
+            </a>
+            {" · "}Engine:{" "}
+            <a
+              href="https://github.com/nmrugg/stockfish.js"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-mainAccent"
+            >
+              Stockfish
+            </a>{" "}
+            (GPLv3)
+          </p>
         </div>
       </div>
     </footer>

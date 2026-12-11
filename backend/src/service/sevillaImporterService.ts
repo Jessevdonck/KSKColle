@@ -1,4 +1,5 @@
 import { prisma } from '../data/index';
+import { snapshotNotatiesVanRonde, herstelNotatiesVanRonde, type NotatieSnapshot } from './partijService';
 import { getLogger } from '../core/logging';
 import {
   isYouthClassName,
@@ -855,6 +856,8 @@ export class SevillaImporterService {
 
     for (const roundNumber of sortedRounds) {
       let round;
+      // Partijnotaties van spelers overleven het herimporteren van de ronde
+      let bewaardeNotaties: NotatieSnapshot[] = [];
 
       // Gebruik de echte datum uit Sevilla data of fallback naar berekende datum
       let roundDate: Date;
@@ -934,6 +937,7 @@ export class SevillaImporterService {
           }
 
           // Only delete games that are not postponed (don't have uitgestelde_datum)
+          bewaardeNotaties = await snapshotNotatiesVanRonde(existingRound.round_id);
           await prisma.game.deleteMany({
             where: {
               round_id: existingRound.round_id,
@@ -1004,6 +1008,8 @@ export class SevillaImporterService {
         roundNumber,
         playerMap,
       );
+
+      await herstelNotatiesVanRonde(round.round_id, bewaardeNotaties);
     }
 
     // Batch update all makeup games at the end

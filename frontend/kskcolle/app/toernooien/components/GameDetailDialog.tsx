@@ -3,7 +3,8 @@
 import { useMemo } from "react"
 import Link from "next/link"
 import useSWR from "swr"
-import { Calendar, Clock, Swords, TrendingUp } from "lucide-react"
+import { BookOpen, Calendar, ChevronRight, Clock, Swords, TrendingUp } from "lucide-react"
+import { useAuth } from "../../contexts/auth"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import type { GameWithRoundAndTournament } from "@/data/types"
 import { getById } from "@/app/api/index"
@@ -51,6 +52,14 @@ const profileHref = ({ voornaam, achternaam }: DetailPlayer) =>
   `/profile/${`${voornaam.toLowerCase()}_${achternaam.toLowerCase()}`.replace(/\s+/g, "_")}`
 
 const fullName = (p: DetailPlayer) => `${p.voornaam} ${p.achternaam}`
+
+/** Echt aan het bord gespeeld (zelfde regel als de partijendatabase in de backend). */
+function isOverTheBoard(result: string | null, speler2Id: number | null | undefined): boolean {
+  if (!countsAsSpeeldagPartij(result, speler2Id ?? null)) return false
+  const flat = normalizeResultFlat(result)
+  if (flat.endsWith("FF") || flat === "1-0R" || flat === "0-1R" || flat.startsWith("0-0")) return false
+  return true
+}
 
 /** Score van `playerId` in een beslist resultaat (forfait inbegrepen), anders null. */
 function scoreFor(game: GameWithRoundAndTournament, playerId: number): number | null {
@@ -143,6 +152,7 @@ export default function GameDetailDialog({
   getScore,
   showRatings = true,
 }: GameDetailDialogProps) {
+  const { user } = useAuth()
   const open = game !== null && game.speler2 !== null
   const white = game?.speler1
   const black = game?.speler2 ?? undefined
@@ -192,6 +202,9 @@ export default function GameDetailDialog({
   const effective = normalizedResultForDisplay(game.result, game.uitgestelde_datum)
   const flat = normalizeResultFlat(effective)
   const isPending = flat === "" || flat === "..." || flat === "NOT_PLAYED" || flat === "UITGESTELD"
+  // Eigen, gespeelde partij: link naar de notatie in de partijendatabase
+  const isEigenPartij = !!user && (white.user_id === user.user_id || black.user_id === user.user_id)
+  const toonPartijLink = isEigenPartij && !isPending && isOverTheBoard(effective, black.user_id)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -230,6 +243,17 @@ export default function GameDetailDialog({
           </span>
           <PlayerBlock player={black} color="black" score={getScore?.(black.user_id)} showRating={showRatings} align="right" />
         </div>
+
+        {toonPartijLink && (
+          <Link
+            href={`/partijen/${game.game_id}`}
+            className="flex items-center gap-2 rounded-lg border border-mainAccent/30 bg-mainAccent/5 px-3 py-2 text-sm font-medium text-textColor transition-colors hover:bg-mainAccent/10"
+          >
+            <BookOpen className="h-4 w-4 text-mainAccent" />
+            <span className="flex-1">Bekijk deze partij in je partijendatabase</span>
+            <ChevronRight className="h-4 w-4 text-muted-foreground" />
+          </Link>
+        )}
 
         {/* Winstkans */}
         {chance !== null && (

@@ -25,6 +25,7 @@ import installPuzzlesRouter from './puzzles';
 import installHonorsRouter from './honors';
 import installEloHistoryRouter from './eloHistory';
 import installUitstappenRouter from './uitstappen';
+import installPartijenRouter from './partijen';
 import type { ChessAppContext, ChessAppState, KoaApplication } from '../types/koa';
 import installSessionRouter from './session';
 
@@ -137,6 +138,7 @@ export default (app: KoaApplication) => {
   installHonorsRouter(router);
   installEloHistoryRouter(router);
   installUitstappenRouter(router);
+  installPartijenRouter(router);
 
   app.use(router.routes()).use(router.allowedMethods());
 };
