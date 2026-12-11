@@ -43,13 +43,20 @@ const HeroHomepage = () => {
       if (el) setNavHeight(el.getBoundingClientRect().top + window.scrollY)
     }
     update()
-    // De menubalk kan later verschijnen of van hoogte veranderen: opnieuw meten
+    // De menubalk wordt soms pas na deze component getekend (of verandert van hoogte, bv. na
+    // inloggen): bij elke wijziging in de pagina boven de hero opnieuw meten. De body groeit
+    // wanneer de menubalk verschijnt, dus die observeren vangt ook een later toegevoegde nav.
     const observer = new ResizeObserver(update)
-    document.querySelectorAll("nav").forEach((nav) => observer.observe(nav))
+    observer.observe(document.body)
+    document.querySelectorAll("nav, header").forEach((el) => observer.observe(el))
     window.addEventListener("resize", update)
+    window.addEventListener("load", update)
+    const raf = requestAnimationFrame(update)
     return () => {
       observer.disconnect()
+      cancelAnimationFrame(raf)
       window.removeEventListener("resize", update)
+      window.removeEventListener("load", update)
     }
   }, [])
 
