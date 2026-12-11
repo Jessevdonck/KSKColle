@@ -744,11 +744,6 @@ export default function PartijPage() {
               <Repeat className="h-4 w-4" />
             </NavKnop>
           </div>
-          {!analyse && !bewerken && (
-            <p className="mt-1.5 text-center text-[11px] text-muted-foreground">
-              Tip: verzet stukken op het bord om een variant te analyseren.
-            </p>
-          )}
           {/* Op gsm onder het bord, op desktop rechtsboven */}
           <div className="mt-2 lg:hidden">
             <EngineLijnen
