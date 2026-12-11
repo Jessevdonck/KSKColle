@@ -61,20 +61,20 @@ export default function NextGameCard() {
       <Link
         href={href}
         title={`Jouw volgende partij: ${isWhite ? "wit" : "zwart"} tegen ${opponent}`}
-        className="-mx-1.5 flex items-center gap-2 rounded-md px-1.5 py-1 transition-colors hover:bg-white/10"
+        className="-mx-1.5 flex items-center gap-2 rounded-md px-1.5 py-1 transition-colors hover:bg-neutral-100"
       >
         {/* Bolletje in je eigen kleur */}
         <span
-          className={`h-3 w-3 shrink-0 rounded-full border border-white ${isWhite ? "bg-white" : "bg-zinc-900"}`}
+          className={`h-3 w-3 shrink-0 rounded-full border border-[#71717a] ${isWhite ? "bg-[#ffffff]" : "bg-[#18181b]"}`}
           aria-label={isWhite ? "Wit" : "Zwart"}
         />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-white">{opponent}</span>
-          <span className="block truncate text-xs text-white/60">{tournament.naam}</span>
+          <span className="block truncate text-sm font-semibold text-textColor">{opponent}</span>
+          <span className="block truncate text-xs text-neutral-500">{tournament.naam}</span>
         </span>
-        <span className="shrink-0 text-right text-xs text-white/80">
+        <span className="shrink-0 text-right text-xs text-neutral-700">
           {when}
-          {game.round.startuur ? <span className="block text-white/60">{game.round.startuur}</span> : null}
+          {game.round.startuur ? <span className="block text-neutral-500">{game.round.startuur}</span> : null}
         </span>
       </Link>
     </HomePanel>

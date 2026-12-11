@@ -5,7 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { format } from "date-fns"
 import { nl } from "date-fns/locale"
-import { ArrowRight, Calendar, ChevronLeft, ChevronRight, Puzzle, User } from "lucide-react"
+import { ArrowRight, Calendar, ChevronLeft, ChevronRight, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { getRecentArticles } from "../api/index"
 import { Article, articleThumbnailUrl } from "../../data/article"
@@ -18,8 +18,10 @@ const textPreview = (content: string, maxLength = 160) => {
 }
 
 /**
- * Homepage: welkom en newsfeed links, rechts een zijkolom met je volgende partij,
- * de puzzel van de dag en de aankomende uitstappen.
+ * Homepage: hero met de clubfoto, daaronder de newsfeed met rechts een zijkolom
+ * (je volgende partij en de aankomende uitstappen, enkel als er iets te tonen is).
+ * Hero en newsfeed vullen samen precies het eerste scherm: de foto neemt de vrije ruimte,
+ * zodat er bij het laden niets van de volgende secties onder de newsfeed piept.
  */
 const HeroHomepage = () => {
   const [articles, setArticles] = useState<Article[]>([])
@@ -32,18 +34,17 @@ const HeroHomepage = () => {
       .finally(() => setLoading(false))
   }, [])
 
-  // Afstand tot de bovenkant (hoogte van de menubalk), zodat de clubfoto precies het hele scherm vult
-  const heroRef = useRef<HTMLElement>(null)
-  const [navHeight, setNavHeight] = useState(60)
+  // Afstand tot de bovenkant (hoogte van de menubalk), zodat hero + newsfeed exact het scherm vullen
+  const topRef = useRef<HTMLDivElement>(null)
+  const [navHeight, setNavHeight] = useState(56)
   useEffect(() => {
     const update = () => {
-      const hero = heroRef.current
-      if (hero) setNavHeight(hero.getBoundingClientRect().top + window.scrollY)
+      const el = topRef.current
+      if (el) setNavHeight(el.getBoundingClientRect().top + window.scrollY)
     }
     update()
-    // De menubalk kan later verschijnen of van hoogte veranderen: opnieuw meten bij elke wijziging
+    // De menubalk kan later verschijnen of van hoogte veranderen: opnieuw meten
     const observer = new ResizeObserver(update)
-    observer.observe(document.body)
     document.querySelectorAll("nav").forEach((nav) => observer.observe(nav))
     window.addEventListener("resize", update)
     return () => {
@@ -53,17 +54,17 @@ const HeroHomepage = () => {
   }, [])
 
   return (
-    <div className="text-white">
-      {/* Startscherm: clubfoto over het volledige scherm, welkomtekst in het midden van de vrije ruimte */}
-      <section ref={heroRef} className="relative flex flex-col overflow-hidden" style={{ minHeight: `calc(100svh - ${navHeight}px)` }}>
+    <div ref={topRef} className="flex flex-col" style={{ minHeight: `calc(100svh - ${navHeight}px)` }}>
+      {/* Startscherm: clubfoto met welkomtekst; groeit tot de newsfeed onderaan het scherm staat */}
+      <section className="relative flex min-h-[300px] flex-1 flex-col overflow-hidden text-white">
         <div
-          className="absolute inset-0 transform-gpu bg-cover bg-center bg-no-repeat"
+          className="absolute inset-0 transform-gpu bg-cover bg-[center_65%] bg-no-repeat"
           style={{ backgroundImage: "url('/images/Clubfoto.jpg')", transform: "translateZ(0)" }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/40 to-black/75" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/45 to-black/70" />
 
-        <div className="container relative z-10 mx-auto flex flex-1 flex-col items-center justify-center px-4 py-6 text-center">
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight drop-shadow-2xl sm:text-5xl [@media(min-height:880px)]:lg:text-6xl">
+        <div className="container relative z-10 mx-auto flex flex-1 flex-col items-center justify-center px-4 py-8 text-center">
+          <h1 className="text-4xl font-extrabold leading-tight tracking-tight drop-shadow-2xl sm:text-5xl lg:text-6xl">
             Welkom bij
             <span
               className="mt-1 block font-black text-mainAccent"
@@ -94,36 +95,27 @@ const HeroHomepage = () => {
             </Link>
           </div>
         </div>
+      </section>
 
-        {/* Onderaan, nog op de foto en meteen in beeld: newsfeed links, zijkolom rechts */}
-        <div className="container relative z-10 mx-auto grid items-end gap-6 px-4 pb-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8 lg:pb-8">
-          <div className="min-w-0">
-            {loading ? null : articles.length > 0 ? <Newsfeed articles={articles} /> : null}
+      {/* Newsfeed links, zijkolom rechts (op gsm eronder). Een lege zijkolom verdwijnt volledig. */}
+      <section className="bg-surface py-6 lg:py-8">
+        <div className="container mx-auto flex flex-col gap-6 px-4 lg:flex-row lg:items-start lg:gap-8">
+          <div className="min-w-0 flex-1">
+            {loading ? (
+              <div className="h-[340px]" aria-hidden />
+            ) : articles.length > 0 ? (
+              <Newsfeed articles={articles} />
+            ) : (
+              <p className="text-sm text-neutral-500">Nog geen artikels.</p>
+            )}
           </div>
-          <aside className="space-y-3">
+          <aside className="space-y-3 empty:hidden lg:w-[320px] lg:shrink-0 lg:pt-11">
             <NextGameCard />
             <UitstappenCard />
-            <PuzzleCard />
           </aside>
         </div>
       </section>
     </div>
-  )
-}
-
-/** Link naar de puzzel onderaan de pagina (altijd als laatste in de zijkolom). */
-function PuzzleCard() {
-  return (
-    <Link
-      href="/#puzzel"
-      className="group flex items-center gap-3 rounded-xl border border-white/15 bg-black/40 p-3 text-white shadow-lg backdrop-blur-md transition-colors hover:border-mainAccent/60"
-    >
-      <span className="rounded-lg bg-mainAccent/20 p-2 transition-colors group-hover:bg-mainAccent/30">
-        <Puzzle className="h-6 w-6 text-mainAccent" />
-      </span>
-      <span className="min-w-0 flex-1 text-sm font-medium text-white/90">Probeer de schaakpuzzel</span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-white/50 transition-transform group-hover:translate-x-0.5 group-hover:text-mainAccent" />
-    </Link>
   )
 }
 
@@ -154,12 +146,12 @@ function Newsfeed({ articles }: { articles: Article[] }) {
     el.scrollBy({ left: dir * step, behavior: "smooth" })
   }
 
-  const arrow = "h-8 w-8 rounded-full border border-white/20 bg-black/40 text-white hover:bg-white/15 hover:text-mainAccent disabled:opacity-30"
+  const arrow = "h-8 w-8 rounded-full border border-neutral-200 bg-surface text-textColor hover:bg-neutral-100 hover:text-mainAccent disabled:opacity-30"
 
   return (
     <section>
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="text-2xl font-bold text-white drop-shadow-lg">Newsfeed</h2>
+        <h2 className="text-2xl font-bold text-textColor">Newsfeed</h2>
         <div className="flex items-center gap-1.5">
           <Button size="icon" variant="ghost" className={`hidden sm:inline-flex ${arrow}`} onClick={() => scrollBy(-1)} disabled={!canPrev} aria-label="Vorige artikels">
             <ChevronLeft className="h-4 w-4" />
@@ -171,7 +163,7 @@ function Newsfeed({ articles }: { articles: Article[] }) {
             <Button
               variant="outline"
               size="sm"
-              className="h-8 border-white/20 bg-black/40 text-white backdrop-blur-md hover:border-mainAccent/50 hover:bg-white/15 hover:text-mainAccent"
+              className="h-8 border-neutral-200 bg-surface text-textColor hover:border-mainAccent/50 hover:bg-neutral-100 hover:text-mainAccent"
             >
               Alle artikels
               <ArrowRight className="ml-1.5 h-4 w-4" />
@@ -205,9 +197,9 @@ function ArticleCard({ article }: { article: Article }) {
     <Link
       data-card
       href={`/articles/${article.article_id}`}
-      className="group flex w-[72%] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/15 bg-black/40 shadow-lg backdrop-blur-md transition-colors hover:border-mainAccent/60 sm:w-[210px]"
+      className="group flex w-[72%] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-neutral-200 bg-surface shadow-sm transition-colors hover:border-mainAccent/60 hover:shadow-md sm:w-[210px]"
     >
-      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-white/5">
+      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-neutral-100">
         {thumb ? (
           <Image
             src={thumb}
@@ -222,11 +214,11 @@ function ArticleCard({ article }: { article: Article }) {
         )}
       </div>
       <div className="flex flex-1 flex-col p-3">
-        <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-white transition-colors group-hover:text-mainAccent">
+        <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-textColor transition-colors group-hover:text-mainAccent">
           {article.title}
         </h3>
-        <p className="mt-1 line-clamp-2 text-xs text-white/70 [@media(min-height:880px)]:line-clamp-3">{article.excerpt || textPreview(article.content)}</p>
-        <div className="mt-auto flex items-center gap-2.5 pt-2 text-[11px] text-white/60">
+        <p className="mt-1 line-clamp-3 text-xs text-neutral-600">{article.excerpt || textPreview(article.content)}</p>
+        <div className="mt-auto flex items-center gap-2.5 pt-2 text-[11px] text-neutral-500">
           <span className="flex min-w-0 items-center gap-1">
             <User className="h-3 w-3 shrink-0" />
             <span className="truncate">
