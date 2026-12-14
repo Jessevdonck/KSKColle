@@ -376,23 +376,23 @@ export default function LatestPuzzle() {
   }
 
   return (
-    <section id="puzzel" className="scroll-m-11 border-t border-neutral-200 bg-surface py-8 lg:py-10">
+    <section id="puzzel" className="bg-surface py-16">
       <div className="container mx-auto px-4">
-        <div>
+        <div className="max-w-6xl mx-auto">
           {/* Header */}
-          <div className="mb-6">
-            <h2 className="flex items-center gap-2 text-2xl font-bold text-textColor">
-              <Puzzle className="h-6 w-6 text-mainAccent" />
-              Laatste schaakpuzzel
-            </h2>
-            <p className="mt-1 text-sm text-gray-600">
+          <div className="text-center mb-12">
+            <div className="bg-mainAccent/10 p-4 rounded-xl inline-flex mb-6">
+              <Puzzle className="h-12 w-12 text-mainAccent" />
+            </div>
+            <h2 className="text-4xl font-bold text-textColor mb-4">Laatste Schaakpuzzel</h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
               Probeer de nieuwste puzzel op te lossen en zie hoe je het doet op het leaderboard!
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
             {/* Puzzle Card */}
-            <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl shadow-sm p-5 sm:p-6 border border-gray-200">
+            <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl shadow-lg p-8 border border-gray-200">
               <div className="flex items-start justify-between mb-6">
                 <div className="flex-1">
                   <h3 className="text-2xl font-bold text-gray-900 mb-2">

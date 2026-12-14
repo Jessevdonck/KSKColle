@@ -44,7 +44,7 @@ export default function UitstappenCard() {
 
   return (
     <HomePanel icon={<Bus className="h-4 w-4" />} title="Aankomende uitstappen">
-      <ul className="divide-y divide-neutral-200">
+      <ul className="divide-y divide-white/10">
         {uitstappen.slice(0, MAX_ITEMS).map((u) => (
           <UitstapItem
             key={u.uitstap_id}
@@ -55,7 +55,7 @@ export default function UitstappenCard() {
           />
         ))}
       </ul>
-      {!user && <p className="mt-2 text-[11px] text-neutral-500">Log in om je aan te melden.</p>}
+      {!user && <p className="mt-2 text-[11px] text-white/50">Log in om je aan te melden.</p>}
     </HomePanel>
   )
 }
@@ -93,7 +93,7 @@ function UitstapItem({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1">
-            <h3 className="truncate text-sm font-semibold text-textColor" title={u.beschrijving ?? u.titel}>
+            <h3 className="truncate text-sm font-semibold text-white" title={u.beschrijving ?? u.titel}>
               {u.titel}
             </h3>
             {u.link && (
@@ -101,14 +101,14 @@ function UitstapItem({
                 href={u.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="shrink-0 text-neutral-400 hover:text-mainAccent"
+                className="shrink-0 text-white/50 hover:text-mainAccent"
                 aria-label={`Meer info over ${u.titel}`}
               >
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             )}
           </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-neutral-600">
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-white/70">
             <span className="flex items-center gap-1">
               <CalendarDays className="h-3 w-3" />
               {fmtDatum(u)}
@@ -129,7 +129,7 @@ function UitstapItem({
             disabled={busy}
             title={joined ? "Klik om je af te melden" : undefined}
             className={`h-7 shrink-0 px-2.5 text-xs ${
-              joined ? "border-neutral-300 bg-surface text-textColor hover:bg-neutral-100" : ""
+              joined ? "border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white" : ""
             }`}
           >
             {joined ? (
@@ -145,12 +145,12 @@ function UitstapItem({
       </div>
       <div className="mt-1 text-xs">
         {u.deelnemers.length === 0 ? (
-          <span className="text-neutral-500">Nog geen deelnemers</span>
+          <span className="text-white/50">Nog geen deelnemers</span>
         ) : (
           <button
             type="button"
             onClick={() => setShowList(true)}
-            className="text-neutral-700 underline underline-offset-2 transition-colors hover:text-mainAccent"
+            className="text-white/80 underline underline-offset-2 transition-colors hover:text-mainAccent"
           >
             Deelnemers ({u.deelnemers.length})
           </button>

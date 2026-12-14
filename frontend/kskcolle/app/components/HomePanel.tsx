@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 
-/** Kaart in de zijkolom van de homepage (naast de newsfeed). */
+/** Glazen paneel in de zijkolom van de homepage (op de clubfoto). */
 export function HomePanel({
   icon,
   title,
@@ -15,7 +15,7 @@ export function HomePanel({
   className?: string
 }) {
   return (
-    <section className={`rounded-xl border border-neutral-200 bg-surface p-3 text-textColor shadow-sm ${className}`}>
+    <section className={`rounded-xl border border-white/15 bg-black/40 p-3 text-white shadow-lg backdrop-blur-md ${className}`}>
       <div className="mb-2 flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-mainAccent">
           {icon}
