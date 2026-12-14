@@ -3,25 +3,23 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Calendar, MapPin, Clock, Users, Euro, ExternalLink, Phone, Mail } from "lucide-react"
+import { Calendar, MapPin, Clock, Users, Euro, ExternalLink, Phone, Mail, Sun } from "lucide-react"
+import { PageHeader } from "@/components/ui/page"
 
 export default function ZomerkampenPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
-      <div className="container mx-auto px-4 py-4">
-        {/* Header */}
-        <div className="mb-4">
-          <h1 className="text-2xl font-bold text-textColor">Zomerkampen schaken 2026</h1>
-        </div>
+    <div>
+      <div className="mx-auto min-h-screen max-w-[1400px] px-3 py-4 md:px-4 md:py-5">
+        <PageHeader icon={Sun} title="Zomerkampen schaken 2027" />
 
         {/* Main Content */}
-        <div className="max-w-4xl mx-auto space-y-3">
+        <div className="space-y-3">
 
           {/* Introduction */}
           <Card className="border-mainAccent/20 shadow-md">
             <CardContent className="p-4">
               <p className="text-gray-700 text-sm leading-relaxed">
-                Tijdens de zomer van 2026 organiseert Schaakclub KSK Colle samen met de stad Sint-Niklaas twee zomerkampen schaken.
+                Tijdens de zomer van 2027 organiseert Schaakclub KSK Colle samen met de stad Sint-Niklaas twee zomerkampen schaken.
               </p>
             </CardContent>
           </Card>
@@ -67,11 +65,11 @@ export default function ZomerkampenPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="bg-blue-50 border-l-4 border-blue-400 p-3 rounded">
                   <p className="font-semibold text-blue-800 mb-0.5 text-sm">Kamp 1</p>
-                  <p className="text-blue-700 text-sm">1 – 3 juli 2026</p>
+                  <p className="text-blue-700 text-sm">1 – 2 juli 2027</p>
                 </div>
                 <div className="bg-blue-50 border-l-4 border-blue-400 p-3 rounded">
                   <p className="font-semibold text-blue-800 mb-0.5 text-sm">Kamp 2</p>
-                  <p className="text-blue-700 text-sm">6 – 10 juli 2026</p>
+                  <p className="text-blue-700 text-sm">5 – 9 juli 2027</p>
                 </div>
               </div>
             </CardContent>
@@ -89,7 +87,7 @@ export default function ZomerkampenPage() {
               <div className="flex items-start">
                 <div className="w-1.5 h-1.5 bg-mainAccent rounded-full mt-1.5 mr-2.5 flex-shrink-0"></div>
                 <p className="text-gray-700 text-sm">
-                  Iedereen geboren in 2014 tot en met 2019 (lagere schoolleeftijd). Het aantal deelnemers zal begrensd worden op 20 deelnemers per kamp.
+                  Iedereen geboren in 2015 tot en met 2020 (lagere schoolleeftijd). Per kamp zijn er minimum 10 en maximum 20 deelnemers.
                 </p>
               </div>
             </CardContent>
@@ -184,11 +182,11 @@ export default function ZomerkampenPage() {
             <CardContent className="p-4 pt-0">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-center">
-                  <p className="text-sm text-gray-600 mb-1">Kamp 1 · 1 – 3 juli</p>
+                  <p className="text-sm text-gray-600 mb-1">Kamp 1 · 1 – 2 juli</p>
                   <p className="text-xl font-bold text-textColor">€ 15</p>
                 </div>
                 <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-center">
-                  <p className="text-sm text-gray-600 mb-1">Kamp 2 · 6 – 10 juli</p>
+                  <p className="text-sm text-gray-600 mb-1">Kamp 2 · 5 – 9 juli</p>
                   <p className="text-xl font-bold text-textColor">€ 25</p>
                 </div>
               </div>
