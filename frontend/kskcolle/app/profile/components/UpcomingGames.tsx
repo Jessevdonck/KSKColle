@@ -4,7 +4,7 @@ import React from "react";
 import { GameWithRoundAndTournament } from "@/data/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GameCard } from "./GameCard";
-import { ListPager, usePaged } from "./ListPager";
+import { ScrollList } from "./RatingKind"
 
 interface UpcomingGamesProps {
   games: GameWithRoundAndTournament[];
@@ -22,8 +22,6 @@ export default function UpcomingGames({
       new Date(a.round.ronde_datum).getTime() -
       new Date(b.round.ronde_datum).getTime(),
   );
-
-  const { page, pageCount, setPage, visible: visibleGames } = usePaged(sortedGames, undefined, playerId);
 
   if (sortedGames.length === 0) {
     return (
@@ -49,12 +47,11 @@ export default function UpcomingGames({
           <CardTitle className={compact ? "text-sm font-semibold" : undefined}>
             Nog te spelen / in te halen ({sortedGames.length})
           </CardTitle>
-          <ListPager page={page} pageCount={pageCount} setPage={setPage} />
         </div>
       </CardHeader>
       <CardContent className={compact ? "pt-0 px-4 pb-4" : undefined}>
-        <div className="space-y-1">
-          {visibleGames.map((game, index) => (
+        <ScrollList>
+          {sortedGames.map((game, index) => (
             <GameCard
               key={game.game_id || index}
               game={game}
@@ -62,7 +59,7 @@ export default function UpcomingGames({
               compact={compact}
             />
           ))}
-        </div>
+        </ScrollList>
       </CardContent>
     </Card>
   );

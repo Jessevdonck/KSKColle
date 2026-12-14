@@ -192,6 +192,20 @@ export async function getHistorischPalmares(
       },
     },
     {
+      file: 'quiz.xlsx',
+      extract: (rows) => {
+        // Winnende ploeg: de leden staan samen in één cel ("Naam A, Naam B en Naam C")
+        for (const r of processQuizData(rows)) {
+          const leden = String(r.leden ?? '').split(/,|&|;|\/|\n|\s+[-–]\s+|\s+en\s+/i)
+          // In het quizbestand staat meestal de familienaam eerst ("Ongena Niels")
+          const omgekeerd = `${achternaam} ${voornaam}`
+          if (leden.some((lid) => namesEqual(lid, fullName) || namesEqual(lid, omgekeerd))) {
+            entries.push({ jaar: r.jaar, competitie: 'Nieuwjaarsquiz', positie: 1, bucket: 'quiz' })
+          }
+        }
+      },
+    },
+    {
       file: 'Megalijst.xlsx',
       extract: (rows) => {
         for (const r of processMegalijstData(rows)) {

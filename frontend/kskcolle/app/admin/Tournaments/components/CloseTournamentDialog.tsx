@@ -66,10 +66,10 @@ export default function CloseTournamentDialog({
                   <Label htmlFor="with-ratings" className="cursor-pointer">
                     <div className="flex items-center gap-2 font-medium text-green-700">
                       <TrendingUp className="h-4 w-4" />
-                      Met ELIO verwerking
+                      Met Elio-verwerking
                     </div>
                     <p className="text-xs text-gray-600 mt-1">
-                      De ELIO ratings van alle spelers worden bijgewerkt op basis van hun prestaties
+                      De Elios van alle spelers worden bijgewerkt op basis van hun prestaties
                       in dit toernooi.
                     </p>
                   </Label>
@@ -82,10 +82,10 @@ export default function CloseTournamentDialog({
                   <Label htmlFor="without-ratings" className="cursor-pointer">
                     <div className="flex items-center gap-2 font-medium text-gray-700">
                       <TrendingDown className="h-4 w-4" />
-                      Zonder ELIO verwerking
+                      Zonder Elio-verwerking
                     </div>
                     <p className="text-xs text-gray-600 mt-1">
-                      Het toernooi wordt afgesloten maar de ELIO ratings blijven ongewijzigd.
+                      Het toernooi wordt afgesloten maar de Elios blijven ongewijzigd.
                     </p>
                   </Label>
                 </div>
@@ -96,7 +96,7 @@ export default function CloseTournamentDialog({
           <div className="py-4">
             <div className="p-3 rounded-lg border border-blue-200 bg-blue-50/50">
               <p className="text-sm text-blue-800">
-                <strong>Let op:</strong> enkel de herfst- en lentecompetitie tellen voor de ELIO.
+                <strong>Let op:</strong> enkel de herfst- en lentecompetitie tellen voor de Elio.
                 De ratings worden bij het afsluiten van dit toernooi niet bijgewerkt.
               </p>
             </div>

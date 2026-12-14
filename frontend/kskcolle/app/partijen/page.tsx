@@ -15,7 +15,7 @@ const uitslagVoor = (p: PartijOverzicht, userId: number) => {
   const wit = p.wit.user_id === userId
   if (r.startsWith("1-0")) return wit ? { tekst: "Winst", kleur: "text-green-600" } : { tekst: "Verlies", kleur: "text-red-600" }
   if (r.startsWith("0-1")) return wit ? { tekst: "Verlies", kleur: "text-red-600" } : { tekst: "Winst", kleur: "text-green-600" }
-  return { tekst: "Remise", kleur: "text-amber-600" }
+  return { tekst: "Remise", kleur: "text-[#eab308]" }
 }
 
 export default function PartijendatabasePage() {

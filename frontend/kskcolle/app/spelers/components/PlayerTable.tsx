@@ -19,7 +19,7 @@ const createUrlFriendlyName = (voornaam: string, achternaam: string) => {
 
 interface PlayerTableProps {
   users: UserType[]
-  /** Standaard: Ranglijst Clubrating */
+  /** Standaard: Ranglijst Elio */
   tableTitle?: string
   /** Extra regel rechts in de tabel-header (bv. niet-actieve leden-toggle). */
   membershipToggleSlot?: ReactNode
@@ -27,7 +27,7 @@ interface PlayerTableProps {
 
 export default function PlayerTable({
   users,
-  tableTitle = "Ranglijst Clubrating",
+  tableTitle = "Ranglijst Elio",
   membershipToggleSlot,
 }: PlayerTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>("schaakrating_elo")
@@ -94,10 +94,10 @@ export default function PlayerTable({
 
   const columns = [
     { key: "achternaam" as SortKey, label: "Speler", icon: User },
-    { key: "schaakrating_elo" as SortKey, label: "ELIO Rating", icon: Trophy },
-    ...(showBlitz ? [{ key: "blitz_rating" as SortKey, label: "Blitz Rating", icon: Zap }] : []),
-    { key: "schaakrating_max" as SortKey, label: "Hoogste Clubrating", icon: Award },
-    ...(showBlitz ? [{ key: "blitz_rating_max" as SortKey, label: "Hoogste Blitzrating", icon: Award }] : []),
+    { key: "schaakrating_elo" as SortKey, label: "Elio", icon: Trophy },
+    ...(showBlitz ? [{ key: "blitz_rating" as SortKey, label: "Blitz-Elio", icon: Zap }] : []),
+    { key: "schaakrating_max" as SortKey, label: "Hoogste Elio", icon: Award },
+    ...(showBlitz ? [{ key: "blitz_rating_max" as SortKey, label: "Hoogste Blitz-Elio", icon: Award }] : []),
   ]
 
   /** Ratingverschil als klein getal rechtsboven de rating */
@@ -254,7 +254,7 @@ export default function PlayerTable({
                   <div className="text-center">
                     <div className="flex items-center justify-center gap-1 mb-1">
                       <Trophy className="h-3 w-3 text-mainAccent" />
-                      <span className="text-gray-500">ELIO</span>
+                      <span className="text-gray-500">Elio</span>
                     </div>
                     <div className="font-bold text-textColor text-sm">
                       {player.schaakrating_elo}

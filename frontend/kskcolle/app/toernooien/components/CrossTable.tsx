@@ -244,7 +244,7 @@ export default function CrossTable({ tournament, rounds }: CrossTableProps) {
                     className="border-r border-white/20 px-1 py-2 text-center font-semibold text-white"
                     style={{ width: "50px" }}
                   >
-                    ELIO
+                    Elio
                   </th>
                 )}
                 <th
@@ -331,7 +331,7 @@ export default function CrossTable({ tournament, rounds }: CrossTableProps) {
                     >
                       {player.gamesPlayed}
                     </td>
-                    {/* ELIO */}
+                    {/* Elio */}
                     {!tournament.is_youth && (
                       <td
                         className="border-r border-gray-200 px-1 py-2 text-center text-gray-700"
@@ -423,7 +423,7 @@ export default function CrossTable({ tournament, rounds }: CrossTableProps) {
                     className="border-r border-white/20 px-1 py-2 text-center font-semibold text-white"
                     style={{ width: "40px" }}
                   >
-                    ELIO
+                    Elio
                   </th>
                 )}
                 <th
@@ -510,7 +510,7 @@ export default function CrossTable({ tournament, rounds }: CrossTableProps) {
                     >
                       {player.gamesPlayed}
                     </td>
-                    {/* ELIO */}
+                    {/* Elio */}
                     {!tournament.is_youth && (
                       <td
                         className="border-r border-gray-200 px-1 py-2 text-center text-gray-700"

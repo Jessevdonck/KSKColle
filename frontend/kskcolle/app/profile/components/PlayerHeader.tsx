@@ -8,8 +8,9 @@ import { canViewSensitiveInfo, canViewUserSensitiveInfo } from '../../../lib/rol
 import { useState } from 'react'
 
 /**
- * Spelerskaart bovenaan het profiel: foto (eigen profiel: met knoppen om te wijzigen),
- * naam, jubileum, contactgegevens en club- en blitzrating.
+ * Spelerskaart bovenaan het profiel, in dezelfde stijl als de andere blokken: foto (eigen
+ * profiel: wijzigen via hover op de foto), naam, jubileum, contactgegevens en de huidige
+ * Elio en Blitz-Elio als tegels. De hoogste ratings staan bij de ratinggrafiek.
  */
 export default function PlayerHeader({ player }: { player: User }) {
   const { user: currentUser } = useAuth()
@@ -23,82 +24,70 @@ export default function PlayerHeader({ player }: { player: User }) {
   const orUnknown = (v?: string | null) => (v && String(v).trim() !== '' ? String(v).trim() : 'Onbekend')
 
   return (
-    <div
-      className={`h-full rounded-lg p-3 ${
-        jubileum ? 'bg-gradient-to-br from-yellow-50 to-yellow-100 border-b-2 border-yellow-300' : 'bg-yellow-50/60'
-      }`}
-    >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+    <div className="h-full rounded-lg border border-border/50 bg-surface p-4 shadow-sm">
+      <div className="flex items-center gap-4">
         {/* Foto */}
-        <div className="flex shrink-0 justify-center sm:w-36">
-          {isOwnProfile ? (
-            <AvatarUpload
-              currentAvatarUrl={avatarUrl}
-              userId={player.user_id}
-              onAvatarChange={setAvatarUrl}
-              size="md"
-            />
-          ) : (
-            <div className={`h-24 w-24 overflow-hidden rounded-full border-4 bg-gray-200 ${jubileum ? 'border-yellow-400' : 'border-mainAccent'}`}>
-              {avatarUrl ? (
-                <Image
-                  src={avatarUrl}
-                  alt={`${player.voornaam} ${player.achternaam}`}
-                  width={96}
-                  height={96}
-                  quality={70}
-                  priority
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center">
-                  <span className="text-2xl font-bold text-gray-500">
-                    {player.voornaam.charAt(0)}
-                    {player.achternaam.charAt(0)}
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+        {isOwnProfile ? (
+          <AvatarUpload currentAvatarUrl={avatarUrl} userId={player.user_id} onAvatarChange={setAvatarUrl} size="md" />
+        ) : (
+          <div className="h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-mainAccent bg-gray-200">
+            {avatarUrl ? (
+              <Image
+                src={avatarUrl}
+                alt={`${player.voornaam} ${player.achternaam}`}
+                width={96}
+                height={96}
+                quality={70}
+                priority
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center">
+                <span className="text-2xl font-bold text-gray-500">
+                  {player.voornaam.charAt(0)}
+                  {player.achternaam.charAt(0)}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
 
-        {/* Gegevens */}
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-semibold uppercase tracking-wide text-mainAccent">Spelersprofiel</div>
-          <h1 className="mt-0.5 text-2xl font-bold leading-tight text-textColor">{`${player.voornaam} ${player.achternaam}`}</h1>
+          <h1 className="text-2xl font-bold leading-tight text-textColor">{`${player.voornaam} ${player.achternaam}`}</h1>
           {jubileum && (
-            <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-yellow-400 to-yellow-500 px-2.5 py-1 text-xs font-semibold text-white shadow">
+            <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-[#F7E6BF] px-2.5 py-0.5 text-xs font-semibold text-[#5c4813]">
               <Award className="h-3.5 w-3.5" />
               Viert dit jaar {jubileum} jaar lidmaatschap
             </div>
           )}
-
-          <div className="mt-2.5 space-y-1">
-            {showContact ? (
-              <>
-                <InfoLine icon={<Mail className="h-4 w-4 text-mainAccent" />}>{player.email ?? 'Onbekend'}</InfoLine>
-                <InfoLine icon={<Smartphone className="h-4 w-4 text-mainAccent" />}>{orUnknown(player.tel_nummer)}</InfoLine>
-                <InfoLine icon={<Phone className="h-4 w-4 text-mainAccent" />}>{orUnknown(player.vast_nummer)}</InfoLine>
-              </>
-            ) : (
-              <InfoLine icon={<Lock className="h-4 w-4 text-gray-400" />}>
-                <span className="italic text-gray-500">
-                  {canViewSensitiveInfo(currentUser)
-                    ? 'Contactgegevens van ex-leden zijn niet zichtbaar'
-                    : 'Contactgegevens zijn alleen zichtbaar voor leden'}
-                </span>
-              </InfoLine>
-            )}
-          </div>
-
-          {/* Ratings */}
-          <div className="mt-2.5 grid w-fit grid-cols-[auto_auto] items-baseline gap-x-3 gap-y-0.5">
-            <RatingLine icon={<Trophy className="h-3.5 w-3.5 text-mainAccent" />} label="Club Rating" value={player.schaakrating_elo} />
-            {player.blitz_rating ? (
-              <RatingLine icon={<Zap className="h-3.5 w-3.5 text-mainAccent" />} label="Blitz Rating" value={player.blitz_rating} />
-            ) : null}
-          </div>
         </div>
+      </div>
+
+      {/* Contactgegevens */}
+      <div className="mt-3 space-y-1">
+        {showContact ? (
+          <>
+            <InfoLine icon={<Mail className="h-4 w-4 text-mainAccent" />}>{player.email ?? 'Onbekend'}</InfoLine>
+            <InfoLine icon={<Smartphone className="h-4 w-4 text-mainAccent" />}>{orUnknown(player.tel_nummer)}</InfoLine>
+            <InfoLine icon={<Phone className="h-4 w-4 text-mainAccent" />}>{orUnknown(player.vast_nummer)}</InfoLine>
+          </>
+        ) : (
+          <InfoLine icon={<Lock className="h-4 w-4 text-gray-400" />}>
+            <span className="italic text-gray-500">
+              {canViewSensitiveInfo(currentUser)
+                ? 'Contactgegevens van ex-leden zijn niet zichtbaar'
+                : 'Contactgegevens zijn alleen zichtbaar voor leden'}
+            </span>
+          </InfoLine>
+        )}
+      </div>
+
+      {/* Huidige ratings als tegels, zoals de cijfers bij de resultaten */}
+      <div className={`mt-3 grid gap-2 ${player.blitz_rating ? 'grid-cols-2' : 'grid-cols-1'}`}>
+        <RatingTile icon={<Trophy className="h-3.5 w-3.5 text-mainAccent" />} label="Elio" value={player.schaakrating_elo} />
+        {player.blitz_rating ? (
+          <RatingTile icon={<Zap className="h-3.5 w-3.5 text-mainAccent" />} label="Blitz-Elio" value={player.blitz_rating} />
+        ) : null}
       </div>
     </div>
   )
@@ -113,14 +102,14 @@ function InfoLine({ icon, children }: { icon: ReactNode; children: ReactNode }) 
   )
 }
 
-function RatingLine({ icon, label, value }: { icon: ReactNode; label: string; value: number }) {
+function RatingTile({ icon, label, value }: { icon: ReactNode; label: string; value: number }) {
   return (
-    <>
-      <span className="flex items-center gap-1.5 text-sm text-gray-600">
+    <div className="rounded border border-border/50 bg-muted/20 px-2.5 py-1.5">
+      <div className="flex items-center gap-1 text-[10px] uppercase text-muted-foreground">
         {icon}
         {label}
-      </span>
-      <span className="text-lg font-bold tabular-nums text-mainAccent">{value}</span>
-    </>
+      </div>
+      <div className="text-xl font-bold tabular-nums text-textColor">{value}</div>
+    </div>
   )
 }

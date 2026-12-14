@@ -6,7 +6,7 @@ export default function YouthMembersPage() {
       apiPath="users/publicYouth"
       pageTitle="Jeugdleden — clubrating"
       registeredCountLabel="jeugdleden in de lijst"
-      sortHint="Gesorteerd op ELIO rating"
+      sortHint="Gesorteerd op Elio"
       tableTitle="Actieve jeugdleden (clubrating)"
       fullListTableTitle="Alle jeugdleden met clubrating"
     />

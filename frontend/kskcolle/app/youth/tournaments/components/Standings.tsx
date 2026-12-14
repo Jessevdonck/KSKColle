@@ -283,7 +283,7 @@ export default function Standings({ tournament, rounds }: StandingsProps) {
                   <div className="flex items-center gap-4">
                     {!tournament.is_youth && tournament.rating_enabled !== false && (
                       <div className="flex items-center gap-1">
-                        <span>ELIO: {player.schaakrating_elo || '-'}</span>
+                        <span>Elio: {player.schaakrating_elo || '-'}</span>
                         {player.ratingDifference !== null && player.ratingDifference !== undefined && (
                           <span className={`text-xs font-bold ${
                             isBiggestRatingGain

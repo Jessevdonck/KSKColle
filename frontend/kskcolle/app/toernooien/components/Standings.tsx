@@ -124,7 +124,7 @@ export default function Standings({ tournament, rounds }: StandingsProps) {
 
   const isLentecompetitie = isLentecompetitieTieBreak(tournament)
   const tieBreakLabel = getTieBreakColumnLabel(tournament)
-  // Ratingwinst (+/-) enkel bij ELIO-competities (herfst & lente)
+  // Ratingwinst (+/-) enkel bij Elio-competities (herfst & lente)
   const showRatingChange = showsElioRatingChange(tournament)
 
   const playerScores = calculateStandings(tournament, rounds)
@@ -307,7 +307,7 @@ export default function Standings({ tournament, rounds }: StandingsProps) {
 
   return (
     <>
-      {/* Mobile Layout - compact, zonder ELIO */}
+      {/* Mobile Layout - compact, zonder Elio */}
       <div className="block sm:hidden text-[0.85em]">
         <div className="space-y-1">
           {playerScores.map((player, idx) => {
@@ -354,7 +354,7 @@ export default function Standings({ tournament, rounds }: StandingsProps) {
             <div className="w-5 text-center text-[0.7em] font-semibold text-gray-600">#</div>
             <div className="flex-1 text-[0.7em] font-semibold text-gray-600">Naam</div>
             {tournament.is_youth !== true && (
-              <div className="hidden lg:block w-14 text-center text-[0.7em] font-semibold text-gray-600">ELIO</div>
+              <div className="hidden lg:block w-14 text-center text-[0.7em] font-semibold text-gray-600">Elio</div>
             )}
             <div className="w-9 text-center text-[0.7em] font-semibold text-gray-600">Punten</div>
             <div className="w-14 text-center text-[0.7em] font-semibold text-gray-600">
@@ -393,7 +393,7 @@ export default function Standings({ tournament, rounds }: StandingsProps) {
                     </div>
                   </div>
 
-                  {/* ELIO with Rating Difference - alleen op lg+ */}
+                  {/* Elio with Rating Difference - alleen op lg+ */}
                   {tournament.is_youth !== true && (
                     <div className="hidden lg:flex w-14 text-center text-[0.7em] font-medium text-gray-700 items-center justify-center gap-0.5">
                       <span>{player.schaakrating_elo || '-'}</span>

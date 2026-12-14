@@ -75,11 +75,11 @@ export default function HerfstcompetitieReglement() {
 
         <h3 className="text-xl font-semibold text-gray-800 mb-3 mt-6">De Rating</h3>
         <p className="text-gray-700 mb-4">
-          Indien beide spelers een bondsaansluiting hebben, dan wordt de uitslag van hun partij altijd doorgegeven voor FIDE ELO-verwerking. Los hiervan krijgen alle deelnemers een clubrating (ELIO), zodat we een ratingprestatie van elke speler kunnen opvolgen. De ELIO wordt berekend volgens dezelfde formule als de FIDE ELO, maar met een K-factor van 32 voor iedereen. Voor nieuwe leden geldt het volgende:
+          Indien beide spelers een bondsaansluiting hebben, dan wordt de uitslag van hun partij altijd doorgegeven voor FIDE ELO-verwerking. Los hiervan krijgen alle deelnemers een clubrating, de Elio, zodat we een ratingprestatie van elke speler kunnen opvolgen. De Elio wordt berekend volgens dezelfde formule als de FIDE ELO, maar met een K-factor van 32 voor iedereen. Voor nieuwe leden geldt het volgende:
         </p>
         <ul className="space-y-2 text-gray-700">
-          <li>• Start ELIO = FIDE ELO indien beschikbaar</li>
-          <li>• In andere gevallen wordt de ELIO ingeschat, en kan deze nog retroactief worden bijgesteld zolang de competitie niet halfweg is.</li>
+          <li>• Start Elio = FIDE ELO indien beschikbaar</li>
+          <li>• In andere gevallen wordt de Elio ingeschat, en kan deze nog retroactief worden bijgesteld zolang de competitie niet halfweg is.</li>
         </ul>
 
         <h3 className="text-xl font-semibold text-gray-800 mb-3 mt-6">Vanwege oneven aantal is er een bye</h3>

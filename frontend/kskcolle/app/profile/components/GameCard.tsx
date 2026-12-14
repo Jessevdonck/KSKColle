@@ -1,6 +1,7 @@
 import { GameWithRoundAndTournament } from "@/data/types"
 import { Card, CardContent } from "@/components/ui/card"
 import { normalizedResultForDisplay } from "@/lib/gameResultDisplay"
+import { isDrawResult, normalizeResultFlat } from "@/lib/countsAsSpeeldagPartij"
 
 interface GameCardProps {
   game: GameWithRoundAndTournament
@@ -11,7 +12,7 @@ interface GameCardProps {
 export function GameCard({ game, playerId, compact }: GameCardProps) {
   const whitePlayerName = game.speler1_naam
   const blackPlayerName = game.speler2_naam
-  const result = getGameResult(game, playerId)
+  const result = getGameResult(game)
   const isProfilePlayerWhite = game.speler1_id === playerId
   const roundTag = getRoundTag(game)
 
@@ -19,7 +20,7 @@ export function GameCard({ game, playerId, compact }: GameCardProps) {
     <Card className={compact ? "border border-border/40" : undefined}>
       <CardContent className={compact ? "p-1.5" : "p-2"}>
         <div className={compact
-          ? "grid grid-cols-[50px_minmax(0,1fr)_minmax(0,1fr)_minmax(72px,auto)] gap-1.5 text-xs"
+          ? "grid grid-cols-[50px_minmax(0,1fr)_minmax(0,1fr)_minmax(52px,auto)] gap-1.5 text-xs"
           : "grid grid-cols-[80px_220px_1fr_100px] gap-3 text-sm"
         }>
           {/* Date */}
@@ -60,10 +61,21 @@ export function GameCard({ game, playerId, compact }: GameCardProps) {
           </div>
           
           {/* Result — vaste ruimte, geen overflow */}
-          <div className="min-w-[72px] overflow-hidden flex justify-end items-center shrink-0">
-            <span className={`font-bold truncate text-right max-w-full block ${compact ? "text-xs" : "text-sm"} ${getResultColor(result)}`} title={result}>
-              {result}
-            </span>
+          <div className="min-w-[52px] overflow-hidden flex justify-end items-center shrink-0">
+            {result.pending ? (
+              <span className="flex gap-1 pr-0.5" title={result.label} aria-label={result.label}>
+                {[0, 1, 2].map((i) => (
+                  <span key={i} className="h-1.5 w-1.5 rounded-full bg-gray-300" />
+                ))}
+              </span>
+            ) : (
+              <span
+                className={`truncate text-right max-w-full block tabular-nums ${compact ? "text-xs" : "text-sm"} ${result.text === "Uitgesteld" ? "text-muted-foreground" : "font-semibold text-textColor"}`}
+                title={result.label}
+              >
+                {result.text}
+              </span>
+            )}
           </div>
         </div>
       </CardContent>
@@ -71,39 +83,26 @@ export function GameCard({ game, playerId, compact }: GameCardProps) {
   )
 }
 
-function getGameResult(game: GameWithRoundAndTournament, playerId: number): string {
-  const normalized =
-    normalizedResultForDisplay(game.result?.trim() ?? null, game.uitgestelde_datum) ?? ""
-  const result = normalized
+type ResultDisplay = { text: string; label: string; pending?: boolean }
 
-  if (result === "" || result === "...") return "Nog te spelen"
-  if (result.toLowerCase() === "uitgesteld") return "Uitgesteld"
+/**
+ * Uitslag zoals op een wedstrijdblad: 1-0, 0-1, ½-½, met "FF" bij forfait. Een nog te spelen
+ * partij toont grijze puntjes in plaats van tekst.
+ */
+function getGameResult(game: GameWithRoundAndTournament): ResultDisplay {
+  const result = normalizedResultForDisplay(game.result?.trim() ?? null, game.uitgestelde_datum) ?? ""
+  const flat = normalizeResultFlat(result)
 
-  // Remise (verschillende formaten)
-  if (['½-½', '1/2-1/2', '�-�', '1/2-1/2R', '½-½R'].includes(result)) {
-    return '½-½';
-  }
+  if (flat === "" || flat === "..." || flat === "NOT_PLAYED") return { text: "", label: "Nog te spelen", pending: true }
+  if (flat === "UITGESTELD") return { text: "Uitgesteld", label: "Uitgesteld" }
 
-  const isWhite = game.speler1_id === playerId;
-  const isBlack = game.speler2_id === playerId;
-
-  if((result === '1-0R' && isWhite)) {
-    return 'Gewonnen FF';
-  } 
-  if((result === '1-0R' && isBlack)) {
-    return 'Verloren FF';
-  }
-  // Gewonnen
-  if ((result.startsWith('1-0') && isWhite) || (result.startsWith('0-1') && isBlack)) {
-    return 'Gewonnen';
-  }
-
-  // Verloren
-  if ((result.startsWith('0-1') && isWhite) || (result.startsWith('1-0') && isBlack)) {
-    return 'Verloren';
-  }
-
-  return result; // fallback voor ongewone codes
+  const forfait = flat.endsWith("FF") || flat.endsWith("R")
+  const ff = forfait ? "FF" : ""
+  if (isDrawResult(result)) return { text: `½-½${ff}`, label: forfait ? "Remise (forfait)" : "Remise" }
+  if (flat.startsWith("1-0")) return { text: `1-0${ff}`, label: forfait ? "Wit wint door forfait" : "Wit wint" }
+  if (flat.startsWith("0-1")) return { text: `0-1${ff}`, label: forfait ? "Zwart wint door forfait" : "Zwart wint" }
+  if (flat.startsWith("0-0")) return { text: "0-0FF", label: "Dubbel forfait" }
+  return { text: result, label: result }
 }
 
 function getRoundTag(game: GameWithRoundAndTournament): string {
@@ -117,19 +116,3 @@ function getRoundTag(game: GameWithRoundAndTournament): string {
 }
 
 
-function getResultColor(result: string): string {
-  switch (result) {
-    case 'Gewonnen':
-      return 'text-green-600'
-    case 'Verloren':
-      return 'text-red-600'
-    case '½-½':
-      return 'text-yellow-500'
-    case 'Nog te spelen':
-      return 'text-blue-600'
-    case 'Uitgesteld':
-      return 'text-yellow-600'
-    default:
-      return 'text-muted-foreground'
-  }
-}

@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
-import { Award, Flame, Gauge, CircleDot } from "lucide-react"
+import { Award, Flame, Gauge, CircleDot, Info } from "lucide-react"
 import type { GameWithRoundAndTournament } from "@/data/types"
 import { normalizedResultForDisplay } from "@/lib/gameResultDisplay"
 import { performanceRating, whiteScoreOfPlayedGame } from "@/lib/elio"
@@ -24,7 +24,7 @@ const playedGames = (games: GameWithRoundAndTournament[], playerId: number): Pla
       if (whiteScore === null || game.speler2_id == null) return null
       const isWhite = game.speler1_id === playerId
       // Rating op het moment van de partij (backend); geen terugval op de huidige rating,
-      // zodat partijen van vóór de ELIO niet meetellen voor beste overwinning/prestatierating
+      // zodat partijen van vóór de Elio niet meetellen voor beste overwinning/prestatierating
       const opponentRating = isWhite ? game.speler2_rating_at_time ?? null : game.speler1_rating_at_time ?? null
       return {
         game,
@@ -51,7 +51,7 @@ export default function PlayerHighlights({
 }: {
   games: GameWithRoundAndTournament[]
   playerId: number
-  /** Tegels onder elkaar (zijkolom op het profiel) i.p.v. naast elkaar */
+  /** Twee tegels per rij (onder de resultatencirkel) i.p.v. vier naast elkaar */
   stacked?: boolean
 }) {
   const h = useMemo(() => {
@@ -86,8 +86,12 @@ export default function PlayerHighlights({
   if (h.white.games + h.black.games === 0) return null
 
   return (
-    <div className={stacked ? "grid grid-cols-2 lg:grid-cols-1 gap-2" : "grid grid-cols-2 sm:grid-cols-4 gap-2"}>
-      <Tile icon={<Gauge className="h-3.5 w-3.5 text-mainAccent" />} label="Prestatierating">
+    <div className={stacked ? "grid grid-cols-2 gap-2" : "grid grid-cols-2 sm:grid-cols-4 gap-2"}>
+      <Tile
+        icon={<Gauge className="h-3.5 w-3.5 text-mainAccent" />}
+        label="Ratingprestatie"
+        info="Gemiddelde Elio van je tegenstanders, plus of min een verschil volgens je scorepercentage (FIDE-tabel: 50% = +0, 75% = +193, 100% = +800). Enkel effectief gespeelde partijen tegen tegenstanders met een Elio tellen mee, geen forfaits."
+      >
         <div className="text-lg font-bold text-textColor">{h.tpr ?? "–"}</div>
         <div className="text-[11px] text-muted-foreground">{h.ratedCount} gerate partijen</div>
       </Tile>
@@ -98,7 +102,7 @@ export default function PlayerHighlights({
             <div className="truncate text-sm font-semibold text-textColor" title={h.bestWin.opponentName}>
               {h.bestWin.opponentName}
             </div>
-            <div className="text-[11px] text-muted-foreground">ELIO {h.bestWin.opponentRating}</div>
+            <div className="text-[11px] text-muted-foreground">Elio {h.bestWin.opponentRating}</div>
           </>
         ) : (
           <div className="text-lg font-bold text-textColor">–</div>
@@ -124,12 +128,28 @@ export default function PlayerHighlights({
   )
 }
 
-function Tile({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
+function Tile({
+  icon,
+  label,
+  info,
+  children,
+}: {
+  icon: React.ReactNode
+  label: string
+  /** Uitleg bij hover/tik op het i-tje */
+  info?: string
+  children: React.ReactNode
+}) {
   return (
     <div className="min-w-0 rounded border border-border/50 bg-muted/20 px-2.5 py-2">
       <div className="mb-0.5 flex items-center gap-1 text-[10px] uppercase text-muted-foreground">
         {icon}
         {label}
+        {info && (
+          <span title={info} aria-label={info} className="cursor-help">
+            <Info className="h-3 w-3" />
+          </span>
+        )}
       </div>
       {children}
     </div>

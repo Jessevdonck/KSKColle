@@ -44,7 +44,7 @@ interface GameDetailDialogProps {
   tournamentName?: string
   /** Punten vóór deze ronde; null als er (nog) geen stand is */
   getScore?: ((userId: number) => number) | null
-  /** ELIO en winstkans tonen (niet bij de jeugd) */
+  /** Elio en winstkans tonen (niet bij de jeugd) */
   showRatings?: boolean
 }
 
@@ -286,7 +286,7 @@ export default function GameDetailDialog({
             <>
               <div className="grid grid-cols-3 gap-2 text-center">
                 <Stat label={`Winst ${white.voornaam}`} value={h2h.whiteWins} className="text-green-600" />
-                <Stat label="Remise" value={h2h.draws} className="text-yellow-500" />
+                <Stat label="Remise" value={h2h.draws} className="text-[#eab308]" />
                 <Stat label={`Winst ${black.voornaam}`} value={h2h.blackWins} className="text-red-600" />
               </div>
               {h2h.games.length > 5 && (
@@ -363,7 +363,7 @@ function PlayerBlock({
         </Link>
       </div>
       <div className="text-xs text-muted-foreground tabular-nums">
-        {showRating && player.schaakrating_elo ? <>ELIO {player.schaakrating_elo}</> : null}
+        {showRating && player.schaakrating_elo ? <>Elio {player.schaakrating_elo}</> : null}
         {showRating && player.schaakrating_elo && score !== undefined ? " · " : null}
         {score !== undefined ? <>{score} pt</> : null}
       </div>

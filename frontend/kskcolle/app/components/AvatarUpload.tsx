@@ -1,101 +1,93 @@
 "use client"
 
-import { useState, useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Camera, Upload, X, Loader2 } from 'lucide-react'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Camera, ImageUp, Loader2, Trash2 } from 'lucide-react'
 import { uploadAvatar, deleteAvatar } from '../api'
-import  useSWRMutation from 'swr/mutation'
 import { toast } from 'sonner'
 import Image from 'next/image'
 import { useAuth } from '../contexts/auth'
 
 interface AvatarUploadProps {
-  currentAvatarUrl?: string
+  currentAvatarUrl?: string | null
   userId: number
   onAvatarChange?: (avatarUrl: string | null) => void
   size?: 'sm' | 'md' | 'lg'
 }
 
-const AvatarUpload = ({ 
-  currentAvatarUrl, 
-  userId, 
-  onAvatarChange, 
-  size = 'md' 
-}: AvatarUploadProps) => {
+const MAX_BYTES = 5 * 1024 * 1024
+
+const formatSize = (bytes: number) =>
+  bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`
+
+const SIZE_CLASSES = {
+  sm: 'h-16 w-16',
+  md: 'h-24 w-24',
+  lg: 'h-32 w-32',
+}
+
+/**
+ * Eigen profielfoto: bij hover verschijnt een camera op de foto; een klik opent een venster
+ * om een bestand te kiezen of erin te slepen, met een voorbeeld vóór het opslaan, en een
+ * knop om de huidige foto te verwijderen.
+ */
+const AvatarUpload = ({ currentAvatarUrl, onAvatarChange, size = 'md' }: AvatarUploadProps) => {
   const { mutateUser } = useAuth()
-  const [previewUrl, setPreviewUrl] = useState<string | null>(currentAvatarUrl || null)
-  const [isUploading, setIsUploading] = useState(false)
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(currentAvatarUrl || null)
+  const [open, setOpen] = useState(false)
+  const [file, setFile] = useState<File | null>(null)
+  const [preview, setPreview] = useState<string | null>(null)
+  const [dragging, setDragging] = useState(false)
+  const [busy, setBusy] = useState<'upload' | 'delete' | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
 
-  const sizeClasses = {
-    sm: 'w-16 h-16',
-    md: 'w-24 h-24',
-    lg: 'w-32 h-32'
+  const reset = () => {
+    setFile(null)
+    setPreview(null)
+    setDragging(false)
+    setConfirmDelete(false)
+    if (inputRef.current) inputRef.current.value = ''
   }
 
-  const iconSizes = {
-    sm: 20,
-    md: 24,
-    lg: 32
+  const openChange = (o: boolean) => {
+    if (busy) return
+    setOpen(o)
+    if (!o) reset()
   }
 
-  const { trigger: uploadTrigger } = useSWRMutation(
-    '/avatar/upload',
-    () => uploadAvatar(selectedFile!)
-  )
-
-  const { trigger: deleteTrigger } = useSWRMutation(
-    '/avatar',
-    () => deleteAvatar()
-  )
-
-  const [selectedFile, setSelectedFile] = useState<File | null>(null)
-
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file) return
-
-    // Validate file type
-    if (!file.type.startsWith('image/')) {
+  const pick = (f: File | undefined | null) => {
+    if (!f) return
+    if (!f.type.startsWith('image/')) {
       toast.error('Alleen afbeeldingen zijn toegestaan')
       return
     }
-
-    // Validate file size (5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Bestand is te groot. Maximum grootte is 5MB')
+    if (f.size > MAX_BYTES) {
+      toast.error('Bestand is te groot. Maximum grootte is 5 MB')
       return
     }
-
-    setSelectedFile(file)
-    
-    // Create preview
+    setFile(f)
+    setConfirmDelete(false)
     const reader = new FileReader()
-    reader.onload = (e) => {
-      setPreviewUrl(e.target?.result as string)
-    }
-    reader.readAsDataURL(file)
+    reader.onload = (e) => setPreview(e.target?.result as string)
+    reader.readAsDataURL(f)
   }
 
-  const handleUpload = async () => {
-    if (!selectedFile) return
-
-    setIsUploading(true)
+  const save = async () => {
+    if (!file) return
+    setBusy('upload')
     try {
-      const result = await uploadTrigger()
-      
-                         if (result.success) {
-        // Cloudinary URLs are already complete, no need to construct them
-        setPreviewUrl(result.avatarUrl)
+      const result = await uploadAvatar(file)
+      if (result.success) {
+        setAvatarUrl(result.avatarUrl)
         onAvatarChange?.(result.avatarUrl)
-        // Update user data in auth context
-        mutateUser((user) => user ? { ...user, avatar_url: result.avatarUrl } : user, false)
-        toast.success('Profielfoto succesvol geüpload!')
-        setSelectedFile(null)
-        if (fileInputRef.current) {
-          fileInputRef.current.value = ''
-        }
+        mutateUser((user) => (user ? { ...user, avatar_url: result.avatarUrl } : user), false)
+        toast.success('Profielfoto opgeslagen')
+        setOpen(false)
+        reset()
       } else {
         toast.error(result.message || 'Upload mislukt')
       }
@@ -103,25 +95,21 @@ const AvatarUpload = ({
       console.error('Upload error:', error)
       toast.error('Er is een fout opgetreden bij het uploaden')
     } finally {
-      setIsUploading(false)
+      setBusy(null)
     }
   }
 
-  const handleDelete = async () => {
-    setIsUploading(true)
+  const remove = async () => {
+    setBusy('delete')
     try {
-      const result = await deleteTrigger()
-      
+      const result = await deleteAvatar()
       if (result.success) {
-        setPreviewUrl(null)
+        setAvatarUrl(null)
         onAvatarChange?.(null)
-        // Update user data in auth context
-        mutateUser((user) => user ? { ...user, avatar_url: null } : user, false)
+        mutateUser((user) => (user ? { ...user, avatar_url: null } : user), false)
         toast.success('Profielfoto verwijderd')
-        setSelectedFile(null)
-        if (fileInputRef.current) {
-          fileInputRef.current.value = ''
-        }
+        setOpen(false)
+        reset()
       } else {
         toast.error(result.message || 'Verwijderen mislukt')
       }
@@ -129,114 +117,139 @@ const AvatarUpload = ({
       console.error('Delete error:', error)
       toast.error('Er is een fout opgetreden bij het verwijderen')
     } finally {
-      setIsUploading(false)
+      setBusy(null)
     }
   }
 
-  const handleCancel = () => {
-    setSelectedFile(null)
-    setPreviewUrl(currentAvatarUrl || null)
-    if (fileInputRef.current) {
-      fileInputRef.current.value = ''
-    }
-  }
+  const shown = preview ?? avatarUrl
 
   return (
-    <Card className="w-fit">
-      <CardContent className="p-4">
-        <div className="flex flex-col items-center space-y-4">
-          {/* Avatar Display */}
-          <div className={`${sizeClasses[size]} relative rounded-full overflow-hidden bg-gray-100 border-2 border-gray-200`}>
-            {previewUrl ? (
-              <Image
-                src={previewUrl}
-                alt="Profielfoto"
-                fill
-                className="object-cover"
-              />
+    <>
+      {/* De foto zelf is de knop: bij hover (of focus) verschijnt een camera */}
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={avatarUrl ? 'Profielfoto wijzigen' : 'Profielfoto toevoegen'}
+        className={`group relative ${SIZE_CLASSES[size]} shrink-0 overflow-hidden rounded-full border-4 border-mainAccent bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-mainAccent focus-visible:ring-offset-2`}
+      >
+        {avatarUrl ? (
+          <Image src={avatarUrl} alt="Profielfoto" fill className="object-cover" sizes="128px" />
+        ) : (
+          <span className="flex h-full w-full items-center justify-center">
+            <Camera className="h-7 w-7 text-gray-400" />
+          </span>
+        )}
+        <span className="absolute inset-0 flex flex-col items-center justify-center gap-0.5 bg-[#000000]/55 text-[#ffffff] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+          <Camera className="h-5 w-5" />
+          <span className="text-[11px] font-semibold">{avatarUrl ? 'Wijzigen' : 'Toevoegen'}</span>
+        </span>
+      </button>
+
+      <Dialog open={open} onOpenChange={openChange}>
+        <DialogContent className="w-[calc(100vw-1.5rem)] max-w-md gap-4 rounded-lg p-5">
+          <DialogHeader className="text-left">
+            <DialogTitle>Profielfoto</DialogTitle>
+            <DialogDescription>Kies een foto of sleep er een in het vak.</DialogDescription>
+          </DialogHeader>
+
+          {/* Sleepzone: klikken opent de bestandskeuze */}
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => inputRef.current?.click()}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                inputRef.current?.click()
+              }
+            }}
+            onDragOver={(e) => {
+              e.preventDefault()
+              setDragging(true)
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault()
+              setDragging(false)
+              pick(e.dataTransfer.files?.[0])
+            }}
+            className={`flex cursor-pointer flex-col items-center gap-3 rounded-lg border-2 border-dashed px-4 py-5 text-center transition-colors ${
+              dragging ? 'border-mainAccent bg-mainAccent/10' : 'border-gray-300 hover:border-mainAccent/60 hover:bg-gray-50'
+            }`}
+          >
+            <div className="relative h-24 w-24 overflow-hidden rounded-full border-4 border-mainAccent bg-gray-100">
+              {shown ? (
+                // Voorbeeld kan een data-URL zijn: gewone img
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={shown} alt="Voorbeeld" className="h-full w-full object-cover" />
+              ) : (
+                <span className="flex h-full w-full items-center justify-center">
+                  <Camera className="h-7 w-7 text-gray-400" />
+                </span>
+              )}
+            </div>
+            {file ? (
+              <div className="text-xs text-gray-600">
+                <p className="max-w-[16rem] truncate font-medium text-textColor">{file.name}</p>
+                <p>{formatSize(file.size)} · klik om een andere te kiezen</p>
+              </div>
             ) : (
-              <div className="w-full h-full flex items-center justify-center">
-                <Camera className="text-gray-400" size={iconSizes[size]} />
+              <div className="text-sm">
+                <p className="flex items-center justify-center gap-1.5 font-medium text-textColor">
+                  <ImageUp className="h-4 w-4 text-mainAccent" />
+                  {dragging ? 'Laat los om te kiezen' : 'Bestand kiezen of hierheen slepen'}
+                </p>
+                <p className="mt-0.5 text-xs text-gray-500">JPG, PNG of WebP, maximaal 5 MB</p>
               </div>
             )}
           </div>
-
-          {/* File Input */}
           <input
-            ref={fileInputRef}
+            ref={inputRef}
             type="file"
             accept="image/*"
-            onChange={handleFileSelect}
             className="hidden"
-            disabled={isUploading}
+            onChange={(e) => pick(e.target.files?.[0])}
           />
 
-          {/* Action Buttons */}
-          <div className="flex flex-col space-y-2 w-full">
-            {!selectedFile ? (
-              <Button
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isUploading}
-                className="w-full"
-                size="sm"
-              >
-                <Upload className="mr-2" size={16} />
-                {previewUrl ? 'Wijzig foto' : 'Upload foto'}
-              </Button>
-            ) : (
-              <div className="flex space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Verwijderen vraagt één bevestiging */}
+            {avatarUrl && !file && (
+              confirmDelete ? (
+                <div className="mr-auto flex items-center gap-2">
+                  <span className="text-xs text-gray-600">Foto verwijderen?</span>
+                  <Button size="sm" variant="destructive" onClick={remove} disabled={busy !== null}>
+                    {busy === 'delete' ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Trash2 className="mr-1.5 h-4 w-4" />}
+                    Ja, verwijder
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setConfirmDelete(false)} disabled={busy !== null}>
+                    Nee
+                  </Button>
+                </div>
+              ) : (
                 <Button
-                  onClick={handleUpload}
-                  disabled={isUploading}
-                  className="flex-1"
                   size="sm"
+                  variant="ghost"
+                  onClick={() => setConfirmDelete(true)}
+                  className="mr-auto text-[#dc2626] hover:bg-[#dc2626]/10 hover:text-[#dc2626]"
                 >
-                  {isUploading ? (
-                    <Loader2 className="mr-2 animate-spin" size={16} />
-                  ) : (
-                    <Upload className="mr-2" size={16} />
-                  )}
-                  Uploaden
+                  <Trash2 className="mr-1.5 h-4 w-4" />
+                  Foto verwijderen
                 </Button>
-                <Button
-                  onClick={handleCancel}
-                  disabled={isUploading}
-                  variant="outline"
-                  size="sm"
-                >
-                  <X size={16} />
-                </Button>
-              </div>
+              )
             )}
-
-            {previewUrl && !selectedFile && (
-              <Button
-                onClick={handleDelete}
-                disabled={isUploading}
-                variant="destructive"
-                size="sm"
-                className="w-full"
-              >
-                {isUploading ? (
-                  <Loader2 className="mr-2 animate-spin" size={16} />
-                ) : (
-                  <X className="mr-2" size={16} />
-                )}
-                Verwijder
+            <div className="ml-auto flex gap-2">
+              <Button size="sm" variant="outline" onClick={() => openChange(false)} disabled={busy !== null}>
+                Annuleren
               </Button>
-            )}
-          </div>
-
-          {/* File Info */}
-          {selectedFile && (
-            <div className="text-xs text-gray-500 text-center">
-              <p className="font-medium">{selectedFile.name}</p>
-              <p>{(selectedFile.size / 1024 / 1024).toFixed(2)} MB</p>
+              <Button size="sm" variant="accent" onClick={save} disabled={!file || busy !== null}>
+                {busy === 'upload' && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+                Opslaan
+              </Button>
             </div>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }
 

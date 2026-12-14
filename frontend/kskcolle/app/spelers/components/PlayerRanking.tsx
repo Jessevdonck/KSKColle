@@ -38,10 +38,10 @@ export type PlayerRankingProps = {
 
 export default function PlayerRanking({
   apiPath = "users/publicUsers",
-  pageTitle = "Spelers Ranglijst Clubrating",
+  pageTitle = "Spelers Ranglijst Elio",
   registeredCountLabel = "geregistreerde spelers",
-  sortHint = "Gesorteerd op ELIO rating",
-  tableTitle = "Ranglijst Clubrating",
+  sortHint = "Gesorteerd op Elio",
+  tableTitle = "Ranglijst Elio",
   fullListTableTitle,
   inactiveTableTitle,
   showMembershipToggle = true,

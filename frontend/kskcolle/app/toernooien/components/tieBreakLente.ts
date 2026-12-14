@@ -64,8 +64,8 @@ export function countsEveryPairMeetingForTieBreak(tournament: {
 }
 
 /**
- * ELIO-competities: enkel de herfst- en lentecompetitie tellen voor de ELIO-rating.
- * Alleen daar tonen we de ratingwinst (+/-) naast de ELIO in de stand.
+ * Elio-competities: enkel de herfst- en lentecompetitie tellen voor de Elio.
+ * Alleen daar tonen we de ratingwinst (+/-) naast de Elio in de stand.
  */
 export function showsElioRatingChange(tournament: {
   naam: string

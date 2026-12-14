@@ -40,7 +40,7 @@ const validationRules = {
     required: "Achternaam is vereist!",
   },
   schaakrating_elo: {
-    required: "Clubrating is vereist!",
+    required: "Elio is vereist!",
     min: { value: 0, message: "Minimale rating is 0" },
     max: { value: 5000, message: "Maximale rating is 5000" },
   },
@@ -455,7 +455,7 @@ export default function UserForm({ user = EMPTY_USER, saveUser, isEditing = fals
             <div>
               <Label htmlFor="schaakrating_elo" className="text-sm font-medium text-gray-700 flex items-center gap-2">
                 <Trophy className="h-3 w-3" />
-                Clubrating
+                Elio
               </Label>
               <Input
                 {...register("schaakrating_elo", {
@@ -464,7 +464,7 @@ export default function UserForm({ user = EMPTY_USER, saveUser, isEditing = fals
                 })}
                 id="schaakrating_elo"
                 type="number"
-                placeholder="Clubrating"
+                placeholder="Elio"
                 data-cy="rating"
                 className="mt-1 text-sm"
               />

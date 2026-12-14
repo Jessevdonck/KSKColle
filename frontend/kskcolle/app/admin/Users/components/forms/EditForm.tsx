@@ -24,7 +24,7 @@ const validationRules = {
     required: "Achternaam is vereist!",
   },
   schaakrating_elo: {
-    required: "Clubrating is vereist!",
+    required: "Elio is vereist!",
     min: { value: 0, message: "Minimale rating is 0" },
     max: { value: 5000, message: "Maximale rating is 5000" },
   },
@@ -526,7 +526,7 @@ export default function EditForm({ user, onClose, onRefresh }: EditFormProps) {
           <div className="grid grid-cols-3 gap-3">
             <div>
               <Label htmlFor="schaakrating_elo" className="text-xs font-medium text-gray-700">
-                Clubrating
+                Elio
               </Label>
               <Input
                 {...register("schaakrating_elo", {
@@ -535,7 +535,7 @@ export default function EditForm({ user, onClose, onRefresh }: EditFormProps) {
                 })}
                 id="schaakrating_elo"
                 type="number"
-                placeholder="Clubrating"
+                placeholder="Elio"
                 className="mt-1 text-sm"
               />
               {errors.schaakrating_elo && (

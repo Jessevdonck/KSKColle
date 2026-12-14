@@ -2,18 +2,9 @@
 
 import { useMemo, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
 import { TrendingUp } from "lucide-react"
-import { format } from "date-fns"
-import { nl } from "date-fns/locale"
+import { RATING_KINDS, type RatingKind } from "./RatingKind"
 
 interface RatingPoint {
   period: string // "YYYY-MM"
@@ -22,65 +13,115 @@ interface RatingPoint {
 
 interface EloHistoryChartProps {
   history: RatingPoint[]
-  /** Aparte blitzrating (blitz-/snelschaakkampioenschap), los van de ELIO */
+  /** Aparte Blitz-Elio (blitz-/snelschaakkampioenschap), los van de Elio */
   blitzHistory?: RatingPoint[]
+  /** Hoogste ratings ooit (ook van vóór de historiek), getoond in de kop */
+  peaks?: Partial<Record<RatingKind, number | null>>
   compact?: boolean
 }
 
-type SeriesKey = "elio" | "blitz"
+const MAANDEN = ["jan.", "feb.", "mrt.", "apr.", "mei", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dec."]
 
-const SERIES: Record<SeriesKey, { label: string; color: string }> = {
-  elio: { label: "ELIO", color: "var(--main-accent)" },
-  blitz: { label: "Blitz", color: "#0ea5e9" },
-}
-
-/** "2015-07" -> "jul '15" */
-function formatPeriodLabel(period: string): string {
+/**
+ * Ratingverwerkingen vallen telkens op een vast moment: die na de herfstcompetitie op
+ * 1 januari, die na de lentecompetitie op 1 juli. Een verwerking die in de historiek als
+ * december en januari (of mei en juli) staat, wordt zo één punt in plaats van twee.
+ * Oktober t.e.m. maart -> 1 januari (oktober-december schuiven naar het volgende jaar),
+ * april t.e.m. september -> 1 juli.
+ */
+function processingMoment(period: string): number | null {
   const [year, month] = period.split("-").map(Number)
-  if (!year || !month) return period
-  return format(new Date(year, month - 1, 1), "MMM ''yy", { locale: nl })
+  if (!year || !month) return null
+  if (month >= 10) return new Date(year + 1, 0, 1).getTime()
+  if (month <= 3) return new Date(year, 0, 1).getTime()
+  return new Date(year, 6, 1).getTime()
 }
 
-export default function EloHistoryChart({ history, blitzHistory = [], compact }: EloHistoryChartProps) {
+/** Per verwerkingsmoment één rating: de laatst geregistreerde. */
+function toMoments(points: RatingPoint[]): Map<number, number> {
+  const out = new Map<number, number>()
+  for (const p of [...points].sort((a, b) => a.period.localeCompare(b.period))) {
+    const t = processingMoment(p.period)
+    if (t !== null) out.set(t, p.rating)
+  }
+  return out
+}
+
+const tickLabel = (t: number) => {
+  const d = new Date(t)
+  return `${MAANDEN[d.getMonth()]} '${String(d.getFullYear()).slice(2)}`
+}
+const longLabel = (t: number) => {
+  const d = new Date(t)
+  return `${d.getMonth() === 0 ? "1 januari" : "1 juli"} ${d.getFullYear()}`
+}
+
+export default function EloHistoryChart({ history, blitzHistory = [], peaks = {}, compact }: EloHistoryChartProps) {
   const hasElio = history.length > 0
   const hasBlitz = blitzHistory.length > 0
-  const [visible, setVisible] = useState<Record<SeriesKey, boolean>>({ elio: true, blitz: true })
+  const [visible, setVisible] = useState<Record<RatingKind, boolean>>({ elio: true, blitz: true })
+  // Breedte van de grafiek: in een smal vak enkel januari labelen, anders januari én juli
+  const [width, setWidth] = useState(600)
 
-  // Beide reeksen op één tijdsas: per periode een rij met (optioneel) ELIO en/of blitz
-  const data = useMemo(() => {
-    const rows = new Map<string, { period: string; label: string; elio?: number; blitz?: number }>()
-    const row = (period: string) => {
-      let r = rows.get(period)
-      if (!r) rows.set(period, (r = { period, label: formatPeriodLabel(period) }))
+  // Beide reeksen op één tijdsas: per verwerkingsmoment een rij met (optioneel) Elio en/of Blitz-Elio
+  const { data, ticks } = useMemo(() => {
+    const rows = new Map<number, { t: number; elio?: number; blitz?: number }>()
+    const row = (t: number) => {
+      let r = rows.get(t)
+      if (!r) rows.set(t, (r = { t }))
       return r
     }
-    history.forEach((h) => (row(h.period).elio = h.rating))
-    blitzHistory.forEach((h) => (row(h.period).blitz = h.rating))
-    return [...rows.values()].sort((a, b) => a.period.localeCompare(b.period))
+    toMoments(history).forEach((rating, t) => (row(t).elio = rating))
+    toMoments(blitzHistory).forEach((rating, t) => (row(t).blitz = rating))
+    const data = [...rows.values()].sort((a, b) => a.t - b.t)
+
+    // Vaste maatstreepjes: 1 januari en 1 juli van elk jaar
+    const ticks: number[] = []
+    if (data.length) {
+      const first = new Date(data[0].t)
+      const last = new Date(data[data.length - 1].t)
+      for (let y = first.getFullYear(); y <= last.getFullYear(); y++) {
+        for (const m of [0, 6]) {
+          const t = new Date(y, m, 1).getTime()
+          if (t >= data[0].t && t <= data[data.length - 1].t) ticks.push(t)
+        }
+      }
+    }
+    return { data, ticks }
   }, [history, blitzHistory])
 
   if (!hasElio && !hasBlitz) return null
 
-  const available: SeriesKey[] = [...(hasElio ? ["elio" as const] : []), ...(hasBlitz ? ["blitz" as const] : [])]
+  const available: RatingKind[] = [...(hasElio ? ["elio" as const] : []), ...(hasBlitz ? ["blitz" as const] : [])]
   const shown = available.filter((k) => visible[k])
 
-  const toggle = (key: SeriesKey) =>
+  const toggle = (key: RatingKind) =>
     setVisible((v) => {
       // minstens één lijn zichtbaar houden
       if (v[key] && shown.length === 1) return v
       return { ...v, [key]: !v[key] }
     })
 
-  const height = compact ? 200 : 260
-
   return (
-    <Card className={compact ? "border border-border/50" : undefined}>
+    <Card className={`flex flex-col ${compact ? "border border-border/50" : ""}`}>
       <CardHeader className={compact ? "py-2 px-4" : undefined}>
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <CardTitle className={compact ? "text-sm font-semibold flex items-center gap-2" : "text-base flex items-center gap-2"}>
             <TrendingUp className="h-4 w-4" />
-            Rating Progressie
+            Ratingprogressie
           </CardTitle>
+          {/* Hoogste rating ooit per soort */}
+          <div className="mr-auto flex items-center gap-2 text-xs text-muted-foreground">
+            {available.map((key) => {
+              const series = key === "elio" ? history : blitzHistory
+              const peak = Math.max(peaks[key] ?? 0, ...series.map((p) => p.rating))
+              return peak > 0 ? (
+                <span key={key} className="tabular-nums">
+                  Max {RATING_KINDS[key].label} <span className="font-semibold text-textColor">{peak}</span>
+                </span>
+              ) : null
+            })}
+          </div>
           {available.length > 1 && (
             <div className="flex items-center gap-1" role="group" aria-label="Zichtbare ratings">
               {available.map((key) => (
@@ -97,55 +138,72 @@ export default function EloHistoryChart({ history, blitzHistory = [], compact }:
                 >
                   <span
                     className="inline-block h-2 w-2 rounded-full"
-                    style={{ background: visible[key] ? SERIES[key].color : "currentColor" }}
+                    style={{ background: visible[key] ? RATING_KINDS[key].color : "currentColor" }}
                   />
-                  {SERIES[key].label}
+                  {RATING_KINDS[key].label}
                 </button>
               ))}
             </div>
           )}
         </div>
       </CardHeader>
-      <CardContent className={compact ? "pt-0 px-4 pb-4" : undefined}>
-        <div style={{ height }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-              <XAxis dataKey="label" tick={{ fontSize: compact ? 9 : 10 }} />
-              <YAxis tick={{ fontSize: compact ? 10 : 11 }} domain={["auto", "auto"]} />
-              <Tooltip
-                content={({ active, payload }) => {
-                  if (!active || !payload?.length) return null
-                  const row = payload[0].payload as { label: string; elio?: number; blitz?: number }
-                  return (
-                    <div className="rounded border bg-background px-2 py-1.5 text-xs shadow">
-                      <div className="font-medium">{row.label}</div>
-                      {shown.map((key) =>
-                        row[key] !== undefined ? (
-                          <div key={key} className="flex items-center gap-1.5">
-                            <span className="inline-block h-2 w-2 rounded-full" style={{ background: SERIES[key].color }} />
-                            {SERIES[key].label}: {row[key]}
-                          </div>
-                        ) : null,
-                      )}
-                    </div>
-                  )
-                }}
-              />
-              {shown.map((key) => (
-                <Line
-                  key={key}
-                  type="monotone"
-                  dataKey={key}
-                  stroke={SERIES[key].color}
-                  strokeWidth={2}
-                  dot={{ r: compact ? 2 : 3 }}
-                  connectNulls
-                  name={SERIES[key].label}
+      {/* De grafiek vult de volle hoogte van de kaart (minstens 220 px) */}
+      <CardContent className={`flex-1 ${compact ? "pt-0 px-4 pb-3" : ""}`}>
+        <div className="relative h-full min-h-[220px]">
+          <div className="absolute inset-0">
+            <ResponsiveContainer width="100%" height="100%" onResize={(w) => setWidth(w)}>
+              <LineChart data={data} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                <XAxis
+                  dataKey="t"
+                  type="number"
+                  scale="time"
+                  domain={["dataMin", "dataMax"]}
+                  ticks={ticks}
+                  tickFormatter={tickLabel}
+                  // Elk januari- en julistreepje een label (schuin); is de grafiek te smal, enkel januari
+                  interval={ticks.length && (width - 48) / ticks.length < 15 ? 1 : 0}
+                  angle={-45}
+                  textAnchor="end"
+                  height={44}
+                  tick={{ fontSize: compact ? 9 : 10 }}
                 />
-              ))}
-            </LineChart>
-          </ResponsiveContainer>
+                <YAxis tick={{ fontSize: compact ? 10 : 11 }} domain={["auto", "auto"]} width={40} />
+                <Tooltip
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null
+                    const row = payload[0].payload as { t: number; elio?: number; blitz?: number }
+                    return (
+                      <div className="rounded border bg-background px-2 py-1.5 text-xs shadow">
+                        <div className="font-medium">{longLabel(row.t)}</div>
+                        {shown.map((key) =>
+                          row[key] !== undefined ? (
+                            <div key={key} className="flex items-center gap-1.5">
+                              <span className="inline-block h-2 w-2 rounded-full" style={{ background: RATING_KINDS[key].color }} />
+                              {RATING_KINDS[key].label}: {row[key]}
+                            </div>
+                          ) : null,
+                        )}
+                      </div>
+                    )
+                  }}
+                />
+                {shown.map((key) => (
+                  <Line
+                    key={key}
+                    type="monotone"
+                    dataKey={key}
+                    stroke={RATING_KINDS[key].color}
+                    strokeWidth={2}
+                    dot={{ r: compact ? 2 : 3 }}
+                    connectNulls
+                    name={RATING_KINDS[key].label}
+                    isAnimationActive={false}
+                  />
+                ))}
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
         </div>
       </CardContent>
     </Card>

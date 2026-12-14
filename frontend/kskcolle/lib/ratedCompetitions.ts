@@ -1,5 +1,5 @@
 /**
- * Enkel de herfst- en lentecompetitie tellen voor de clubrating (ELIO).
+ * Enkel de herfst- en lentecompetitie tellen voor de clubrating (Elio).
  * Zelfde regel als in de backend (backend/src/core/ratedCompetitions.ts).
  */
 export function countsForElio(naam: string, className?: string | null): boolean {

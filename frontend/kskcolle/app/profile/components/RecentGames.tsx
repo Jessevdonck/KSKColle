@@ -4,7 +4,7 @@ import React, { useMemo } from 'react'
 import { GameWithRoundAndTournament } from "@/data/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { GameCard } from './GameCard'
-import { ListPager, usePaged } from './ListPager'
+import { ScrollList } from "./RatingKind"
 
 interface RecentGamesProps {
   games: { items: GameWithRoundAndTournament[] } | GameWithRoundAndTournament[]
@@ -19,8 +19,6 @@ export default function RecentGames({ games, playerId, compact }: RecentGamesPro
       (a, b) => new Date(b.round.ronde_datum).getTime() - new Date(a.round.ronde_datum).getTime(),
     )
   }, [games])
-
-  const { page, pageCount, setPage, visible } = usePaged(sortedGamesArray, undefined, playerId)
 
   if (sortedGamesArray.length === 0) {
     return (
@@ -40,15 +38,14 @@ export default function RecentGames({ games, playerId, compact }: RecentGamesPro
       <CardHeader className={compact ? "py-3 px-4" : undefined}>
         <div className="flex items-center justify-between gap-2">
           <CardTitle className={compact ? "text-sm font-semibold" : undefined}>Recente partijen</CardTitle>
-          <ListPager page={page} pageCount={pageCount} setPage={setPage} />
         </div>
       </CardHeader>
       <CardContent className={compact ? "pt-0 px-4 pb-4" : undefined}>
-        <div className="space-y-1">
-          {visible.map((game, index) => (
+        <ScrollList>
+          {sortedGamesArray.map((game, index) => (
             <GameCard key={game.game_id || index} game={game} playerId={playerId} compact={compact} />
           ))}
-        </div>
+        </ScrollList>
       </CardContent>
     </Card>
   )
