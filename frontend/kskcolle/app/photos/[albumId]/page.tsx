@@ -11,6 +11,7 @@ import { ArrowLeft, Download, Loader2, Camera, X, ChevronLeft, ChevronRight, Ale
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
+import { PageHeader } from "@/components/ui/page"
 
 const ImageWithLoader = ({ src, alt, className, width, height, priority = false, onLoad, style = {}, ...props }: any) => {
   // Check if it's a Google Drive URL - if so, skip optimization for speed
@@ -105,8 +106,8 @@ export default function PhotoAlbumPage() {
 
   if (!albumId) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-3"></div>
           <p className="text-gray-600 text-sm">Album laden...</p>
         </div>
@@ -116,7 +117,7 @@ export default function PhotoAlbumPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
+      <div className="min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="max-w-4xl mx-auto">
             <Link href="/photos">
@@ -126,7 +127,7 @@ export default function PhotoAlbumPage() {
               </Button>
             </Link>
 
-            <div className="bg-surface rounded-lg shadow-md p-6 text-center max-w-md mx-auto">
+            <div className="bg-surface rounded-lg p-6 text-center max-w-md mx-auto border border-border/50 shadow-sm">
               <AlertTriangle className="h-9 w-9 text-red-500 mx-auto mb-2" />
               <h2 className="text-xl font-bold text-red-600 mb-2">Fout bij laden album</h2>
               <p className="text-gray-600 text-sm">{error.message}</p>
@@ -139,7 +140,7 @@ export default function PhotoAlbumPage() {
 
   if (isLoading || !photos) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
+      <div className="min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="max-w-4xl mx-auto">
             <Link href="/photos">
@@ -149,7 +150,7 @@ export default function PhotoAlbumPage() {
               </Button>
             </Link>
 
-            <div className="bg-surface rounded-lg shadow-md p-6 text-center max-w-md mx-auto">
+            <div className="bg-surface rounded-lg p-6 text-center max-w-md mx-auto border border-border/50 shadow-sm">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-3"></div>
               <p className="text-gray-600 text-sm">Foto&apos;s laden...</p>
             </div>
@@ -162,23 +163,18 @@ export default function PhotoAlbumPage() {
   const selectedPhoto = selectedPhotoIndex !== null ? photos[selectedPhotoIndex] : null
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <div className="max-w-7xl mx-auto">
-          <Link href="/photos">
-            <Button variant="ghost" className="mb-3 hover:bg-gray-200">
-              <ArrowLeft size={20} className="mr-2" />
-              Terug naar Albums
-            </Button>
+    <div>
+      <div className="mx-auto min-h-screen max-w-[1400px] px-3 py-4 md:px-4 md:py-5">
+        <div>
+          <Link
+            href="/photos"
+            className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-mainAccent"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Terug naar albums
           </Link>
 
-          <div className="text-center mb-4">
-            <div className="flex items-center justify-center gap-2 mb-1.5">
-              <Camera className="text-mainAccent" size={22} />
-              <h1 className="text-2xl font-bold text-textColor">Foto&apos;s in album</h1>
-            </div>
-            <p className="text-sm text-gray-600">{photos.length} foto&apos;s gevonden</p>
-          </div>
+          <PageHeader icon={Camera} title="Foto's in album" subtitle={`${photos.length} foto's`} />
 
           {photos.length === 0 ? (
             <div className="text-center py-6">

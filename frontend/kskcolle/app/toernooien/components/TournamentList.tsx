@@ -5,6 +5,7 @@ import useSWR from 'swr'
 import TournamentCard from './TournamentCard'
 import { getAll } from '../../api/index'
 import { Trophy, ChevronUp, Archive, Calendar, Users } from 'lucide-react'
+import { PageHeader } from "@/components/ui/page"
 
 interface Tournament {
   tournament_id: number
@@ -311,7 +312,7 @@ export default function TournamentList() {
 
     return (
       <div ref={sectionRef} id={`${isArchive ? 'archive-' : ''}${sectionId}`} className="mb-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-textColor mb-3 border-b-2 border-mainAccent pb-1.5">
+        <h2 className="mb-2 border-b border-border/50 pb-1.5 text-base font-semibold text-gray-900">
           {title}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -337,7 +338,7 @@ export default function TournamentList() {
 
     return (
       <div className="sticky top-2 z-10 mb-4">
-        <div className="bg-surface rounded-lg shadow-md border border-gray-200 p-3">
+        <div className="bg-surface rounded-lg border border-gray-200 p-3 shadow-sm">
           <h3 className="text-sm font-semibold text-textColor mb-2 flex items-center">
             <ChevronUp className="mr-1.5 h-4 w-4 text-mainAccent" />
             Navigeer naar:
@@ -349,8 +350,8 @@ export default function TournamentList() {
                 onClick={() => scrollToSection(isArchive ? `archive-${section.id}` : section.id)}
                 className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
                   activeSection === (isArchive ? `archive-${section.id}` : section.id)
-                    ? 'bg-mainAccent text-white shadow-md'
-                    : 'bg-gray-100 text-gray-700 hover:bg-mainAccent hover:text-white hover:shadow-md'
+                    ? 'bg-mainAccent text-white shadow-sm'
+                    : 'bg-gray-100 text-gray-700 hover:bg-mainAccent/15 hover:text-textColor'
                 }`}
               >
                 {section.title}
@@ -363,19 +364,16 @@ export default function TournamentList() {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50">
-      <div className="container mx-auto px-4 py-6">
-        <div className="text-center mb-6">
-          <h1 className="text-2xl font-bold text-textColor mb-3 flex items-center justify-center">
-            <Trophy className="mr-2 h-6 w-6 text-mainAccent" />
-            KSK Colle Toernooien
-          </h1>
+    <div>
+      <div className="mx-auto min-h-screen max-w-[1400px] px-3 py-4 md:px-4 md:py-5">
+        <div className="mb-3">
+          <PageHeader icon={Trophy} title="Toernooien" subtitle="Lopende competities en toernooien van KSK Colle" />
 
           {/* Filter Controls */}
-          <div className="mt-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             {/* Tournament Type Filter */}
-            <div className="flex flex-wrap justify-center gap-1.5">
-              <span className="text-sm font-medium text-gray-700 self-center">Filter op type:</span>
+            <div className="flex flex-wrap gap-1.5">
+              
               {[
                 { id: 'all', label: 'Alle Types' },
                 { id: 'herfst', label: 'Herfstcompetitie' },
@@ -389,8 +387,8 @@ export default function TournamentList() {
                   onClick={() => setSelectedType(type.id)}
                   className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
                     selectedType === type.id
-                      ? 'bg-mainAccent text-white shadow-md'
-                      : 'bg-gray-100 text-gray-700 hover:bg-mainAccent hover:text-white hover:shadow-md'
+                      ? 'bg-mainAccent text-white shadow-sm'
+                      : 'bg-gray-100 text-gray-700 hover:bg-mainAccent/15 hover:text-textColor'
                   }`}
                 >
                   {type.label}
@@ -399,7 +397,7 @@ export default function TournamentList() {
             </div>
 
             {/* Archive Toggle */}
-            <div className="flex justify-center items-center space-x-3">
+            <div className="flex items-center space-x-3">
               <button
                 onClick={() => setShowArchive(!showArchive)}
                 className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-mainAccent focus:ring-offset-2 ${
@@ -459,7 +457,7 @@ export default function TournamentList() {
               return (
                 <div className="space-y-4">
                   <div ref={sectionRefs.archive} id="archive" className="mb-6 scroll-mt-20">
-                    <h2 className="text-xl font-bold text-textColor mb-3 border-b-2 border-mainAccent pb-1.5 flex items-center">
+                    <h2 className="mb-2 flex items-center gap-1.5 border-b border-border/50 pb-1.5 text-base font-semibold text-gray-900">
                       <Archive className="mr-2 h-5 w-5 text-mainAccent" />
                       Archief - {[
                         { id: 'herfst', label: 'Herfstcompetitie' },
@@ -496,7 +494,7 @@ export default function TournamentList() {
             return (
               <div className="space-y-4">
                 <div ref={sectionRefs.archive} id="archive" className="mb-6 scroll-mt-20">
-                  <h2 className="text-xl font-bold text-textColor mb-3 border-b-2 border-mainAccent pb-1.5 flex items-center">
+                  <h2 className="mb-2 flex items-center gap-1.5 border-b border-border/50 pb-1.5 text-base font-semibold text-gray-900">
                     <Archive className="mr-2 h-5 w-5 text-mainAccent" />
                     Archief Toernooien
                   </h2>
@@ -541,7 +539,7 @@ export default function TournamentList() {
               return (
                 <div className="space-y-4">
                   <div className="mb-6 scroll-mt-20">
-                    <h2 className="text-xl font-bold text-textColor mb-3 border-b-2 border-mainAccent pb-1.5 flex items-center">
+                    <h2 className="mb-2 flex items-center gap-1.5 border-b border-border/50 pb-1.5 text-base font-semibold text-gray-900">
                       <Calendar className="mr-2 h-5 w-5 text-mainAccent" />
                       Interne toernooien{selectedType !== 'all' ? ` - ${[
                         { id: 'herfst', label: 'Herfstcompetitie' },

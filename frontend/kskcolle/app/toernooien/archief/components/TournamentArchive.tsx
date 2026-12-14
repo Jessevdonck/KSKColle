@@ -182,12 +182,12 @@ export default function TournamentArchive() {
   }, [filtered])
 
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="min-h-screen">
       <div className="mx-auto max-w-4xl px-3 py-5 sm:py-6">
         {/* Kop */}
         <div className="mb-3 flex items-end justify-between gap-2">
           <div>
-            <h1 className="flex items-center gap-2 text-2xl font-bold text-textColor">
+            <h1 className="flex items-center gap-2 text-xl font-semibold text-gray-900 md:text-2xl">
               <Archive className="h-6 w-6 text-mainAccent" />
               Toernooiarchief
             </h1>

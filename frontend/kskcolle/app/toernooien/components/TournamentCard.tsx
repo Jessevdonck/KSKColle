@@ -27,7 +27,7 @@ interface TournamentCardProps {
 export default function TournamentCard({ tournament }: TournamentCardProps) {
   return (
     <Link href={`/toernooien/${tournament.tournament_id}`} className="block group">
-      <div className="bg-surface rounded-lg shadow-md p-4 hover:shadow-lg transition-all duration-300 border border-gray-200 hover:border-mainAccent/30">
+      <div className="bg-surface rounded-lg p-4 transition-all duration-300 border border-gray-200 hover:border-mainAccent/30 shadow-sm">
         <h2 className="text-lg font-semibold text-textColor mb-0.5 leading-snug">
           {tournament.naam}
         </h2>

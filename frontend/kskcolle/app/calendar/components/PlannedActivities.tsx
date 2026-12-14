@@ -122,8 +122,8 @@ const PlannedActivities = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
           <AlertTriangle className="h-9 w-9 text-red-500 mx-auto mb-2" />
           <h2 className="text-xl font-bold text-red-600 mb-2">Fout bij laden van activiteiten</h2>
           <p className="text-gray-600 text-sm">Er is een probleem opgetreden bij het ophalen van de activiteiten.</p>
@@ -134,8 +134,8 @@ const PlannedActivities = () => {
 
   if (!events) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-3"></div>
           <p className="text-gray-600 text-base">Activiteiten worden geladen...</p>
         </div>
@@ -202,17 +202,17 @@ const PlannedActivities = () => {
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
+    <div className="min-h-screen">
       {/* Header */}
-      <div className="bg-surface shadow-sm border-b border-neutral-200">
+      <div className="">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="bg-mainAccent/10 p-1.5 rounded-lg">
+              <div className="shrink-0">
                 <Calendar className="h-5 w-5 text-mainAccent" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-textColor">
+                <h1 className="text-xl font-semibold text-gray-900 md:text-2xl">
                   {showArchive ? 'Gearchiveerde' : 'Geplande'} Activiteiten
                 </h1>
               </div>
@@ -249,7 +249,7 @@ const PlannedActivities = () => {
       <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4">
         {/* Filters */}
         <div className="mb-3">
-          <div className="bg-surface rounded-lg shadow-md p-3">
+          <div className="bg-surface rounded-lg p-3 border border-border/50 shadow-sm">
             <div className="flex flex-col lg:flex-row gap-3">
               {/* Search Field */}
               <div className="flex-1">
@@ -283,7 +283,7 @@ const PlannedActivities = () => {
                 </button>
                 
                 {isTypeDropdownOpen && (
-                  <div className="absolute z-10 mt-1 w-full bg-surface border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                  <div className="absolute z-10 mt-1 w-full bg-surface border border-gray-200 rounded-lg max-h-60 overflow-y-auto shadow-sm">
                     {eventTypes.map((type) => (
                       <label
                         key={type.value}
@@ -329,10 +329,10 @@ const PlannedActivities = () => {
         </div>
 
         {filteredEvents.length === 0 ? (
-          <div className="bg-surface rounded-lg shadow-md overflow-hidden">
-            <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-3">
-              <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                <Calendar className="h-5 w-5" />
+          <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+            <div className="border-b border-border/50 bg-surface px-4 py-3">
+              <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                <Calendar className="text-mainAccent h-5 w-5" />
                 Geen Activiteiten
               </h2>
             </div>
@@ -357,25 +357,25 @@ const PlannedActivities = () => {
               const isExpanded = expandedMonths.has(monthKey)
               
               return (
-              <div key={monthKey} className="bg-surface rounded-lg shadow-md overflow-hidden">
+              <div key={monthKey} className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
                 {/* Month Header - Clickable */}
                 <div 
-                  className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-3 py-2 cursor-pointer hover:from-mainAccentDark hover:to-mainAccent transition-all"
+                  className="border-b border-border/50 bg-surface px-3 py-2 cursor-pointer hover:bg-gray-50 transition-all"
                   onClick={() => toggleMonth(monthKey)}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
-                      <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                        <Calendar className="h-4 w-4" />
+                      <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                        <Calendar className="text-mainAccent h-4 w-4" />
                         {monthName}
                       </h2>
-                      <p className="text-white/80 mt-0.5 text-xs">{monthEvents.length} activiteit{monthEvents.length !== 1 ? 'en' : ''}</p>
+                      <p className="text-muted-foreground mt-0.5 text-xs">{monthEvents.length} activiteit{monthEvents.length !== 1 ? 'en' : ''}</p>
                     </div>
                     <div className="flex items-center">
                       {isExpanded ? (
-                        <ChevronUp className="h-5 w-5 text-white" />
+                        <ChevronUp className="h-5 w-5 text-gray-900" />
                       ) : (
-                        <ChevronDown className="h-5 w-5 text-white" />
+                        <ChevronDown className="h-5 w-5 text-gray-900" />
                       )}
                     </div>
                   </div>
@@ -386,7 +386,7 @@ const PlannedActivities = () => {
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full border-collapse">
                     <thead>
-                      <tr className="bg-gradient-to-r from-mainAccent/10 to-mainAccentDark/10 border-b-2 border-mainAccent/20">
+                      <tr className="bg-gray-50 border-b border-border/50">
                         <th className="p-2.5 text-left font-semibold text-textColor text-xs w-1/4 border-r border-mainAccent/10">
                           <div className="flex items-center gap-1">
                             <Calendar className="h-3 w-3" />

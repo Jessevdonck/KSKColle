@@ -187,11 +187,11 @@ export default function SevillaImportPage() {
   return (
     <div className="container mx-auto p-4 max-w-4xl">
       <div className="mb-4 flex items-center gap-2.5">
-        <div className="bg-mainAccent/10 p-2 rounded-lg">
+        <div className="shrink-0">
           <Upload className="h-5 w-5 text-mainAccent" />
         </div>
         <div>
-          <h1 className="text-lg font-bold text-textColor">Sevilla Toernooi Import</h1>
+          <h1 className="text-xl font-semibold text-gray-900 md:text-2xl">Sevilla Toernooi Import</h1>
           <p className="text-muted-foreground text-xs">
             Importeer toernooigegevens van Sevilla (.json) bestanden naar uw systeem.
           </p>

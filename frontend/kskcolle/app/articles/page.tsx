@@ -13,6 +13,7 @@ import { Plus, Search, Calendar, User, EyeOff, ArrowRight, ChevronLeft, ChevronR
 import { format } from "date-fns"
 import { nl } from "date-fns/locale"
 import { canManageArticles } from "@/lib/roleUtils"
+import { PageHeader } from "@/components/ui/page"
 
 const PAGE_SIZE = 10
 
@@ -109,18 +110,17 @@ export default function ArticlesPage() {
   const gridArticles = showFeatured ? articles.slice(1) : articles
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
-      <div className="container mx-auto px-4 py-5">
-        <div className="max-w-6xl mx-auto">
+    <main>
+      <div className="mx-auto min-h-screen max-w-[1400px] px-3 py-4 md:px-4 md:py-5">
+        <div>
           {/* Header */}
-          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between mb-4">
-            <div>
-              <h1 className="text-2xl font-bold text-textColor flex items-center gap-2">
-                <Newspaper className="h-6 w-6 text-mainAccent" />
-                Artikels
-              </h1>
-              <p className="text-sm text-gray-600 mt-0.5">Nieuws, verslagen en standen van KSK Colle</p>
-            </div>
+          <div className="mb-3 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+            <PageHeader
+              className="mb-0"
+              icon={Newspaper}
+              title="Artikels"
+              subtitle="Nieuws, verslagen en standen van KSK Colle"
+            />
 
             <div className="flex flex-col sm:flex-row gap-2 md:w-auto w-full">
               <div className="relative sm:w-64">

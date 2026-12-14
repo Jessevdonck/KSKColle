@@ -103,13 +103,13 @@ const CalendarEventList: React.FC<CalendarEventListProps> = ({
   // zodat beide varianten niet los van elkaar konden verwateren.
   const header = (subtitle: string) => (
     <>
-      <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-3 flex items-center justify-between gap-3">
+      <div className="border-b border-border/50 bg-surface px-4 py-3 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-lg font-bold text-white flex items-center gap-2">
-            <Calendar className="h-4 w-4 flex-shrink-0" />
+          <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+            <Calendar className="text-mainAccent h-4 w-4 flex-shrink-0" />
             Evenementen Overzicht
           </h2>
-          <p className="text-white/80 text-xs mt-0.5">{subtitle}</p>
+          <p className="text-muted-foreground text-xs mt-0.5">{subtitle}</p>
         </div>
         <Button
           onClick={onAddEvent}
@@ -214,7 +214,7 @@ const CalendarEventList: React.FC<CalendarEventListProps> = ({
 
   if (!events || events.length === 0) {
     return (
-      <div className="bg-surface rounded-lg shadow-md overflow-hidden">
+      <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
         {header("Geen evenementen gevonden")}
         <div className="p-4 text-center">
           <div className="bg-mainAccent/10 rounded-full w-10 h-10 flex items-center justify-center mx-auto mb-2">
@@ -229,7 +229,7 @@ const CalendarEventList: React.FC<CalendarEventListProps> = ({
 
   return (
     <div className="space-y-3">
-      <div className="bg-surface rounded-lg shadow-md overflow-hidden">
+      <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
         {header(
           `${events.length} ${events.length === 1 ? 'evenement' : 'evenementen'} ${showPastEvents ? '(inclusief afgelopen)' : '(toekomstig)'}`
         )}
@@ -239,7 +239,7 @@ const CalendarEventList: React.FC<CalendarEventListProps> = ({
           <div className="hidden lg:block overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="bg-gradient-to-r from-mainAccent/10 to-mainAccentDark/10 border-b border-neutral-200">
+                <tr className="bg-gray-50 border-b border-neutral-200">
                   <th className="p-2 text-left text-sm font-semibold text-textColor">
                     <div className="flex items-center gap-1.5">
                       <FileText className="h-3.5 w-3.5" />

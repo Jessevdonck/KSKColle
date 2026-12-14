@@ -67,10 +67,10 @@ export default function EventCarousel({ events }: CarouselProps) {
 
   if (visibleEvents.length === 0) {
     return (
-      <div className="bg-surface rounded-xl shadow-lg overflow-hidden">
-        <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-6 py-4">
-          <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-            <Clock className="h-6 w-6" />
+      <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+        <div className="border-b border-border/50 bg-surface px-6 py-4">
+          <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+            <Clock className="text-mainAccent h-6 w-6" />
             Aankomende Evenementen
           </h2>
         </div>
@@ -88,11 +88,11 @@ export default function EventCarousel({ events }: CarouselProps) {
   const displayedEvents = visibleEvents.slice(currentIndex, currentIndex + eventsPerPage)
 
   return (
-    <div className="bg-surface rounded-xl shadow-lg overflow-hidden">
-      <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-6 py-4">
+    <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+      <div className="border-b border-border/50 bg-surface px-6 py-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-            <Clock className="h-6 w-6" />
+          <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+            <Clock className="text-mainAccent h-6 w-6" />
             Aankomende Evenementen
           </h2>
           <div className="flex gap-2">
@@ -101,7 +101,7 @@ export default function EventCarousel({ events }: CarouselProps) {
               size="sm"
               onClick={handlePrev}
               disabled={currentIndex === 0}
-              className="text-white hover:bg-white/20"
+              className="text-gray-900 hover:bg-gray-200"
               aria-label="Vorige evenementen"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -111,14 +111,14 @@ export default function EventCarousel({ events }: CarouselProps) {
               size="sm"
               onClick={handleNext}
               disabled={currentIndex >= visibleEvents.length - eventsPerPage}
-              className="text-white hover:bg-white/20"
+              className="text-gray-900 hover:bg-gray-200"
               aria-label="Volgende evenementen"
             >
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
         </div>
-        <p className="text-white/80 mt-1">{visibleEvents.length} geplande evenementen</p>
+        <p className="text-muted-foreground mt-1">{visibleEvents.length} geplande evenementen</p>
       </div>
 
       <div className="p-6">

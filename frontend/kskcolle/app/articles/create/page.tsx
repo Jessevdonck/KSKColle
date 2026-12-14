@@ -125,7 +125,7 @@ export default function CreateArticlePage() {
             </Button>
           </Link>
           <div>
-            <h1 className="text-2xl font-bold">Nieuw artikel aanmaken</h1>
+            <h1 className="text-xl font-semibold text-gray-900 md:text-2xl">Nieuw artikel aanmaken</h1>
             <p className="text-gray-600">Schrijf een nieuw artikel voor de website</p>
           </div>
         </div>

@@ -566,10 +566,10 @@ export default function ErelijstView({ slug }: { slug: string }) {
       </Link>
 
       {selectedTournament && (
-        <div className="bg-surface rounded-lg shadow-md border border-gray-200 overflow-hidden">
-          <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-3 py-2">
-            <h2 className="text-base font-bold text-white flex items-center space-x-2">
-              <Crown className="text-yellow-400" size={18} />
+        <div className="bg-surface rounded-lg border border-gray-200 overflow-hidden shadow-sm">
+          <div className="border-b border-border/50 bg-surface px-3 py-2">
+            <h2 className="text-sm font-semibold text-gray-900 flex items-center space-x-2">
+              <Crown className="text-mainAccent text-yellow-400" size={18} />
               <span>{selectedTournament}</span>
             </h2>
           </div>

@@ -8,6 +8,7 @@ import { Calendar, MapPin, Clock, Trophy, Euro, Users, Mail, Phone, ExternalLink
 import Image from "next/image"
 import OVJKParticipants from "../info/components/OVJKParticipants"
 import OvjkSponsors from "../../components/OvjkSponsors"
+import { PageHeader } from "@/components/ui/page"
 
 const GOOGLE_FORM_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSfHNMbtDWrDwVnKP0hcHAFCIcmBWgXlByvLOX6hp2ghNzX9kQ/viewform"
@@ -35,17 +36,13 @@ export default function InfoOVJK2025Page() {
   ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
-      <div className="container mx-auto px-4 py-4">
-        {/* Header */}
-        <div className="mb-4">
-          <h1 className="text-2xl font-bold text-textColor mb-2">Oost-Vlaams Jeugdkampioenschap</h1>
-          <div className="bg-mainAccent/10 border border-mainAccent/20 rounded-lg p-3">
-            <p className="text-sm font-semibold text-mainAccent">
-              SELECTIETORNOOI VOOR HET VLAAMS KAMPIOENSCHAP 2027
-            </p>
-          </div>
-        </div>
+    <div>
+      <div className="mx-auto min-h-screen max-w-[1400px] px-3 py-4 md:px-4 md:py-5">
+        <PageHeader
+          icon={Trophy}
+          title="Oost-Vlaams Jeugdkampioenschap"
+          subtitle="Selectietoernooi voor het Vlaams Kampioenschap 2027"
+        />
 
         {/* Flyer met sponsors ernaast */}
         <div className="mb-5 grid grid-cols-1 md:grid-cols-[minmax(0,24rem)_1fr] gap-4 items-start">

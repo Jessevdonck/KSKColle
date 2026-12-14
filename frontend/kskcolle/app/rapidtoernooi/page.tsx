@@ -6,18 +6,15 @@ import { Calendar, MapPin, Clock, Trophy, Euro, Mail, Phone, ExternalLink, X } f
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import OvjkSponsors from "../components/OvjkSponsors"
+import { PageHeader } from "@/components/ui/page"
 
 export default function RapidtoernooiPage() {
   const [selectedImage, setSelectedImage] = useState<string | null>(null)
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto px-4 py-6">
-        {/* Header */}
-        <div className="mb-5">
-          <h1 className="text-2xl font-bold text-gray-900">Rapidtoernooi Volwassenen</h1>
-
-        </div>
+    <div>
+      <div className="mx-auto min-h-screen max-w-[1400px] px-3 py-4 md:px-4 md:py-5">
+        <PageHeader icon={Trophy} title="Rapidtoernooi volwassenen" />
 
         {/* Flyer met inschrijving en sponsors ernaast */}
         <div className="mb-5 grid grid-cols-1 md:grid-cols-[minmax(0,24rem)_1fr] gap-4 items-start">

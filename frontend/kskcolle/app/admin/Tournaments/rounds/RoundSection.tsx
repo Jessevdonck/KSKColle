@@ -142,10 +142,10 @@ export default function RoundSection({
   const games = roundData?.games ?? []
 
   return (
-    <div className="bg-surface rounded-lg shadow-md overflow-hidden">
-      <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+      <div className="border-b border-border/50 bg-surface px-4 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h3 className="text-base font-bold text-white">Ronde {roundNumber}</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Ronde {roundNumber}</h3>
 
           {/* Datum en Startuur velden */}
           <div className="flex items-center gap-3">
@@ -156,14 +156,14 @@ export default function RoundSection({
                 value={date}
                 onChange={handleDateChange}
                 disabled={savingRound || savingEvent}
-                className="bg-white/10 border-white/20 text-white placeholder:text-white/70 focus:bg-white/20 focus:border-white/40 focus:ring-white/20 min-w-[160px] backdrop-blur-sm"
+                className="bg-gray-100 border-border text-gray-900 placeholder:text-muted-foreground focus:bg-gray-100 focus:border-border focus:ring-mainAccent/40 min-w-[160px] backdrop-blur-sm"
                 style={{
                   colorScheme: "dark",
                 }}
               />
               {(savingRound || savingEvent) && (
                 <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white/70" />
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-border" />
                 </div>
               )}
             </div>
@@ -175,7 +175,7 @@ export default function RoundSection({
                 value={startuur}
                 onChange={handleStartuurChange}
                 disabled={savingRound || savingEvent}
-                className="bg-white/10 border-white/20 text-white placeholder:text-white/70 focus:bg-white/20 focus:border-white/40 focus:ring-white/20 min-w-[120px] backdrop-blur-sm"
+                className="bg-gray-100 border-border text-gray-900 placeholder:text-muted-foreground focus:bg-gray-100 focus:border-border focus:ring-mainAccent/40 min-w-[120px] backdrop-blur-sm"
                 style={{
                   colorScheme: "dark",
                 }}
@@ -192,7 +192,7 @@ export default function RoundSection({
               roundNumber={roundNumber}
               tournamentName={tournamentName}
               isSevillaImported={isSevillaImported}
-              className="bg-white/10 hover:bg-white/20 text-white border-white/30"
+              className="bg-gray-100 hover:bg-gray-200 text-gray-900 border-border"
             />
           )}
         </div>

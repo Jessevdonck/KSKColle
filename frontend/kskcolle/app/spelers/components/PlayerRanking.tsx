@@ -72,8 +72,8 @@ export default function PlayerRanking({
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-3"></div>
           <p className="text-gray-600 text-base">Lijst wordt geladen...</p>
         </div>
@@ -83,8 +83,8 @@ export default function PlayerRanking({
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
           <AlertTriangle className="h-9 w-9 text-red-500 mx-auto mb-2" />
           <h2 className="text-xl font-bold text-red-600 mb-2">
             Fout bij laden van spelers
@@ -99,16 +99,16 @@ export default function PlayerRanking({
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
+    <div className="min-h-screen">
       {/* Header */}
-      <div className="bg-surface shadow-sm border-b border-neutral-200">
+      <div className="">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <div className="flex items-center gap-3">
-            <div className="bg-mainAccent/10 p-2 rounded-lg">
+            <div className="shrink-0">
               <Users className="h-5 w-5 text-mainAccent" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-textColor">{pageTitle}</h1>
+              <h1 className="text-xl font-semibold text-gray-900 md:text-2xl">{pageTitle}</h1>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600 mt-1">
                 <div className="flex items-center gap-1">
                   <Users className="h-3 w-3" />
@@ -130,10 +130,10 @@ export default function PlayerRanking({
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <AsyncData loading={isLoading} error={error}>
           {noPlayersError ? (
-            <div className="bg-surface rounded-lg shadow-md overflow-hidden">
-              <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-3">
-                <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                  <Users className="h-5 w-5" />
+            <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+              <div className="border-b border-border/50 bg-surface px-4 py-3">
+                <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                  <Users className="text-mainAccent h-5 w-5" />
                   Geen Spelers
                 </h2>
               </div>
@@ -150,10 +150,10 @@ export default function PlayerRanking({
               </div>
             </div>
           ) : noFilteredPlayers ? (
-            <div className="bg-surface rounded-lg shadow-md overflow-hidden">
-              <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-3">
-                <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                  <Users className="h-5 w-5" />
+            <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+              <div className="border-b border-border/50 bg-surface px-4 py-3">
+                <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                  <Users className="text-mainAccent h-5 w-5" />
                   Geen resultaten
                 </h2>
               </div>

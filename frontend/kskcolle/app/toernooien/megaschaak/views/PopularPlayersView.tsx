@@ -34,13 +34,13 @@ export function PopularPlayersView({
   }
 
   return (
-    <div className="bg-surface rounded-lg shadow-md overflow-hidden">
-      <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2">
-        <h2 className="text-lg font-bold text-white flex items-center gap-2">
-          <Star className="h-4 w-4" />
+    <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+      <div className="border-b border-border/50 bg-surface px-4 py-2">
+        <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+          <Star className="text-mainAccent h-4 w-4" />
           Populairste Spelers
         </h2>
-        <p className="text-xs text-white/80">Meest geselecteerd in teams</p>
+        <p className="text-xs text-muted-foreground">Meest geselecteerd in teams</p>
       </div>
 
       <div className="divide-y divide-gray-100">

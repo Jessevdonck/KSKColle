@@ -14,10 +14,10 @@ export default function OVJKParticipants() {
 
   return (
     <section>
-      <div className="bg-surface rounded-lg shadow-md overflow-hidden">
-        <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
-          <h2 className="text-lg font-bold text-white flex items-center gap-2">
-            <Trophy className="h-4 w-4" />
+      <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+        <div className="border-b border-border/50 bg-surface px-4 py-2.5">
+          <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+            <Trophy className="text-mainAccent h-4 w-4" />
             OVJK Deelnemerslijst
           </h2>
         </div>

@@ -63,10 +63,10 @@ const teachers: Teacher[] = [
 export default function Teachers() {
   return (
     <section>
-      <div className="bg-surface rounded-lg shadow-md overflow-hidden">
-        <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
-          <h2 className="text-lg font-bold text-white flex items-center gap-2">
-            <User className="h-4 w-4" />
+      <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+        <div className="border-b border-border/50 bg-surface px-4 py-2.5">
+          <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+            <User className="text-mainAccent h-4 w-4" />
             Lesgevers
           </h2>
         </div>
@@ -75,7 +75,7 @@ export default function Teachers() {
             {teachers.map((t, i) => (
               <div
                 key={i}
-                className="group bg-gradient-to-br from-neutral-50 to-neutral-100 rounded-lg p-3 text-center border border-neutral-200 hover:border-mainAccent/30 hover:shadow-md transition-all duration-300"
+                className="group  rounded-lg p-3 text-center border border-neutral-200 hover:border-mainAccent/30 hover:shadow-md transition-all duration-300"
               >
                 <div className="relative mb-2">
                   <div className="w-16 h-16 mx-auto rounded-full overflow-hidden bg-mainAccent/10 border-3 border-white shadow-md group-hover:scale-105 transition-transform duration-300">

@@ -23,13 +23,14 @@ import { MyTeamsOverview } from "./views/MyTeamsOverview";
 import { PopularPlayersView } from "./views/PopularPlayersView";
 import { StandingsView } from "./views/StandingsView";
 import { ValuePlayersView } from "./views/ValuePlayersView";
+import { PageHeader } from "@/components/ui/page"
 
 export default function MegaschaakPage() {
   const m = useMegaschaakPage();
 
   if (m.tournamentLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-mainAccent mx-auto mb-4" />
           <p className="text-gray-600">Megaschaak laden...</p>
@@ -40,17 +41,10 @@ export default function MegaschaakPage() {
 
   if (!m.displayTournament) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
-        <div className="bg-surface shadow-sm border-b border-neutral-200">
-          <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-6 flex items-center gap-3">
-            <div className="bg-mainAccent/10 p-3 rounded-xl">
-              <Swords className="h-8 w-8 text-mainAccent" />
-            </div>
-            <h1 className="text-3xl font-bold text-textColor">Megaschaak</h1>
-          </div>
-        </div>
-        <div className="max-w-7xl mx-auto px-6 py-12">
-          <div className="bg-surface rounded-xl shadow-lg p-12 text-center">
+      <div className="min-h-screen">
+        <div className="mx-auto max-w-[1400px] px-3 py-4 md:px-4 md:py-5">
+          <PageHeader icon={Swords} title="Megaschaak" />
+          <div className="bg-surface rounded-lg p-8 text-center border border-border/50 shadow-sm">
             <Swords className="h-10 w-10 text-mainAccent mx-auto mb-6" />
             <h2 className="text-2xl font-semibold text-gray-800 mb-3">
               Geen Megaschaak Toernooi Gevonden
@@ -72,7 +66,7 @@ export default function MegaschaakPage() {
 
   if (m.playersLoading && m.needsPlayerList) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <p className="text-gray-600">Spelers laden...</p>
       </div>
     );
@@ -110,9 +104,9 @@ export default function MegaschaakPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
-      <div className="bg-surface shadow-sm border-b border-neutral-200">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-6">
+    <div className="min-h-screen">
+      <div className="">
+        <div className="mx-auto max-w-[1400px] px-3 pb-3 pt-4 md:px-4 md:pt-5">
           <MegaschaakHeader
             tournamentName={m.displayTournament.naam}
             archiveList={m.archiveList}
@@ -133,7 +127,7 @@ export default function MegaschaakPage() {
 
       {m.isViewingArchive && (
         <div className="bg-yellow-50 border-b border-yellow-200">
-          <div className="max-w-7xl mx-auto px-6 py-2.5">
+          <div className="mx-auto max-w-[1400px] px-3 md:px-4 py-2.5">
             <p className="text-sm text-yellow-900 flex items-center gap-2">
               <Archive className="h-4 w-4 shrink-0" />
               Archiefweergave — alleen stand en statistieken.
@@ -144,7 +138,7 @@ export default function MegaschaakPage() {
 
       {!m.isViewingArchive && (
         <div className="bg-gray-50 border-b border-gray-200">
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-12 py-3 sm:py-4">
+          <div className="mx-auto max-w-[1400px] px-3 py-2.5 md:px-4">
             <div className="bg-surface rounded-lg shadow-sm border border-gray-200 p-3 sm:p-4 text-xs sm:text-sm text-gray-700 space-y-1.5">
               <p>
                 <strong>•</strong> Ploeg max. <strong>1000 punten</strong>,{" "}
@@ -161,7 +155,7 @@ export default function MegaschaakPage() {
       )}
 
       <div className="bg-surface border-b border-neutral-200">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-12 flex gap-1 overflow-x-auto">
+        <div className="mx-auto max-w-[1400px] px-3 md:px-4 flex gap-1 overflow-x-auto">
           <TabBtn
             active={m.activeView === "team"}
             onClick={() => m.setActiveView("team")}
@@ -200,7 +194,7 @@ export default function MegaschaakPage() {
       </div>
 
       <div
-        className={`${m.activeView === "crosstable" ? "max-w-[95vw]" : "max-w-7xl"} mx-auto px-6 sm:px-8 lg:px-12 py-8`}
+        className={`${m.activeView === "crosstable" ? "max-w-[95vw]" : "max-w-[1400px]"} mx-auto px-3 md:px-4 py-4`}
       >
         {!m.isRegistrationClosed && m.activeView !== "team" ? (
           <div className="text-center py-12 text-gray-500">

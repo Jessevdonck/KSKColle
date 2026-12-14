@@ -9,6 +9,7 @@ import { nl } from "date-fns/locale"
 import { CalendarIcon, Clock, Info, Users, Tag, Archive, AlertTriangle } from "lucide-react"
 import Link from "next/link"
 import CalendarFilters from "../../../components/CalendarFilters"
+import { PageHeader } from "@/components/ui/page"
 
 const YouthPlannedActivities = () => {
   const [showArchive, setShowArchive] = useState(false)
@@ -72,8 +73,8 @@ const YouthPlannedActivities = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
           <AlertTriangle className="h-9 w-9 text-red-500 mx-auto mb-2" />
           <h2 className="text-xl font-bold text-red-600 mb-2">Fout bij laden van jeugd activiteiten</h2>
           <p className="text-gray-600 text-sm">Er is een probleem opgetreden bij het ophalen van de jeugd activiteiten.</p>
@@ -84,8 +85,8 @@ const YouthPlannedActivities = () => {
 
   if (!events) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-3"></div>
           <p className="text-gray-600 text-base">Jeugd activiteiten worden geladen...</p>
         </div>
@@ -156,20 +157,17 @@ const YouthPlannedActivities = () => {
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
+    <div className="min-h-screen">
       {/* Header */}
-      <div className="bg-surface shadow-sm border-b border-neutral-200">
+      <div className="">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-3">
-          <div className="flex flex-col items-center gap-3">
-            <div className="text-center">
-              <div className="bg-mainAccent/10 p-2 rounded-lg inline-flex mb-2">
-                <Users className="h-6 w-6 text-mainAccent" />
-              </div>
-              <h1 className="text-xl font-bold text-textColor mb-1">Jeugd Kalender</h1>
-              <p className="text-sm text-gray-600 max-w-2xl mx-auto">
-                Overzicht van alle {showArchive ? 'gearchiveerde' : 'geplande'} jeugd activiteiten en evenementen
-              </p>
-            </div>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <PageHeader
+              className="mb-0"
+              icon={Users}
+              title="Jeugdkalender"
+              subtitle={`Overzicht van alle ${showArchive ? 'gearchiveerde' : 'geplande'} jeugdactiviteiten en evenementen`}
+            />
             
             {/* Archive Toggle */}
             <div className="flex items-center gap-3">
@@ -220,13 +218,13 @@ const YouthPlannedActivities = () => {
           )}
         </div>
 
-        <div className="bg-surface rounded-xl shadow-lg overflow-hidden">
+        <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
           {/* Stats */}
-          <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-3 rounded-t-xl">
+          <div className="border-b border-border/50 bg-surface px-4 py-3 rounded-t-xl">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                  <CalendarIcon className="h-5 w-5" />
+                <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                  <CalendarIcon className="text-mainAccent h-5 w-5" />
                   Jeugd Activiteiten
                 </h2>
               </div>
@@ -254,18 +252,18 @@ const YouthPlannedActivities = () => {
               {monthEntries.map(([monthKey, { monthName, events: monthEvents }], index) => (
                 <div key={monthKey} className={`bg-surface shadow-md overflow-hidden ${index === 0 ? 'rounded-t-lg' : ''} ${index === monthEntries.length - 1 ? 'rounded-b-lg' : ''}`}>
                   {/* Month Header */}
-                  <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-3 py-2">
-                    <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                      <CalendarIcon className="h-4 w-4" />
+                  <div className="border-b border-border/50 bg-surface px-3 py-2">
+                    <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                      <CalendarIcon className="text-mainAccent h-4 w-4" />
                       {monthName}
                     </h2>
-                    <p className="text-white/80 mt-0.5 text-xs">{monthEvents.length} activiteit{monthEvents.length !== 1 ? 'en' : ''}</p>
+                    <p className="text-muted-foreground mt-0.5 text-xs">{monthEvents.length} activiteit{monthEvents.length !== 1 ? 'en' : ''}</p>
                   </div>
 
                   {/* Desktop Table */}
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full border-collapse">
-                    <thead className="bg-gradient-to-r from-mainAccent/10 to-mainAccentDark/10 border-b-2 border-mainAccent/20">
+                    <thead className="bg-gray-50 border-b border-border/50">
                       <tr>
                         <th className="px-2.5 py-2 text-left text-xs font-semibold text-textColor border-r border-mainAccent/10" style={{width: '20%'}}>
                           <div className="flex items-center gap-1">

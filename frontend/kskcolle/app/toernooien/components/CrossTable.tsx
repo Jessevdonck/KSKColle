@@ -198,7 +198,7 @@ export default function CrossTable({ tournament, rounds }: CrossTableProps) {
 
   if (standings.length === 0) {
     return (
-      <div className="bg-surface rounded-lg shadow-md p-6">
+      <div className="bg-surface rounded-lg p-6 border border-border/50 shadow-sm">
         <p className="text-gray-500 text-center">Geen spelers gevonden</p>
       </div>
     );
@@ -207,48 +207,48 @@ export default function CrossTable({ tournament, rounds }: CrossTableProps) {
   return (
     <div className="space-y-6">
       {/* Desktop Table */}
-      <div className="hidden md:block bg-surface rounded-lg shadow-md overflow-hidden">
+      <div className="hidden md:block bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
         <div className="overflow-x-auto">
           <table
             className="border-collapse text-xs"
             style={{ tableLayout: "fixed", width: "100%" }}
           >
             <thead>
-              <tr className="bg-gradient-to-r from-mainAccent to-mainAccentDark">
+              <tr className="border-b border-border/50 bg-gray-50">
                 <th
-                  className="sticky left-0 z-20 bg-gradient-to-r from-mainAccent to-mainAccentDark border-r border-white/20 px-2 py-2 text-center font-semibold text-white"
+                  className="sticky left-0 z-20 bg-gray-50 border-r border-border px-2 py-2 text-center font-semibold text-gray-900"
                   style={{ width: "40px" }}
                 >
                   #
                 </th>
                 <th
-                  className="sticky left-[40px] z-20 bg-gradient-to-r from-mainAccent to-mainAccentDark border-r border-white/20 px-3 py-2 text-left font-semibold text-white"
+                  className="sticky left-[40px] z-20 bg-gray-50 border-r border-border px-3 py-2 text-left font-semibold text-gray-900"
                   style={{ width: "200px" }}
                 >
                   Naam
                 </th>
                 <th
-                  className="border-r border-white/20 px-1 py-2 text-center font-semibold text-white"
+                  className="border-r border-border px-1 py-2 text-center font-semibold text-gray-900"
                   style={{ width: "35px" }}
                 >
                   PT
                 </th>
                 <th
-                  className="border-r border-white/20 px-1 py-2 text-center font-semibold text-white"
+                  className="border-r border-border px-1 py-2 text-center font-semibold text-gray-900"
                   style={{ width: "35px" }}
                 >
                   Part
                 </th>
                 {!tournament.is_youth && (
                   <th
-                    className="border-r border-white/20 px-1 py-2 text-center font-semibold text-white"
+                    className="border-r border-border px-1 py-2 text-center font-semibold text-gray-900"
                     style={{ width: "50px" }}
                   >
                     Elio
                   </th>
                 )}
                 <th
-                  className="border-r border-white/20 px-1 py-2 text-center font-semibold text-white"
+                  className="border-r border-border px-1 py-2 text-center font-semibold text-gray-900"
                   style={{ width: "50px" }}
                 >
                   {tieBreakColumnLabel}
@@ -257,7 +257,7 @@ export default function CrossTable({ tournament, rounds }: CrossTableProps) {
                 {standings.map((player) => (
                   <th
                     key={player.user_id}
-                    className="border-r border-white/20 px-1 py-2 text-center font-semibold text-white last:border-r-0"
+                    className="border-r border-border px-1 py-2 text-center font-semibold text-gray-900 last:border-r-0"
                     style={{
                       width: "35px",
                       minWidth: "30px",
@@ -386,48 +386,48 @@ export default function CrossTable({ tournament, rounds }: CrossTableProps) {
       </div>
 
       {/* Mobile View - Full cross table with horizontal scroll */}
-      <div className="md:hidden bg-surface rounded-lg shadow-md overflow-hidden">
+      <div className="md:hidden bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
         <div className="overflow-x-auto">
           <table
             className="border-collapse text-xs"
             style={{ tableLayout: "fixed", width: "100%" }}
           >
             <thead>
-              <tr className="bg-gradient-to-r from-mainAccent to-mainAccentDark">
+              <tr className="border-b border-border/50 bg-gray-50">
                 <th
-                  className="sticky left-0 z-20 bg-gradient-to-r from-mainAccent to-mainAccentDark border-r border-white/20 px-2 py-2 text-center font-semibold text-white"
+                  className="sticky left-0 z-20 bg-gray-50 border-r border-border px-2 py-2 text-center font-semibold text-gray-900"
                   style={{ width: "30px" }}
                 >
                   #
                 </th>
                 <th
-                  className="sticky left-[30px] z-20 bg-gradient-to-r from-mainAccent to-mainAccentDark border-r border-white/20 px-2 py-2 text-left font-semibold text-white"
+                  className="sticky left-[30px] z-20 bg-gray-50 border-r border-border px-2 py-2 text-left font-semibold text-gray-900"
                   style={{ width: "120px" }}
                 >
                   Naam
                 </th>
                 <th
-                  className="border-r border-white/20 px-1 py-2 text-center font-semibold text-white"
+                  className="border-r border-border px-1 py-2 text-center font-semibold text-gray-900"
                   style={{ width: "30px" }}
                 >
                   PT
                 </th>
                 <th
-                  className="border-r border-white/20 px-1 py-2 text-center font-semibold text-white"
+                  className="border-r border-border px-1 py-2 text-center font-semibold text-gray-900"
                   style={{ width: "30px" }}
                 >
                   Part
                 </th>
                 {!tournament.is_youth && (
                   <th
-                    className="border-r border-white/20 px-1 py-2 text-center font-semibold text-white"
+                    className="border-r border-border px-1 py-2 text-center font-semibold text-gray-900"
                     style={{ width: "40px" }}
                   >
                     Elio
                   </th>
                 )}
                 <th
-                  className="border-r border-white/20 px-1 py-2 text-center font-semibold text-white"
+                  className="border-r border-border px-1 py-2 text-center font-semibold text-gray-900"
                   style={{ width: "40px" }}
                 >
                   {tieBreakColumnLabel}
@@ -436,7 +436,7 @@ export default function CrossTable({ tournament, rounds }: CrossTableProps) {
                 {standings.map((player) => (
                   <th
                     key={player.user_id}
-                    className="border-r border-white/20 px-1 py-2 text-center font-semibold text-white last:border-r-0"
+                    className="border-r border-border px-1 py-2 text-center font-semibold text-gray-900 last:border-r-0"
                     style={{
                       width: "35px",
                       minWidth: "30px",

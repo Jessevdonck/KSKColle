@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from "react"
 import { getAll } from "../api/index"
 import { Camera, Loader2, AlertTriangle } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
+import { PageHeader } from "@/components/ui/page"
 
 const AlbumCard = ({ album, priority = false }: { album: { id: string; name: string }; priority?: boolean }) => {
   const [firstPhoto, setFirstPhoto] = useState<any>(null)
@@ -129,8 +130,8 @@ export default function PhotosPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
           <AlertTriangle className="h-9 w-9 text-red-500 mx-auto mb-2" />
           <h2 className="text-xl font-bold text-red-600 mb-2">Fout bij laden albums</h2>
           <p className="text-gray-600 text-sm">{error.message}</p>
@@ -141,8 +142,8 @@ export default function PhotosPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-3"></div>
           <p className="text-gray-600 text-sm">Albums laden...</p>
         </div>
@@ -151,18 +152,9 @@ export default function PhotosPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
-      <div className="bg-surface shadow-sm border-b border-neutral-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center">
-          <div className="bg-mainAccent/10 p-2 rounded-lg inline-flex mb-2">
-            <Camera className="text-mainAccent" size={24} />
-          </div>
-          <h1 className="text-2xl font-bold text-textColor mb-1.5">Albums</h1>
-          <p className="text-sm text-gray-600">Bekijk onze fotocollectie georganiseerd per album</p>
-        </div>
-      </div>
-
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+    <div>
+      <div className="mx-auto min-h-screen max-w-[1400px] px-3 py-4 md:px-4 md:py-5">
+        <PageHeader icon={Camera} title="Foto's" subtitle="Bekijk onze fotocollectie, georganiseerd per album" />
         {albums.length === 0 ? (
           <div className="text-center py-6">
             <Camera className="text-gray-400 mx-auto mb-2" size={40} />

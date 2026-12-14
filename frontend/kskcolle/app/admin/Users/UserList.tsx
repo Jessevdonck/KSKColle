@@ -228,10 +228,10 @@ export default function UserList({ users, onDelete, isDeleting = false, paginati
 
   if (!users.length) {
     return (
-      <div className="bg-surface rounded-lg shadow-md overflow-hidden">
-        <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-3">
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Users className="h-5 w-5" />
+      <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+        <div className="border-b border-border/50 bg-surface px-4 py-3">
+          <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+            <Users className="text-mainAccent h-5 w-5" />
             Spelers Overzicht
           </h2>
         </div>
@@ -248,13 +248,13 @@ export default function UserList({ users, onDelete, isDeleting = false, paginati
 
   return (
     <>
-      <div className="bg-surface rounded-lg shadow-md overflow-hidden">
-        <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-3">
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Users className="h-5 w-5" />
+      <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+        <div className="border-b border-border/50 bg-surface px-4 py-3">
+          <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+            <Users className="text-mainAccent h-5 w-5" />
             Spelers Overzicht
           </h2>
-          <p className="text-white/80 mt-1 text-sm">
+          <p className="text-muted-foreground mt-1 text-sm">
             {pagination ? `${users.length} van ${pagination.total} spelers` : `${users.length} spelers geregistreerd`}
           </p>
         </div>
@@ -424,7 +424,7 @@ export default function UserList({ users, onDelete, isDeleting = false, paginati
           <div className="hidden lg:block overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="bg-gradient-to-r from-mainAccent/10 to-mainAccentDark/10 border-b border-neutral-200">
+                <tr className="bg-gray-50 border-b border-neutral-200">
                   <th className="p-3 text-left font-semibold text-textColor text-sm">
                     <div className="flex items-center gap-2">
                       <UserIcon className="h-3 w-3" />
@@ -622,7 +622,7 @@ export default function UserList({ users, onDelete, isDeleting = false, paginati
 
       {/* Pagination - only show when not searching */}
       {pagination && pagination.totalPages > 1 && !searchTerm && (
-        <div className="bg-surface rounded-lg shadow-md p-4">
+        <div className="bg-surface rounded-lg p-4 border border-border/50 shadow-sm">
           <div className="flex items-center justify-between">
             <div className="text-sm text-gray-600">
               Pagina {pagination.currentPage} van {pagination.totalPages} 

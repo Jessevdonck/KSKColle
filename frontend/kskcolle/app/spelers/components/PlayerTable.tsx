@@ -112,16 +112,16 @@ export default function PlayerTable({
     )
 
   return (
-    <div className="bg-surface rounded-lg shadow-md overflow-hidden">
+    <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
       {/* Header */}
-      <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
+      <div className="border-b border-border/50 bg-surface px-4 py-2.5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div className="min-w-0 flex-1">
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <Trophy className="h-4 w-4 shrink-0" />
+            <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+              <Trophy className="text-mainAccent h-4 w-4 shrink-0" />
               {tableTitle}
             </h2>
-            <p className="text-white/80 mt-0.5 text-xs">Klik op een kolomtitel om te sorteren</p>
+            <p className="text-muted-foreground mt-0.5 text-xs">Klik op een kolomtitel om te sorteren</p>
           </div>
           {membershipToggleSlot ? (
             <div className="flex justify-center sm:justify-end shrink-0 self-center">{membershipToggleSlot}</div>
@@ -133,7 +133,7 @@ export default function PlayerTable({
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full">
           <thead>
-            <tr className="bg-gradient-to-r from-mainAccent/10 to-mainAccentDark/10 border-b border-neutral-200">
+            <tr className="bg-gray-50 border-b border-neutral-200">
               <th className="p-2.5 text-left font-semibold text-textColor w-12 text-sm">#</th>
               {columns.map(({ key, label, icon: Icon }) => (
                 <th

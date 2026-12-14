@@ -40,10 +40,10 @@ export default function EventDetails({ date, events }: EventDetailsProps) {
   }
 
   return (
-    <div className="bg-surface rounded-xl shadow-lg overflow-hidden sticky top-8">
-      <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-6 py-4">
-        <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-          <FileText className="h-6 w-6" />
+    <div className="bg-surface rounded-lg overflow-hidden sticky top-8 border border-border/50 shadow-sm">
+      <div className="border-b border-border/50 bg-surface px-6 py-4">
+        <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+          <FileText className="text-mainAccent h-6 w-6" />
           Evenement Details
         </h2>
       </div>

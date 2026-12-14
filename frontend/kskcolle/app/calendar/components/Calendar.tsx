@@ -33,8 +33,8 @@ export default function Calendar() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-surface rounded-xl shadow-lg p-8 text-center">
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-surface rounded-lg p-8 text-center border border-border/50 shadow-sm">
           <div className="text-red-500 text-6xl mb-4">⚠️</div>
           <h2 className="text-2xl font-bold text-red-600 mb-2">Fout bij laden van evenementen</h2>
           <p className="text-gray-600">Er is een probleem opgetreden bij het ophalen van de kalendergegevens.</p>
@@ -45,8 +45,8 @@ export default function Calendar() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-surface rounded-xl shadow-lg p-8 text-center">
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-surface rounded-lg p-8 text-center border border-border/50 shadow-sm">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-mainAccent mx-auto mb-4"></div>
           <p className="text-gray-600 text-lg">Kalender wordt geladen...</p>
         </div>
@@ -64,9 +64,9 @@ export default function Calendar() {
   const selectedEvents = selectedDate ? events?.filter((event) => isSameDay(new Date(event.date), selectedDate)) : []
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
+    <div className="min-h-screen">
       {/* Header */}
-      <div className="bg-surface shadow-sm border-b border-neutral-200">
+      <div className="">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">

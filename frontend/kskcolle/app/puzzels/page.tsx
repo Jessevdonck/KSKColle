@@ -481,7 +481,7 @@ export default function PuzzlesPage() {
       <PrivateRoute>
         <div className="min-h-screen bg-gray-50 py-8">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="bg-surface rounded-xl shadow-lg p-8 text-center">
+            <div className="bg-surface rounded-lg p-8 text-center border border-border/50 shadow-sm">
               <Puzzle className="h-16 w-16 text-gray-300 mx-auto mb-4" />
               <p className="text-gray-600 text-lg">Er zijn nog geen puzzels beschikbaar.</p>
             </div>
@@ -509,7 +509,7 @@ export default function PuzzlesPage() {
       <div className="min-h-screen bg-gray-50 py-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header with navigation */}
-          <div className="bg-surface rounded-xl shadow-lg p-6 mb-6">
+          <div className="bg-surface rounded-lg p-6 mb-6 border border-border/50 shadow-sm">
             <div className="flex items-center justify-between flex-wrap gap-4">
               <div className="flex items-center gap-4 flex-1">
                 <div className="flex items-center gap-2">
@@ -575,7 +575,7 @@ export default function PuzzlesPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Chess board */}
             <div className="lg:col-span-2">
-              <div className="bg-surface rounded-xl shadow-lg p-6">
+              <div className="bg-surface rounded-lg p-6 border border-border/50 shadow-sm">
                 <div className="flex justify-center mb-4">
                   {currentGame && (
                     <ChessBoard
@@ -610,7 +610,7 @@ export default function PuzzlesPage() {
 
             {/* Leaderboard */}
             <div className="lg:col-span-1">
-              <div className="bg-surface rounded-xl shadow-lg p-6">
+              <div className="bg-surface rounded-lg p-6 border border-border/50 shadow-sm">
                 {/* Analog Clock Display (always visible) */}
                 <div className="mb-6 flex flex-col items-center">
                   <AnalogClock 

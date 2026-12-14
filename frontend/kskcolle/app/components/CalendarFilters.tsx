@@ -118,7 +118,7 @@ export default function CalendarFilters({
             <ChevronDown className={`h-3 w-3 transition-transform flex-shrink-0 ml-2 ${showTypesDropdown ? 'rotate-180' : ''}`} />
           </button>
           {showTypesDropdown && (
-            <div className="absolute z-10 w-full mt-1 bg-surface border border-gray-200 rounded-lg shadow-lg max-h-40 overflow-y-auto">
+            <div className="absolute z-10 w-full mt-1 bg-surface border border-gray-200 rounded-lg max-h-40 overflow-y-auto shadow-sm">
               {eventTypes.map((type) => (
                 <button
                   key={type.value}
@@ -157,7 +157,7 @@ export default function CalendarFilters({
               <ChevronDown className={`h-3 w-3 transition-transform flex-shrink-0 ml-2 ${showCategoriesDropdown ? 'rotate-180' : ''}`} />
             </button>
             {showCategoriesDropdown && (
-              <div className="absolute z-10 w-full mt-1 bg-surface border border-gray-200 rounded-lg shadow-lg max-h-40 overflow-y-auto">
+              <div className="absolute z-10 w-full mt-1 bg-surface border border-gray-200 rounded-lg max-h-40 overflow-y-auto shadow-sm">
                 {categories.map((category) => (
                   <button
                     key={category.value}

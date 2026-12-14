@@ -11,9 +11,9 @@ export default function TournamentManagement() {
   const [selectedTournament, setSelectedTournament] = useState<Toernooi | null>(null)
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
+    <div className="min-h-screen">
       {/* Header */}
-      <div className="bg-surface shadow-sm border-b border-neutral-200">
+      <div className="">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <div className="flex items-center gap-2.5">
             {selectedTournament && (
@@ -27,11 +27,11 @@ export default function TournamentManagement() {
                 Terug
               </Button>
             )}
-            <div className="bg-mainAccent/10 p-2 rounded-lg">
+            <div className="shrink-0">
               <Settings className="h-5 w-5 text-mainAccent" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-textColor">
+              <h1 className="text-xl font-semibold text-gray-900 md:text-2xl">
                 {selectedTournament ? (
                   <>
                     {selectedTournament.naam}

@@ -100,7 +100,7 @@ export default function RoundManagement({ tournament }: Props) {
 
   if (!T) {
     return (
-      <div className="bg-surface rounded-xl shadow-lg p-8 text-center">
+      <div className="bg-surface rounded-lg p-8 text-center border border-border/50 shadow-sm">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-4"></div>
         <p className="text-gray-600">Toernooi wordt geladen...</p>
       </div>
@@ -346,10 +346,10 @@ export default function RoundManagement({ tournament }: Props) {
   return (
     <div className="space-y-4">
       {/* Tournament Status */}
-      <div className="bg-surface rounded-lg shadow-md overflow-hidden">
-        <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
-          <h2 className="text-lg font-bold text-white flex items-center gap-2">
-            <Trophy className="h-4 w-4" />
+      <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+        <div className="border-b border-border/50 bg-surface px-4 py-2.5">
+          <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+            <Trophy className="text-mainAccent h-4 w-4" />
             Toernooi Status
           </h2>
         </div>
@@ -377,10 +377,10 @@ export default function RoundManagement({ tournament }: Props) {
 
       {/* Add Makeup Day (Oude systeem voor niet-Sevilla toernooien) */}
       {!isSevillaTournament && (
-        <div className="bg-surface rounded-lg shadow-md overflow-hidden">
-          <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Plus className="h-4 w-4" />
+        <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+          <div className="border-b border-border/50 bg-surface px-4 py-2.5">
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+              <Plus className="text-mainAccent h-4 w-4" />
               Inhaaldag Toevoegen
             </h3>
           </div>
@@ -462,10 +462,10 @@ export default function RoundManagement({ tournament }: Props) {
 
       {/* Add Makeup Round (Nieuwe systeem voor Sevilla toernooien) */}
       {isSevillaTournament && (
-        <div className="bg-surface rounded-lg shadow-md overflow-hidden">
-          <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Plus className="h-4 w-4" />
+        <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+          <div className="border-b border-border/50 bg-surface px-4 py-2.5">
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+              <Plus className="text-mainAccent h-4 w-4" />
               Inhaaldag Toevoegen
             </h3>
           </div>
@@ -601,31 +601,31 @@ export default function RoundManagement({ tournament }: Props) {
           </h3>
 
           {sortedRounds.map((round) => (
-            <div key={round.round_id} className="bg-surface rounded-lg shadow-md overflow-hidden">
+            <div key={round.round_id} className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
               <div className={`px-4 py-2 ${
                 round.type === 'MAKEUP'
                   ? 'bg-gradient-to-r from-[#a16207] to-[#854d0e]'
                   : round.is_sevilla_imported
-                    ? 'bg-gradient-to-r from-mainAccent to-mainAccentDark'
+                    ? 'border-b border-border/50 bg-surface'
                     : 'bg-gradient-to-r from-gray-500 to-gray-600'
               }`}>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="bg-white/20 p-1.5 rounded-lg">
+                    <div className="bg-gray-100 p-1.5 rounded-lg">
                       {round.type === 'MAKEUP' ? (
-                        <Users className="h-4 w-4 text-white" />
+                        <Users className="h-4 w-4 text-gray-900" />
                       ) : (
-                        <Trophy className="h-4 w-4 text-white" />
+                        <Trophy className="h-4 w-4 text-gray-900" />
                       )}
                     </div>
                     <div>
-                      <h4 className="text-base font-bold text-white">
+                      <h4 className="text-sm font-semibold text-gray-900">
                         {round.type === 'MAKEUP'
                           ? (round.label || `Inhaaldag na ronde ${round.ronde_nummer - 1}`)
                           : `Ronde ${round.ronde_nummer}`
                         }
                       </h4>
-                      <div className="text-white/80 text-sm">
+                      <div className="text-muted-foreground text-sm">
                         {editingRoundDate === round.round_id ? (
                           <div className="flex items-center gap-2">
                             <Input
@@ -644,7 +644,7 @@ export default function RoundManagement({ tournament }: Props) {
                               onClick={() => handleSaveRoundDate(round.round_id)}
                               disabled={updatingDate}
                               size="sm"
-                              className="bg-white/30 hover:bg-white/40 text-white border border-white/50"
+                              className="bg-gray-100 hover:bg-gray-200 text-gray-900 border border-border"
                             >
                               {updatingDate ? "..." : "Opslaan"}
                             </Button>
@@ -652,7 +652,7 @@ export default function RoundManagement({ tournament }: Props) {
                               onClick={() => setEditingRoundDate(null)}
                               variant="outline"
                               size="sm"
-                              className="border-white/50 text-white hover:bg-white/20 bg-white/10"
+                              className="border-border text-gray-900 hover:bg-gray-200 bg-gray-100"
                             >
                               Annuleren
                             </Button>
@@ -664,14 +664,14 @@ export default function RoundManagement({ tournament }: Props) {
                               onClick={() => handleEditRoundDate(round)}
                               size="sm"
                               variant="outline"
-                              className="border-white/50 text-white hover:bg-white/20 bg-white/10 text-xs"
+                              className="border-border text-gray-900 hover:bg-gray-200 bg-gray-100 text-xs"
                             >
                               Bewerken
                             </Button>
                           </div>
                         )}
                         {round.is_sevilla_imported && (
-                          <p className="text-white/60 text-xs">Sevilla geïmporteerd</p>
+                          <p className="text-muted-foreground text-xs">Sevilla geïmporteerd</p>
                         )}
                       </div>
                     </div>
@@ -683,7 +683,7 @@ export default function RoundManagement({ tournament }: Props) {
                         onClick={() => handleDeleteMakeupRound(round.round_id)}
                         disabled={deletingMakeupRound}
                         variant="outline"
-                        className="border-white/50 text-white hover:bg-white/30 bg-white/10"
+                        className="border-border text-gray-900 hover:bg-gray-200 bg-gray-100"
                       >
                         {deletingMakeupRound ? "..." : "Verwijderen"}
                       </Button>
@@ -696,7 +696,7 @@ export default function RoundManagement({ tournament }: Props) {
                         roundNumber={round.ronde_nummer}
                         tournamentName={tournament.naam}
                         isSevillaImported={round.is_sevilla_imported || false}
-                        className="border-white/50 text-white hover:bg-white/30 bg-white/10"
+                        className="border-border text-gray-900 hover:bg-gray-200 bg-gray-100"
                       />
                     )}
                   </div>

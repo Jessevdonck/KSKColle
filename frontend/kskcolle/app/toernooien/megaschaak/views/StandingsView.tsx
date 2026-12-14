@@ -33,7 +33,7 @@ export function StandingsView({
 
   if (standings.length === 0) {
     return (
-      <div className="bg-surface rounded-lg shadow-md p-12 text-center">
+      <div className="bg-surface rounded-lg p-12 text-center border border-border/50 shadow-sm">
         <Trophy className="h-16 w-16 text-gray-300 mx-auto mb-4" />
         <h3 className="text-xl font-semibold text-gray-700 mb-2">
           Nog geen teams
@@ -48,22 +48,22 @@ export function StandingsView({
   return (
     <div className="space-y-2 max-w-4xl mx-auto">
       {/* Leaderboard */}
-      <div className="bg-surface rounded-lg shadow-md overflow-hidden">
-        <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-3 py-2">
+      <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+        <div className="border-b border-border/50 bg-surface px-3 py-2">
           {/* Header row aligned like data rows: [rank][team info][stats] */}
           <div className="flex items-center gap-3">
             {/* Rank placeholder (same width as rank column) */}
             <div className="flex-shrink-0 w-8 flex items-center justify-center">
-              <Trophy className="h-4 w-4 text-white" />
+              <Trophy className="h-4 w-4 text-gray-900" />
             </div>
 
             {/* Title in place of team info */}
             <div className="flex-1 min-w-0">
-              <h2 className="text-base font-bold text-white">Klassement</h2>
+              <h2 className="text-sm font-semibold text-gray-900">Klassement</h2>
             </div>
 
             {/* Column headers for stats */}
-            <div className="hidden sm:flex items-center gap-3 flex-shrink-0 text-[10px] sm:text-xs font-semibold text-white/90">
+            <div className="hidden sm:flex items-center gap-3 flex-shrink-0 text-[10px] sm:text-xs font-semibold text-muted-foreground">
               <span className="w-16 text-right sm:w-20">Totaalprijs</span>
               <span className="w-12 text-right">Partijen</span>
               <span className="w-12 text-right">Punten</span>

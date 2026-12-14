@@ -23,7 +23,7 @@ export function CrossTableView({
 
   if (!data.teams || data.teams.length === 0) {
     return (
-      <div className="bg-surface rounded-lg shadow-md p-12 text-center">
+      <div className="bg-surface rounded-lg p-12 text-center border border-border/50 shadow-sm">
         <Table2 className="h-16 w-16 text-gray-300 mx-auto mb-4" />
         <h3 className="text-xl font-semibold text-gray-700 mb-2">
           Nog geen teams
@@ -52,13 +52,13 @@ export function CrossTableView({
   );
 
   return (
-    <div className="bg-surface rounded-lg shadow-md overflow-hidden">
-      <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-3">
-        <h2 className="text-xl font-bold text-white flex items-center gap-2">
-          <Table2 className="h-5 w-5" />
+    <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+      <div className="border-b border-border/50 bg-surface px-4 py-3">
+        <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+          <Table2 className="text-mainAccent h-5 w-5" />
           Kruistabel Megaschaak
         </h2>
-        <p className="text-xs text-white/80 mt-1">
+        <p className="text-xs text-muted-foreground mt-1">
           {teams.length} teams • {players.length} spelers
         </p>
       </div>

@@ -125,16 +125,16 @@ const CalendarEventForm: React.FC<CalendarEventFormProps> = ({ event, mutate, on
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-surface rounded-lg shadow-lg overflow-hidden max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
+      <div className="bg-surface rounded-lg overflow-hidden max-w-4xl w-full max-h-[90vh] overflow-y-auto border border-border/50 shadow-sm">
+        <div className="border-b border-border/50 bg-surface px-4 py-2.5">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <Plus className="h-4 w-4" />
+            <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+              <Plus className="text-mainAccent h-4 w-4" />
               {event ? "Evenement Bewerken" : "Nieuw Evenement Toevoegen"}
             </h2>
             <button
               onClick={onCancel}
-              className="text-white hover:text-gray-200 transition-colors"
+              className="text-gray-900 hover:text-gray-200 transition-colors"
             >
               <X className="h-5 w-5" />
             </button>

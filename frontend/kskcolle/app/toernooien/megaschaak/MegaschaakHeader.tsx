@@ -1,6 +1,7 @@
 "use client";
 
 import { Archive, Swords } from "lucide-react";
+import { PageHeader } from "@/components/ui/page"
 
 export type MegaschaakArchiveItem = {
   tournament_id: number;
@@ -32,16 +33,8 @@ export default function MegaschaakHeader({
     currentTournamentId;
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-      <div className="flex items-center gap-3 min-w-0">
-        <div className="bg-mainAccent/10 p-3 rounded-xl shrink-0">
-          <Swords className="h-8 w-8 text-mainAccent" />
-        </div>
-        <div className="min-w-0">
-          <h1 className="text-3xl font-bold text-textColor">Megaschaak</h1>
-          <p className="text-gray-600 mt-1 truncate">{tournamentName}</p>
-        </div>
-      </div>
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+      <PageHeader className="mb-0 min-w-0" icon={Swords} title="Megaschaak" subtitle={tournamentName} />
       {archiveList.length > 0 && (
         <div className="sm:ml-auto flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
           <label

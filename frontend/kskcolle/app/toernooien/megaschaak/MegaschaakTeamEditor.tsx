@@ -107,7 +107,7 @@ export function MegaschaakTeamEditor({
 
       {/* Team Selector */}
       {myTeams.length > 0 && (
-        <div className="bg-surface rounded-lg shadow-md p-4">
+        <div className="bg-surface rounded-lg p-4 border border-border/50 shadow-sm">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-semibold text-gray-800">
               Jouw Teams ({myTeams.length})
@@ -199,7 +199,7 @@ export function MegaschaakTeamEditor({
       )}
 
       {myTeams.length === 0 && !isCreatingNew && (
-        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
+        <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
           <Trophy className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-600 mb-4">
             Je hebt nog geen team aangemaakt
@@ -217,10 +217,10 @@ export function MegaschaakTeamEditor({
       {/* Budget Info */}
       {(myTeams.length > 0 || isCreatingNew) && (
         <>
-          <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark rounded-lg p-6 text-white">
+          <div className="border-b border-border/50 bg-surface rounded-lg p-6 text-gray-900">
             <div className="flex items-center gap-3 mb-4">
               <Trophy className="h-6 w-6" />
-              <h2 className="text-xl font-bold">
+              <h2 className="text-sm font-semibold ">
                 {isCreatingNew
                   ? "Nieuw Team Samenstellen"
                   : `Bewerk: ${currentEditingTeam?.team_name || "Team"}`}
@@ -228,7 +228,7 @@ export function MegaschaakTeamEditor({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-white/10 rounded-lg p-4">
+              <div className="bg-gray-100 rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-1">
                   <Users className="h-5 w-5" />
                   <span className="text-sm opacity-80">Spelers</span>
@@ -236,12 +236,12 @@ export function MegaschaakTeamEditor({
                 <div className="text-2xl font-bold">
                   {selectedPlayers.length} / {MAX_PLAYERS}
                 </div>
-                <div className="text-xs text-white">
+                <div className="text-xs text-gray-900">
                   {MIN_PLAYERS} of {MAX_PLAYERS} spelers vereist
                 </div>
               </div>
 
-              <div className="bg-white/10 rounded-lg p-4">
+              <div className="bg-gray-100 rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-1">
                   <TrendingUp className="h-5 w-5" />
                   <span className="text-sm opacity-80">
@@ -254,7 +254,7 @@ export function MegaschaakTeamEditor({
               </div>
 
               <div
-                className={`rounded-lg p-4 ${remainingBudget < 0 ? "bg-red-500/30" : "bg-white/10"}`}
+                className={`rounded-lg p-4 ${remainingBudget < 0 ? "bg-red-500/30" : "bg-gray-100"}`}
               >
                 <div className="flex items-center gap-2 mb-1">
                   <Trophy className="h-5 w-5" />
@@ -269,7 +269,7 @@ export function MegaschaakTeamEditor({
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Speler Selectie */}
-            <div className="bg-surface rounded-lg shadow-md p-6">
+            <div className="bg-surface rounded-lg p-6 border border-border/50 shadow-sm">
               <div className="mb-4">
                 <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
                   <Search className="h-5 w-5 text-mainAccent" />
@@ -318,9 +318,9 @@ export function MegaschaakTeamEditor({
                       return (
                         <div key={className} className="space-y-1.5">
                           {/* Class Header */}
-                          <div className="sticky top-0 bg-gradient-to-r from-mainAccent to-mainAccentDark text-white px-3 py-1.5 rounded-md shadow-sm z-10">
+                          <div className="sticky top-0 border-b border-border/50 bg-surface text-gray-900 px-3 py-1.5 rounded-md shadow-sm z-10">
                             <div className="flex items-center justify-between">
-                              <h4 className="font-bold text-sm">
+                              <h4 className="text-sm font-semibold ">
                                 {className}
                               </h4>
                               <span className="text-xs opacity-80">
@@ -449,7 +449,7 @@ export function MegaschaakTeamEditor({
             </div>
 
             {/* Jouw Team */}
-            <div className="bg-surface rounded-lg shadow-md p-6">
+            <div className="bg-surface rounded-lg p-6 border border-border/50 shadow-sm">
               <div className="mb-4">
                 <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
                   <Trophy className="h-5 w-5 text-mainAccent" />

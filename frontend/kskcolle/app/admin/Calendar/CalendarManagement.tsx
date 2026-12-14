@@ -126,8 +126,8 @@ const CalendarManagement = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
           <AlertTriangle className="h-9 w-9 text-red-500 mx-auto mb-2" />
           <h2 className="text-lg font-bold text-red-600 mb-1.5">Fout bij laden van evenementen</h2>
           <p className="text-gray-600 text-sm">Er is een probleem opgetreden bij het ophalen van de kalendergegevens.</p>
@@ -138,8 +138,8 @@ const CalendarManagement = () => {
 
   if (!events) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-3"></div>
           <p className="text-gray-600 text-sm">Evenementen worden geladen...</p>
         </div>
@@ -148,16 +148,16 @@ const CalendarManagement = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
+    <div className="min-h-screen">
       {/* Header */}
-      <div className="bg-surface shadow-sm border-b border-neutral-200">
+      <div className="">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <div className="flex items-center gap-2.5">
-            <div className="bg-mainAccent/10 p-2 rounded-lg">
+            <div className="shrink-0">
               <Settings className="h-5 w-5 text-mainAccent" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-textColor">Kalender Beheren</h1>
+              <h1 className="text-xl font-semibold text-gray-900 md:text-2xl">Kalender Beheren</h1>
               <p className="text-gray-600 text-xs">
                 {showYouth ? "Jeugd activiteiten" : "Normale activiteiten"}
               </p>

@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { CalendarDays, Clock, MapPin, Users, BookOpen, GraduationCap, X } from "lucide-react"
 import Image from "next/image"
 import { getAll } from "../api/index"
+import { PageHeader, PageShell } from "@/components/ui/page"
 
 interface CalendarEvent {
   event_id: number
@@ -156,30 +157,28 @@ export default function SchaaklessenPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 py-4">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center mb-4">
-          <h1 className="text-2xl md:text-3xl font-bold text-textColor mb-2">
-            Schaaklessen
-          </h1>
-          <div className="flex items-center justify-center text-base text-mainAccent font-semibold mb-1.5">
-            <Clock className="mr-1.5" size={18} />
-            Maandagavond om 20:00u
-          </div>
-          <p className="text-sm text-gray-600">
-            Organiseert de club schaaklessen in De Graanmaat
-          </p>
-        </div>
+    <PageShell>
+      <div>
+        <PageHeader
+          icon={GraduationCap}
+          title="Schaaklessen"
+          subtitle="De club organiseert schaaklessen in De Graanmaat"
+          actions={
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-mainAccent/10 px-2.5 py-1 text-sm font-semibold text-mainAccent">
+              <Clock className="h-4 w-4" />
+              Maandagavond om 20:00u
+            </span>
+          }
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-4">
             {/* Instructors Card */}
             <Card className="overflow-hidden shadow-md border-neutral-200 p-0">
-              <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
-                <CardTitle className="flex items-center text-white text-lg font-bold">
-                  <GraduationCap className="mr-2" size={18} />
+              <div className="border-b border-border/50 bg-surface px-4 py-2.5">
+                <CardTitle className="text-sm font-semibold flex items-center text-gray-900">
+                  <GraduationCap className="text-mainAccent mr-2" size={18} />
                   Lesgevers
                 </CardTitle>
               </div>
@@ -255,9 +254,9 @@ export default function SchaaklessenPage() {
 
             {/* Calendar Events */}
             <Card className="overflow-hidden shadow-md border-neutral-200 p-0">
-              <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
-                <CardTitle className="flex items-center text-white text-lg font-bold">
-                  <CalendarDays className="mr-2" size={18} />
+              <div className="border-b border-border/50 bg-surface px-4 py-2.5">
+                <CardTitle className="text-sm font-semibold flex items-center text-gray-900">
+                  <CalendarDays className="text-mainAccent mr-2" size={18} />
                   Aankomende Schaaklessen
                 </CardTitle>
               </div>
@@ -309,9 +308,9 @@ export default function SchaaklessenPage() {
           <div className="space-y-4">
             {/* Location Card */}
             <Card className="overflow-hidden shadow-md border-neutral-200 p-0">
-              <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
-                <CardTitle className="flex items-center text-white text-lg font-bold">
-                  <MapPin className="mr-2" size={18} />
+              <div className="border-b border-border/50 bg-surface px-4 py-2.5">
+                <CardTitle className="text-sm font-semibold flex items-center text-gray-900">
+                  <MapPin className="text-mainAccent mr-2" size={18} />
                   Locatie
                 </CardTitle>
               </div>
@@ -325,9 +324,9 @@ export default function SchaaklessenPage() {
 
             {/* Lesson Info Card */}
             <Card className="overflow-hidden shadow-md border-neutral-200 p-0">
-              <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
-                <CardTitle className="flex items-center text-white text-lg font-bold">
-                  <Users className="mr-2" size={18} />
+              <div className="border-b border-border/50 bg-surface px-4 py-2.5">
+                <CardTitle className="text-sm font-semibold flex items-center text-gray-900">
+                  <Users className="text-mainAccent mr-2" size={18} />
                   Lesinformatie
                 </CardTitle>
               </div>
@@ -351,9 +350,9 @@ export default function SchaaklessenPage() {
 
             {/* Calendar Info */}
             <Card className="overflow-hidden shadow-md border-neutral-200 p-0">
-              <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
-                <CardTitle className="flex items-center text-white text-lg font-bold">
-                  <CalendarDays className="mr-2" size={18} />
+              <div className="border-b border-border/50 bg-surface px-4 py-2.5">
+                <CardTitle className="text-sm font-semibold flex items-center text-gray-900">
+                  <CalendarDays className="text-mainAccent mr-2" size={18} />
                   Kalender
                 </CardTitle>
               </div>
@@ -391,6 +390,6 @@ export default function SchaaklessenPage() {
           </div>
         </div>
       )}
-    </div>
+    </PageShell>
   )
 }

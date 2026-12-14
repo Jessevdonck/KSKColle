@@ -4,10 +4,10 @@ import { Info, BookOpen, Award, Users } from "lucide-react"
 export default function YouthInfo() {
   return (
     <section>
-      <div className="bg-surface rounded-lg shadow-md overflow-hidden">
-        <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
-          <h2 className="text-lg font-bold text-white flex items-center gap-2">
-            <Info className="h-4 w-4" />
+      <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+        <div className="border-b border-border/50 bg-surface px-4 py-2.5">
+          <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+            <Info className="text-mainAccent h-4 w-4" />
             Jeugdwerking KSK Colle
           </h2>
         </div>
@@ -22,7 +22,7 @@ export default function YouthInfo() {
                   alt="Jeugdlokaal in Taverne De Graanmaat"
                   width={640}
                   height={360}
-                  className="rounded-lg shadow-md w-full object-cover bg-surface"
+                  className="rounded-lg w-full object-cover bg-surface border border-border/50 shadow-sm"
                 />
               </div>
             </div>
@@ -77,11 +77,11 @@ export default function YouthInfo() {
               </div>
 
               <div className="grid sm:grid-cols-2 gap-3">
-                <div className="rounded-lg p-3 border border-neutral-200 bg-gradient-to-br from-neutral-50 to-neutral-100">
+                <div className="rounded-lg p-3 border border-neutral-200 ">
                   <h4 className="text-sm font-semibold text-textColor mb-1">Lidgeld</h4>
                   <p className="text-sm text-gray-700">25 euro per jaar.</p>
                 </div>
-                <div className="rounded-lg p-3 border border-neutral-200 bg-gradient-to-br from-neutral-50 to-neutral-100">
+                <div className="rounded-lg p-3 border border-neutral-200 ">
                   <h4 className="text-sm font-semibold text-textColor mb-1">Instapmomenten</h4>
                   <p className="text-sm text-gray-700">
                     Nieuwe jeugdleden starten op een van de drie vaste instapmomenten:

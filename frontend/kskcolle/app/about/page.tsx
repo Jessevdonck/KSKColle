@@ -4,18 +4,19 @@ import Activities from "./components/Activities"
 import Team from "./components/Team"
 import PresidentsTimeline from "./components/PresidentsTimeline"
 import ClubInfo from "./components/Clubinfo"
+import { PageShell } from "@/components/ui/page"
 
 export default function AboutUs() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
+    <PageShell>
       <Header />
-      <main className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4 space-y-4">
+      <main className="space-y-3">
         <Activities />
         <ClubInfo />
         <PresidentsTimeline />
         <Team />
         <History />
       </main>
-    </div>
+    </PageShell>
   )
 }

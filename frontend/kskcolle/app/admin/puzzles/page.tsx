@@ -41,8 +41,8 @@ export default function PuzzleCreationPage() {
   if (!isPuzzleMaster(user)) {
     return (
       <PrivateRoute>
-        <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-          <div className="bg-surface rounded-lg shadow-md p-8 text-center max-w-md">
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="bg-surface rounded-lg p-8 text-center max-w-md border border-border/50 shadow-sm">
             <h2 className="text-xl font-bold text-red-600 mb-4">Toegang Geweigerd</h2>
             <p className="text-gray-600">Je hebt geen toegang tot deze pagina. Je moet Puzzlemaster of Admin zijn.</p>
           </div>
@@ -256,11 +256,11 @@ export default function PuzzleCreationPage() {
 
   return (
     <PrivateRoute>
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
+      <div className="min-h-screen">
         <div className="max-w-4xl mx-auto px-4 py-4">
           {/* Header */}
-          <div className="bg-surface rounded-lg shadow-md p-4 mb-4">
-            <h1 className="text-lg font-bold text-textColor mb-1">Nieuwe Puzzel Aanmaken</h1>
+          <div className="bg-surface rounded-lg p-4 mb-4 border border-border/50 shadow-sm">
+            <h1 className="text-xl font-semibold text-gray-900 md:text-2xl mb-1">Nieuwe Puzzel Aanmaken</h1>
             <p className="text-gray-600 text-sm">Stap {currentStep} van 3</p>
 
             {/* Progress indicator */}
@@ -278,7 +278,7 @@ export default function PuzzleCreationPage() {
 
           {/* Step 1: Start Position */}
           {currentStep === 1 && (
-            <div className="bg-surface rounded-lg shadow-md p-4">
+            <div className="bg-surface rounded-lg p-4 border border-border/50 shadow-sm">
               <h2 className="text-xl font-semibold mb-4">Stap 1: Start Positie</h2>
               <p className="text-gray-600 mb-4">
                 Stel de startpositie in en duid aan wie aan zet is.
@@ -391,7 +391,7 @@ export default function PuzzleCreationPage() {
 
           {/* Step 2: Solution */}
           {currentStep === 2 && (
-            <div className="bg-surface rounded-lg shadow-md p-4">
+            <div className="bg-surface rounded-lg p-4 border border-border/50 shadow-sm">
               <h2 className="text-xl font-semibold mb-4">Stap 2: Oplossing</h2>
               <p className="text-gray-600 mb-4">
                 Sleep stukken om de oplossing te creëren. Zetten worden in volgorde toegevoegd.
@@ -501,7 +501,7 @@ export default function PuzzleCreationPage() {
 
           {/* Step 3: Name */}
           {currentStep === 3 && (
-            <div className="bg-surface rounded-lg shadow-md p-4">
+            <div className="bg-surface rounded-lg p-4 border border-border/50 shadow-sm">
               <h2 className="text-xl font-semibold mb-4">Stap 3: Puzzel Naam</h2>
               <p className="text-gray-600 mb-4">
                 Geef de puzzel een naam.

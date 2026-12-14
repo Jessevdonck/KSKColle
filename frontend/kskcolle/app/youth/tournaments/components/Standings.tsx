@@ -411,7 +411,7 @@ export default function Standings({ tournament, rounds }: StandingsProps) {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-surface rounded-lg shadow-xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
             {/* Header */}
-            <div className="bg-gradient-to-r from-mainAccent/10 to-mainAccentDark/10 border-b border-mainAccent/20 p-4 flex items-center justify-between">
+            <div className="bg-gray-50 border-b border-mainAccent/20 p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-mainAccent/20 rounded-full flex items-center justify-center">
                   <User className="h-5 w-5 text-mainAccent" />

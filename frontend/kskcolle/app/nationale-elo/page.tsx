@@ -1,8 +1,9 @@
 "use client"
 
 import { useState } from "react"
-import { ExternalLink, RefreshCw } from "lucide-react"
+import { ExternalLink, RefreshCw, BarChart3 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { PageHeader } from "@/components/ui/page"
 
 /** De nationale ELO-lijst is vervangen door het nationaal ELO-archief van de KBSB. */
 const ARCHIEF_URL = 'https://blog.frbe-kbsb-ksb.be/nl/nationaal-elo-archief/'
@@ -32,19 +33,17 @@ export default function NationaleELOPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto px-4 py-8">
+    <div>
+      <div className="mx-auto min-h-screen max-w-[1400px] px-3 py-4 md:px-4 md:py-5">
         {/* Header */}
-        <div className="bg-surface rounded-lg shadow-md p-6 mb-6">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                Nationaal ELO Archief
-              </h1>
-              <p className="text-gray-600">
-                Het nationaal ELO-archief van de Belgische Schaakfederatie (FRBE-KBSB-KSB)
-              </p>
-            </div>
+        <div className="mb-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <PageHeader
+              className="mb-0"
+              icon={BarChart3}
+              title="Nationaal ELO-archief"
+              subtitle="Het nationaal ELO-archief van de Belgische Schaakfederatie (FRBE-KBSB-KSB)"
+            />
             <div className="flex gap-2">
               <Button
                 onClick={handleRefresh}
@@ -68,7 +67,7 @@ export default function NationaleELOPage() {
         </div>
 
         {/* Iframe Container */}
-        <div className="bg-surface rounded-lg shadow-md overflow-hidden">
+        <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
           <div className="border-b border-gray-200 px-6 py-3 bg-gray-50">
             <h2 className="text-lg font-semibold text-gray-900">
               Nationaal ELO-archief FRBE-KBSB-KSB

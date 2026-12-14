@@ -9,6 +9,7 @@ import { Notification, GetNotificationsResponse } from '../../data/notification'
 import { format } from 'date-fns'
 import { nl } from 'date-fns/locale'
 import { Bell, Trash2, Check, CheckCheck, MessageSquare, Reply, Clock, Calendar, Award } from 'lucide-react'
+import { PageHeader } from "@/components/ui/page"
 
 export default function NotificationsPage() {
   const [response, setResponse] = useState<GetNotificationsResponse | null>(null)
@@ -140,12 +141,9 @@ export default function NotificationsPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex items-center gap-2 mb-6">
-            <Bell className="h-6 w-6" />
-            <h1 className="text-2xl font-bold">Notificaties</h1>
-          </div>
+      <div className="mx-auto min-h-screen max-w-[1400px] px-3 py-4 md:px-4 md:py-5">
+        <div className="max-w-4xl">
+          <PageHeader icon={Bell} title="Notificaties" />
           <div className="text-center py-8 text-gray-500">
             Laden...
           </div>
@@ -155,12 +153,12 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="max-w-4xl mx-auto">
-        <div className="flex items-center justify-between mb-6">
+    <div className="mx-auto min-h-screen max-w-[1400px] px-3 py-4 md:px-4 md:py-5">
+      <div className="max-w-4xl">
+        <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Bell className="h-6 w-6 text-mainAccent" />
-            <h1 className="text-2xl font-bold text-mainAccent">Notificaties</h1>
+            <Bell className="h-5 w-5 text-mainAccent md:h-6 md:w-6" />
+            <h1 className="text-xl font-semibold text-gray-900 md:text-2xl">Notificaties</h1>
             {response && response.unread_count > 0 && (
               <Badge className="bg-mainAccent hover:bg-mainAccentDark">
                 {response.unread_count} ongelezen

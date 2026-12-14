@@ -57,7 +57,7 @@ export default function PartijendatabasePage() {
     <div className="mx-auto max-w-4xl px-3 py-4 md:px-4 md:py-6">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold text-textColor">
+          <h1 className="flex items-center gap-2 text-xl font-semibold text-gray-900 md:text-2xl">
             <BookOpen className="h-5 w-5 text-mainAccent" />
             Partijendatabase
           </h1>

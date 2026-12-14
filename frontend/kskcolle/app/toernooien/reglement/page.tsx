@@ -1,7 +1,7 @@
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { FileText } from "lucide-react"
+import { FileText, BookOpen } from "lucide-react"
 import { useState } from "react"
 import InternReglement from "./components/InternReglement"
 import HerfstcompetitieReglement from "./components/HerfstcompetitieReglement"
@@ -9,6 +9,7 @@ import LentecompetitieReglement from "./components/LentecompetitieReglement"
 import BlitzkampioenschapReglement from "./components/BlitzkampioenschapReglement"
 import ZomertoernooiReglement from "./components/ZomertoernooiReglement"
 import FIDEReglement from "./components/FIDEReglement"
+import { PageHeader } from "@/components/ui/page"
 
 export default function ReglementPage() {
   const [activeTab, setActiveTab] = useState<'intern' | 'herfst' | 'lente' | 'blitz' | 'zomer' | 'fide'>('intern')
@@ -52,15 +53,12 @@ export default function ReglementPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Reglementen</h1>
-        </div>
+    <div>
+      <div className="mx-auto min-h-screen max-w-[1400px] px-3 py-4 md:px-4 md:py-5">
+        <PageHeader icon={BookOpen} title="Reglementen" />
 
         {/* Tabs */}
-        <div className="max-w-4xl mx-auto mb-6">
+        <div className="mb-3">
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-1 bg-gray-200 p-1 rounded-lg">
             <button
               onClick={() => setActiveTab('intern')}

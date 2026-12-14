@@ -198,7 +198,7 @@ export default function TournamentList({ onSelectTournament }: TournamentListPro
 
   if (error) {
     return (
-      <div className="bg-surface rounded-lg shadow-md p-6 text-center">
+      <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
         <AlertTriangle className="h-9 w-9 text-red-500 mx-auto mb-2" />
         <h3 className="text-base font-semibold text-red-700 mb-1">Fout bij laden van toernooien</h3>
         <p className="text-red-600 text-sm">Probeer de pagina opnieuw te laden.</p>
@@ -208,7 +208,7 @@ export default function TournamentList({ onSelectTournament }: TournamentListPro
 
   if (!tournaments) {
     return (
-      <div className="bg-surface rounded-xl shadow-lg p-8 text-center">
+      <div className="bg-surface rounded-lg p-8 text-center border border-border/50 shadow-sm">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-4"></div>
         <p className="text-gray-600">Toernooien worden geladen...</p>
       </div>
@@ -390,13 +390,13 @@ export default function TournamentList({ onSelectTournament }: TournamentListPro
         </DialogContent>
       </Dialog>
       
-      <div className="bg-surface rounded-xl shadow-lg overflow-hidden">
-        <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 sm:px-6 py-3 sm:py-4">
-          <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
-            <Trophy className="h-5 w-5 sm:h-6 sm:w-6" />
+      <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+        <div className="border-b border-border/50 bg-surface px-4 sm:px-6 py-3 sm:py-4">
+          <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+            <Trophy className="text-mainAccent h-5 w-5 sm:h-6 sm:w-6" />
             Actieve Toernooien
           </h2>
-          <p className="text-white/80 mt-1 text-sm sm:text-base">
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
             {groupedTournaments.length} {groupedTournaments.length === 1 ? 'toernooi' : 'toernooien'} 
             ({tournaments.length} totaal met klasses)
           </p>

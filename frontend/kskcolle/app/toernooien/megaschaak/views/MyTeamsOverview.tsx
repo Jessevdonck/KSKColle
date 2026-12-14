@@ -37,7 +37,7 @@ export function MyTeamsOverview({
           return (
             <div
               key={team.team_id}
-              className="bg-surface rounded-lg shadow-md overflow-hidden border border-gray-200"
+              className="bg-surface rounded-lg overflow-hidden border border-gray-200 shadow-sm"
             >
               <div
                 onClick={() =>

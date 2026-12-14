@@ -3,21 +3,21 @@
 import { Trophy, Mail, Phone, ExternalLink, Calendar, Gift, Megaphone, FileText } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import Image from "next/image"
+import { PageHeader } from "@/components/ui/page"
 
 export default function SponsoringOVJK2025Page() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
-      <div className="container mx-auto px-4 py-4">
-        <div className="max-w-4xl mx-auto">
+    <div>
+      <div className="mx-auto min-h-screen max-w-[1400px] px-3 py-4 md:px-4 md:py-5">
+        <div>
           {/* Header */}
-          <div className="text-center mb-4">
-            <div className="flex items-center justify-center gap-2 mb-1.5">
-              <Trophy className="text-mainAccent" size={24} />
-              <h1 className="text-xl sm:text-2xl font-bold text-textColor">
-                Oost-Vlaams Jeugdkampioenschap 2026 & Rapidtoernooi Volwassenen
-              </h1>
-            </div>
-            <div className="flex items-center justify-center gap-2 text-sm text-gray-600">
+          <div className="mb-3">
+            <PageHeader
+              className="mb-1"
+              icon={Trophy}
+              title="Oost-Vlaams Jeugdkampioenschap 2026 & Rapidtoernooi Volwassenen"
+            />
+            <div className="flex items-center gap-2 text-sm text-gray-600">
               <Calendar size={16} />
               <span>24 & 25 oktober 2026</span>
               <span>•</span>

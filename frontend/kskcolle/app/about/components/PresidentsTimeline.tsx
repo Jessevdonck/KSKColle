@@ -75,11 +75,11 @@ export default function PresidentsTimeline() {
 
   return (
     <section>
-      <div className="bg-surface rounded-xl shadow-lg overflow-hidden">
-        <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
+      <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+        <div className="border-b border-border/50 bg-surface px-4 py-2.5">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <Crown className="h-4 w-4" />
+            <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+              <Crown className="text-mainAccent h-4 w-4" />
               Onze Voorzitters
             </h2>
 
@@ -87,7 +87,7 @@ export default function PresidentsTimeline() {
               <button
                 onClick={scrollToStart}
                 disabled={!canScrollLeft}
-                className="p-1.5 rounded-lg bg-white/20 hover:bg-white/30 transition-colors text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                className="p-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
                 title="Naar begin"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -95,7 +95,7 @@ export default function PresidentsTimeline() {
               <button
                 onClick={() => scroll("left")}
                 disabled={!canScrollLeft}
-                className="p-1.5 rounded-lg bg-white/20 hover:bg-white/30 transition-colors text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                className="p-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
                 title="Scroll links"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
@@ -103,7 +103,7 @@ export default function PresidentsTimeline() {
               <button
                 onClick={() => scroll("right")}
                 disabled={!canScrollRight}
-                className="p-1.5 rounded-lg bg-white/20 hover:bg-white/30 transition-colors text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                className="p-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
                 title="Scroll rechts"
               >
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -111,20 +111,20 @@ export default function PresidentsTimeline() {
               <button
                 onClick={scrollToEnd}
                 disabled={!canScrollRight}
-                className="p-1.5 rounded-lg bg-white/20 hover:bg-white/30 transition-colors text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                className="p-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
                 title="Naar einde (huidige voorzitter)"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
           </div>
-          <p className="text-white/80 mt-1 text-xs">Scroll horizontaal om alle voorzitters te zien</p>
+          <p className="text-muted-foreground mt-1 text-xs">Scroll horizontaal om alle voorzitters te zien</p>
         </div>
 
         <div className="p-4">
           <div className="relative">
             {/* Timeline line */}
-            <div className="absolute left-0 right-0 h-1 bg-gradient-to-r from-mainAccent to-mainAccentDark top-8 rounded-full" />
+            <div className="absolute left-0 right-0 h-1 border-b border-border/50 bg-surface top-8 rounded-full" />
 
             {/* Scrollable container */}
             <div
@@ -139,13 +139,13 @@ export default function PresidentsTimeline() {
                 <div key={index} className="flex flex-col items-center flex-shrink-0 w-44 group">
                   {/* Timeline dot */}
                   <div className="relative z-10 mb-4">
-                    <div className="w-5 h-5 bg-gradient-to-br from-mainAccent to-mainAccentDark rounded-full border-4 border-white shadow-lg group-hover:scale-125 transition-transform duration-300" />
+                    <div className="w-5 h-5 bg-gradient-to-br from-mainAccent to-mainAccentDark rounded-full border-4 border-border shadow-lg group-hover:scale-125 transition-transform duration-300" />
                   </div>
 
                   {/* Content card */}
-                  <div className="bg-gradient-to-br from-neutral-50 to-neutral-100 rounded-lg p-3 text-center border border-neutral-200 group-hover:border-mainAccent/30 group-hover:shadow-md transition-all duration-300 w-full">
+                  <div className=" rounded-lg p-3 text-center border border-neutral-200 group-hover:border-mainAccent/30 group-hover:shadow-md transition-all duration-300 w-full">
                     <time className="text-sm font-semibold text-mainAccent mb-1 block">{president.period}</time>
-                    <h3 className="text-base font-bold text-textColor group-hover:text-mainAccent transition-colors leading-tight">
+                    <h3 className="text-sm font-semibold text-textColor group-hover:text-mainAccent transition-colors leading-tight">
                       {president.name}
                     </h3>
                   </div>

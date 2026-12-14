@@ -458,7 +458,7 @@ export default function LatestPuzzle() {
             </div>
 
             {/* Leaderboard Card */}
-            <div className="bg-surface rounded-xl shadow-lg p-6 border border-gray-200 h-full flex flex-col">
+            <div className="bg-surface rounded-lg p-6 border border-gray-200 h-full flex flex-col shadow-sm">
               <div className="mb-4">
                 <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                   <Trophy className="h-5 w-5 text-yellow-500" />

@@ -149,7 +149,7 @@ export default function RoundPairings({ round, tournament, allRounds }: RoundPai
       <div className="hidden sm:block bg-surface rounded-lg border border-neutral-200 shadow-sm overflow-hidden">
         <table className="w-full">
           <thead>
-            <tr className="bg-gradient-to-r from-mainAccent to-mainAccentDark text-white">
+            <tr className="border-b border-border/50 bg-gray-50 text-gray-900">
               <th className="px-2 py-1 text-left font-semibold text-sm">Wit</th>
               {!tournament?.is_youth && tournament?.rating_enabled !== false && (
                 <th className="px-2 py-1 text-center font-semibold text-sm w-20">Rating</th>

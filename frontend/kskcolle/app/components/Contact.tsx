@@ -83,7 +83,7 @@ const Contact = () => {
   };
 
   return (
-    <section id="contact" className="bg-gradient-to-br from-neutral-50 to-neutral-100 py-20 scroll-m-11">
+    <section id="contact" className=" py-20 scroll-m-11">
       <div className="container mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-16">
@@ -100,7 +100,7 @@ const Contact = () => {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Contact Info Cards */}
             <div className="space-y-6">
-              <div className="bg-surface rounded-xl shadow-lg p-6 border border-neutral-200 hover:border-mainAccent/30 hover:shadow-xl transition-all duration-300">
+              <div className="bg-surface rounded-lg p-6 border border-neutral-200 hover:border-mainAccent/30 transition-all duration-300 shadow-sm">
                 <div className="flex items-center gap-4 mb-4">
                   <div className="bg-mainAccent/10 p-3 rounded-lg">
                     <Mail className="h-6 w-6 text-mainAccent" />
@@ -115,7 +115,7 @@ const Contact = () => {
                 </p>
               </div>
 
-              <div className="bg-surface rounded-xl shadow-lg p-6 border border-neutral-200 hover:border-mainAccent/30 hover:shadow-xl transition-all duration-300">
+              <div className="bg-surface rounded-lg p-6 border border-neutral-200 hover:border-mainAccent/30 transition-all duration-300 shadow-sm">
                 <div className="flex items-center gap-4 mb-4">
                   <div className="bg-mainAccent/10 p-3 rounded-lg">
                     <Phone className="h-6 w-6 text-mainAccent" />
@@ -128,7 +128,7 @@ const Contact = () => {
                 <p className="text-sm text-gray-500">Bel ons voor dringende vragen of meer informatie!</p>
               </div>
 
-              <div className="bg-surface rounded-xl shadow-lg p-6 border border-neutral-200 hover:border-mainAccent/30 hover:shadow-xl transition-all duration-300">
+              <div className="bg-surface rounded-lg p-6 border border-neutral-200 hover:border-mainAccent/30 transition-all duration-300 shadow-sm">
                 <div className="flex items-center gap-4 mb-4">
                   <div className="bg-mainAccent/10 p-3 rounded-lg">
                     <MapPin className="h-6 w-6 text-mainAccent" />
@@ -144,13 +144,13 @@ const Contact = () => {
 
             {/* Contact Form */}
             <div className="lg:col-span-2">
-              <div className="bg-surface rounded-xl shadow-lg overflow-hidden">
-                <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-8 py-6">
-                  <h3 className="text-2xl font-bold text-white flex items-center gap-2">
-                    <MessageSquare className="h-6 w-6" />
+              <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+                <div className="border-b border-border/50 bg-surface px-8 py-6">
+                  <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                    <MessageSquare className="text-mainAccent h-6 w-6" />
                     Stuur ons een bericht
                   </h3>
-                  <p className="text-white/80 mt-2">Vul het formulier in en we nemen contact met je op</p>
+                  <p className="text-muted-foreground mt-2">Vul het formulier in en we nemen contact met je op</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="p-8 space-y-6">

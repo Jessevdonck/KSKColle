@@ -1,6 +1,8 @@
 import fs from "fs"
 import path from "path"
 import Image from "next/image"
+import { PageHeader } from "@/components/ui/page"
+import { MapPin } from "lucide-react"
 
 export default function LocatiePage() {
   const publicDir = path.join(process.cwd(), "public", "images", "locatie")
@@ -36,19 +38,13 @@ export default function LocatiePage() {
   }
 
   return (
-    <main className="bg-neutral-50">
-      {/* Hero */}
-      <section className="bg-gradient-to-r from-mainAccent to-mainAccentDark text-white">
-        <div className="container mx-auto px-4 py-6">
-          <h1 className="text-2xl md:text-3xl font-bold">Onze Locatie</h1>
-          <p className="text-white/90 mt-1.5 max-w-3xl text-sm">
-            Taverne De Graanmaat op de Grote Markt van Sint-Niklaas is onze thuisbasis voor clubavonden, jeugdwerking en interclub.
-          </p>
-        </div>
-      </section>
-
-      {/* Content */}
-      <section className="container mx-auto px-4 py-4">
+    <main>
+      <section className="mx-auto min-h-screen max-w-[1400px] px-3 py-4 md:px-4 md:py-5">
+        <PageHeader
+          icon={MapPin}
+          title="Onze locatie"
+          subtitle="Taverne De Graanmaat op de Grote Markt van Sint-Niklaas is onze thuisbasis voor clubavonden, jeugdwerking en interclub"
+        />
         {/* Alternating sections (eerste blok: image + 2 info-kaarten) */}
         <div className="space-y-6">
           {texts.map((text, idx) => {

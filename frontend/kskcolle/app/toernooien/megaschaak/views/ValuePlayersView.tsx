@@ -36,13 +36,13 @@ export function ValuePlayersView({
   }
 
   return (
-    <div className="bg-surface rounded-lg shadow-md overflow-hidden">
-      <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2">
-        <h2 className="text-lg font-bold text-white flex items-center gap-2">
-          <Zap className="h-4 w-4" />
+    <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+      <div className="border-b border-border/50 bg-surface px-4 py-2">
+        <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+          <Zap className="text-mainAccent h-4 w-4" />
           Beste Waarde Spelers
         </h2>
-        <p className="text-xs text-white/80">Meeste punten per budget punt</p>
+        <p className="text-xs text-muted-foreground">Meeste punten per budget punt</p>
       </div>
 
       <div className="overflow-x-auto">
@@ -76,7 +76,7 @@ export function ValuePlayersView({
                   <div className="relative group">
                     <HelpCircle className="h-3 w-3 text-gray-400 cursor-help" />
                     <div className="absolute top-full right-0 mt-2 hidden group-hover:block z-[100] pointer-events-none">
-                      <div className="bg-surface border border-gray-200 text-gray-700 text-xs rounded-lg px-3 py-2 shadow-lg whitespace-nowrap">
+                      <div className="bg-surface border border-gray-200 text-gray-700 text-xs rounded-lg px-3 py-2 whitespace-nowrap shadow-sm">
                         <p className="font-medium text-mainAccent">
                           Behaalde punten / kost
                         </p>

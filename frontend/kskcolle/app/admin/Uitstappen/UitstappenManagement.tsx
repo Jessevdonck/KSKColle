@@ -108,14 +108,14 @@ export default function UitstappenManagement() {
   }
 
   return (
-    <div className="overflow-hidden rounded-lg bg-surface shadow-md">
-      <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-mainAccent to-mainAccentDark px-4 py-2.5">
+    <div className="overflow-hidden rounded-lg bg-surface border border-border/50 shadow-sm">
+      <div className="flex items-center justify-between gap-2 border-b border-border/50 bg-surface px-4 py-2.5">
         <div>
-          <h2 className="flex items-center gap-2 text-lg font-bold text-white">
-            <Bus className="h-4 w-4" />
+          <h2 className="text-sm font-semibold flex items-center gap-2 text-gray-900">
+            <Bus className="text-mainAccent h-4 w-4" />
             Uitstappen
           </h2>
-          <p className="text-xs text-white/80">Externe toernooien en activiteiten op de homepage; leden melden zich daar aan</p>
+          <p className="text-xs text-muted-foreground">Externe toernooien en activiteiten op de homepage; leden melden zich daar aan</p>
         </div>
         <Button size="sm" variant="secondary" onClick={openNew} className="shrink-0">
           <Plus className="mr-1 h-4 w-4" />

@@ -2,23 +2,18 @@ import { interviews } from "@/data/interviews"
 import { MessageCircle, ArrowRight } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
+import { PageHeader } from "@/components/ui/page"
 
 export default function InterviewsPage() {
   return (
-    <main className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
-      <div className="container mx-auto px-4 py-5">
-        <div className="max-w-6xl mx-auto">
-          {/* Header */}
-          <div className="mb-4">
-            <h1 className="text-2xl font-bold text-textColor flex items-center gap-2">
-              <MessageCircle className="h-6 w-6 text-mainAccent" />
-              Interviews met Clubleden
-            </h1>
-            <p className="text-sm text-gray-600 mt-0.5 max-w-2xl">
-              De verhalen achter onze clubleden: hoe ze het schaken ontdekten, hun mooiste partijen en herinneringen aan
-              KSK Colle.
-            </p>
-          </div>
+    <main>
+      <div className="mx-auto min-h-screen max-w-[1400px] px-3 py-4 md:px-4 md:py-5">
+        <div>
+          <PageHeader
+            icon={MessageCircle}
+            title="Interviews met clubleden"
+            subtitle="De verhalen achter onze clubleden: hoe ze het schaken ontdekten, hun mooiste partijen en herinneringen aan KSK Colle"
+          />
 
           {/* Raster met portretten */}
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">

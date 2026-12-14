@@ -200,7 +200,7 @@ export default function RoundPairings({ round: roundInput, tournament, allRounds
           <div className="hidden md:block bg-surface rounded-lg border border-neutral-200 shadow-sm overflow-hidden">
             <table className="w-full">
               <thead>
-                <tr className="bg-gradient-to-r from-mainAccent to-mainAccentDark text-white">
+                <tr className="border-b border-border/50 bg-gray-50 text-gray-900">
                   <th className="px-1 py-0.5 text-center font-semibold text-xs w-[45px]">Bord</th>
                   <th className="px-1 py-0.5 text-left font-semibold text-xs w-[150px]">Wit</th>
                   {tournament?.is_youth !== true && (

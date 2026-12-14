@@ -6,6 +6,7 @@ import TournamentCard from './TournamentCard'
 import { getAll } from '../../../api/index'
 import { Trophy, Archive } from 'lucide-react'
 import { sortYouthClasses } from './youthClasses'
+import { PageHeader } from "@/components/ui/page"
 
 interface Tournament {
   tournament_id: number
@@ -53,16 +54,13 @@ export default function TournamentList() {
   const shown = showArchive ? archiveTournaments : tournaments
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
-      <div className="container mx-auto px-4 py-6">
-        <div className="text-center mb-6">
-          <h1 className="text-2xl font-bold text-textColor mb-3 flex items-center justify-center">
-            <Trophy className="mr-2 h-6 w-6 text-mainAccent" />
-            Jeugdtoernooien
-          </h1>
+    <div className="min-h-screen">
+      <div className="mx-auto min-h-screen max-w-[1400px] px-3 py-4 md:px-4 md:py-5">
+        <div className="mb-3">
+          <PageHeader icon={Trophy} title="Jeugdtoernooien" />
 
           {/* Archive Toggle */}
-          <div className="flex justify-center items-center space-x-3">
+          <div className="flex items-center space-x-3">
             <button
               onClick={() => setShowArchive(!showArchive)}
               aria-pressed={showArchive}
@@ -94,7 +92,7 @@ export default function TournamentList() {
         ) : shown && shown.length > 0 ? (
           <>
             {showArchive && (
-              <h2 className="text-xl font-bold text-textColor mb-3 border-b-2 border-mainAccent pb-1.5 flex items-center">
+              <h2 className="mb-2 flex items-center gap-1.5 border-b border-border/50 pb-1.5 text-base font-semibold text-gray-900">
                 <Archive className="mr-2 h-5 w-5 text-mainAccent" />
                 Archief Toernooien
               </h2>

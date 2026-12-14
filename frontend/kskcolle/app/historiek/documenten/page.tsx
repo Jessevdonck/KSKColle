@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FileText, Download, Eye, ChevronLeft } from "lucide-react";
 import Link from "next/link";
+import { PageHeader } from "@/components/ui/page"
 
 interface Document {
   id: string;
@@ -54,24 +55,16 @@ export default function HistorischeDocumentenPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center space-x-2 mb-4">
-            <h1 className="text-3xl font-bold text-gray-900">
-              Historische Documenten
-            </h1>
-          </div>
-          <p className="text-gray-600 max-w-3xl">
-            Ontdek de rijke geschiedenis van KSK Colle Sint-Niklaas door onze
-            verzameling historische documenten, jubileumboeken en
-            archiefstukken.
-          </p>
-        </div>
+    <div>
+      <div className="mx-auto min-h-screen max-w-[1400px] px-3 py-4 md:px-4 md:py-5">
+        <PageHeader
+          icon={FileText}
+          title="Historische documenten"
+          subtitle="De geschiedenis van KSK Colle Sint-Niklaas in documenten, jubileumboeken en archiefstukken"
+        />
 
         {/* Main Content Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div className="mb-4 grid grid-cols-1 gap-3 lg:grid-cols-3">
           {/* PDF Viewer - Takes up 2/3 of the space */}
           <div className="lg:col-span-2">
             <Card className="border-mainAccent/20 shadow-lg">

@@ -33,7 +33,7 @@ export default function FIDEReglement() {
           </div>
 
           {/* PDF Viewer */}
-          <div className="bg-surface border border-gray-300 rounded-lg overflow-hidden shadow-lg">
+          <div className="bg-surface border border-gray-300 rounded-lg overflow-hidden shadow-sm">
             <div className="bg-gray-100 px-4 py-2 border-b border-gray-300">
               <h3 className="text-sm font-medium text-gray-700">FIDE Reglement 2025</h3>
             </div>

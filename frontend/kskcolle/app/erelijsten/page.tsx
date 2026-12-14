@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { EXCEL_FILES } from "../../lib/erelijsten"
+import { PageHeader, PageShell } from "@/components/ui/page"
 
 const ICONS: Record<string, LucideIcon> = {
   herfsttoernooi: Leaf,
@@ -29,23 +30,17 @@ const ICONS: Record<string, LucideIcon> = {
 
 export default function ErelijstenPage() {
   return (
-    <main className="container mx-auto px-3 py-4">
-      <div className="text-center mb-3">
-        <h1 className="text-xl font-bold mb-1 flex items-center justify-center space-x-2 text-gray-800">
-          <Trophy className="text-mainAccent" size={20} />
-          <span>Erelijsten</span>
-        </h1>
-        <p className="text-gray-600 text-xs">Ontdek de geschiedenis van onze toernooien</p>
-      </div>
+    <PageShell>
+      <PageHeader icon={Trophy} title="Erelijsten" subtitle="Ontdek de geschiedenis van onze toernooien" />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-w-5xl mx-auto">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {EXCEL_FILES.map((erelijst) => {
           const Icon = ICONS[erelijst.slug] ?? Trophy
           return (
             <Link
               key={erelijst.slug}
               href={`/erelijsten/${erelijst.slug}`}
-              className="group flex items-center gap-3 bg-surface rounded-lg border border-gray-200 p-3 hover:border-mainAccent hover:shadow-md transition-all"
+              className="group flex items-center gap-3 bg-surface rounded-lg border border-gray-200 p-3 hover:border-mainAccent hover:shadow-sm transition-all"
             >
               <div className="shrink-0 rounded-lg bg-mainAccent/10 p-2 text-mainAccent">
                 <Icon size={20} />
@@ -61,6 +56,6 @@ export default function ErelijstenPage() {
           )
         })}
       </div>
-    </main>
+    </PageShell>
   )
 }

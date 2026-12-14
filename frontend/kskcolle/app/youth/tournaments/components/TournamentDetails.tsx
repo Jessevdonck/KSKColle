@@ -236,8 +236,8 @@ export default function TournamentDetails() {
   // Loading state
   if (tournamentLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-3"></div>
           <p className="text-gray-600 text-sm">Toernooi laden...</p>
         </div>
@@ -248,8 +248,8 @@ export default function TournamentDetails() {
   // Error state
   if (tournamentError) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
           <Trophy className="h-9 w-9 text-red-500 mx-auto mb-2" />
           <h2 className="text-lg font-semibold text-gray-800 mb-1.5">Fout bij laden</h2>
           <p className="text-gray-600 text-sm">Het toernooi kon niet worden geladen.</p>
@@ -261,8 +261,8 @@ export default function TournamentDetails() {
   // No tournament found
   if (!tournament) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100 flex items-center justify-center">
-        <div className="bg-surface rounded-lg shadow-md p-6 text-center">
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
           <Trophy className="h-9 w-9 text-gray-400 mx-auto mb-2" />
           <h2 className="text-lg font-semibold text-gray-800 mb-1.5">Toernooi niet gevonden</h2>
           <p className="text-gray-600 text-sm">Het opgevraagde toernooi bestaat niet.</p>
@@ -272,16 +272,16 @@ export default function TournamentDetails() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 to-neutral-100">
+    <div className="min-h-screen">
       {/* Header */}
-      <div className="bg-surface shadow-sm border-b border-neutral-200">
+      <div className="">
         <div className="max-w-[90rem] mx-auto px-3 sm:px-8 lg:px-12 py-3">
           <div className="flex items-center gap-2">
-            <div className="bg-mainAccent/10 p-1.5 rounded-lg">
+            <div className="shrink-0">
               <Trophy className="h-5 w-5 text-mainAccent" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-textColor">
+              <h1 className="text-xl font-semibold text-gray-900 md:text-2xl">
                 {tournament.naam}
                 {tournament.class_name && (
                   <span className="ml-2 text-base font-medium text-mainAccent">
@@ -389,11 +389,11 @@ export default function TournamentDetails() {
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
           {/* Rounds & Makeup Days with Navigation */}
           <div className={`xl:col-span-2 ${activeTab === 'rounds' ? 'block' : 'hidden xl:block'}`}>
-            <div className="bg-surface rounded-lg shadow-md overflow-hidden">
-              <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-2 py-1.5">
+            <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+              <div className="border-b border-border/50 bg-surface px-2 py-1.5">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-base font-bold text-white flex items-center gap-1.5">
-                    <Calendar className="h-3.5 w-3.5" />
+                  <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-1.5">
+                    <Calendar className="text-mainAccent h-3.5 w-3.5" />
                     Rondes & Inhaaldagen
                   </h2>
 
@@ -402,18 +402,18 @@ export default function TournamentDetails() {
                     <div className="flex items-center gap-1">
                       <button
                         onClick={goToPrevious}
-                        className="p-1 rounded-lg bg-white/20 hover:bg-white/30 transition-colors text-white"
+                        className="p-1 rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors text-gray-900"
                       >
                         <ChevronLeft className="h-3.5 w-3.5" />
                       </button>
-                      <div className="px-2 py-1 bg-white/20 rounded-lg text-white font-medium min-w-[90px] text-center text-xs">
+                      <div className="px-2 py-1 bg-gray-100 rounded-lg text-gray-900 font-medium min-w-[90px] text-center text-xs">
                         {currentEntry?.kind === "round"
                           ? `Ronde ${currentEntry.round.ronde_nummer}`
                           : `Inhaaldag ${currentEntry?.day.label}`}
                       </div>
                       <button
                         onClick={goToNext}
-                        className="p-1 rounded-lg bg-white/20 hover:bg-white/30 transition-colors text-white"
+                        className="p-1 rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors text-gray-900"
                       >
                         <ChevronRight className="h-3.5 w-3.5" />
                       </button>
@@ -431,7 +431,7 @@ export default function TournamentDetails() {
                         className={`flex-shrink-0 px-1.5 py-0.5 rounded-full text-xs font-medium transition-colors ${
                           index === currentIndex
                             ? "bg-surface text-mainAccent"
-                            : "bg-white/20 text-white hover:bg-white/30"
+                            : "bg-gray-100 text-gray-900 hover:bg-gray-200"
                         }`}
                       >
                         {entry.kind === "round" ? `R${entry.round.ronde_nummer}` : `I${entry.day.id}`}
@@ -465,10 +465,10 @@ export default function TournamentDetails() {
 
           {/* Standings */}
           <div className={`xl:col-span-1 ${activeTab === 'standings' ? 'block' : 'hidden xl:block'}`}>
-            <div className="bg-surface rounded-lg shadow-md overflow-hidden sticky top-4">
-              <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-3 py-2">
-                <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <Trophy className="h-4 w-4" />
+            <div className="bg-surface rounded-lg overflow-hidden sticky top-4 border border-border/50 shadow-sm">
+              <div className="border-b border-border/50 bg-surface px-3 py-2">
+                <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                  <Trophy className="text-mainAccent h-4 w-4" />
                   Stand
                 </h2>
               </div>
@@ -482,10 +482,10 @@ export default function TournamentDetails() {
         {/* Kruistabel bij gesloten (round robin) reeksen, zoals bij de lentecompetitie */}
         {isRoundRobin && (
           <div className={`mt-3 ${activeTab === 'crosstable' ? 'block' : 'hidden xl:block'}`}>
-            <div className="bg-surface rounded-lg shadow-md overflow-hidden">
-              <div className="bg-gradient-to-r from-mainAccent to-mainAccentDark px-2 py-1.5">
-                <h2 className="text-base font-bold text-white flex items-center gap-1.5">
-                  <Users className="h-3.5 w-3.5" />
+            <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
+              <div className="border-b border-border/50 bg-surface px-2 py-1.5">
+                <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-1.5">
+                  <Users className="text-mainAccent h-3.5 w-3.5" />
                   Kruistabel
                 </h2>
               </div>
@@ -585,7 +585,7 @@ function MakeupPairings({ day, games, currentUser }: { day: MakeupDay; games: Ga
         <div className="hidden sm:block bg-surface rounded-lg border border-neutral-200 shadow-sm overflow-hidden">
           <table className="w-full">
             <thead>
-              <tr className="bg-gradient-to-r from-mainAccent to-mainAccentDark text-white">
+              <tr className="border-b border-border/50 bg-gray-50 text-gray-900">
                 <th className="px-2 py-1 text-left font-semibold text-sm">Wit</th>
                 <th className="px-2 py-1 text-center font-semibold w-8"></th>
                 <th className="px-2 py-1 text-left font-semibold text-sm">Zwart</th>
