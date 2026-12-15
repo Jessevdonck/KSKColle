@@ -250,6 +250,12 @@ export default function Navbar() {
             </div>
           </div>
 
+          {/* Kalender */}
+          <Link href="/calendar" className={navLinkClass("/calendar")}>
+            <CalendarDays size={14} className="hidden 2xl:block shrink-0" />
+            <span>Kalender</span>
+          </Link>
+
           {/* Tournaments Dropdown */}
           <div className="relative group">
             <div className={navTriggerClass(isGroupActive(["/toernooien", "/rapidtoernooi"]))}>
@@ -307,11 +313,42 @@ export default function Navbar() {
             </div>
           </div>
 
+          {/* Spelers */}
+          <Link href="/spelers" className={navLinkClass("/spelers")}>
+            <ChartColumnBig size={14} className="hidden 2xl:block shrink-0" />
+            <span>Spelers</span>
+          </Link>
+
           {/* Schaaklessen */}
           <Link href="/schaaklessen" className={navLinkClass("/schaaklessen")}>
             <BookOpen size={14} className="hidden 2xl:block shrink-0" />
             <span>Schaaklessen</span>
           </Link>
+
+          {/* Historiek Dropdown */}
+          <div className="relative group">
+            <div className={navTriggerClass(isGroupActive(["/erelijsten", "/historiek", "/nationale-elo", "/interviews"]))}>
+              <History size={14} className="hidden 2xl:block shrink-0" />
+              <span>Historiek</span>
+              <ChevronDown size={12} className="group-hover:rotate-180 transition-transform duration-200" />
+            </div>
+            <div className="absolute top-full left-0 mt-1 w-56 bg-surface border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
+              <div className="py-2">
+                <Link href="/erelijsten" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                  Erelijsten
+                </Link>
+                <Link href="/historiek/documenten" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                  Historische Documenten
+                </Link>
+                <Link href="/nationale-elo" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                  Nationaal ELO Archief
+                </Link>
+                <Link href="/interviews" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                  Interviews met Clubleden
+                </Link>
+              </div>
+            </div>
+          </div>
 
           {/* Puzzels */}
           {isAuthed && (
@@ -321,12 +358,33 @@ export default function Navbar() {
             </Link>
           )}
 
-          {/* Kalender */}
-          <Link href="/calendar" className={navLinkClass("/calendar")}>
-            <CalendarDays size={14} className="hidden 2xl:block shrink-0" />
-            <span>Kalender</span>
-          </Link>
-
+          {/* External Links Dropdown */}
+          <div className="relative group">
+            <div className={navTriggerClass(false)}>
+              <Globe size={14} className="hidden 2xl:block shrink-0" />
+              <span>Links</span>
+              <ChevronDown size={12} className="group-hover:rotate-180 transition-transform duration-200" />
+            </div>
+            <div className="absolute top-full left-0 mt-1 w-48 bg-surface border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
+              <div className="py-2">
+                <a href="https://blog.frbe-kbsb-ksb.be/nl/" target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                  KBSB
+                </a>
+                <a href="https://blog.frbe-kbsb-ksb.be/nl/kalender/" target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                  KBSB Toernooien
+                </a>
+                <a href="https://www.fide.com/" target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                  FIDE
+                </a>
+                <a href="https://www.vlaamseschaakfederatie.be/" target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                  VSF
+                </a>
+                <a href="https://www.schaakligaoostvlaanderen.be/" target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                  Liga Oost-Vlaanderen
+                </a>
+              </div>
+            </div>
+          </div>
 
           {/* Jeugd werking */}
           <div className="relative group">
@@ -335,7 +393,7 @@ export default function Navbar() {
               <span>Jeugd</span>
               <ChevronDown size={12} className="group-hover:rotate-180 transition-transform duration-200" />
             </div>
-            <div className="absolute top-full left-0 mt-1 w-64 bg-surface border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
+            <div className="absolute top-full right-0 mt-1 w-64 bg-surface border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
               <div className="py-2">
                 <Link href="/youth/info" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
                   Info
@@ -368,64 +426,6 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Spelers */}
-          <Link href="/spelers" className={navLinkClass("/spelers")}>
-            <ChartColumnBig size={14} className="hidden 2xl:block shrink-0" />
-            <span>Spelers</span>
-          </Link>
-
-          {/* Historiek Dropdown */}
-          <div className="relative group">
-            <div className={navTriggerClass(isGroupActive(["/erelijsten", "/historiek", "/nationale-elo", "/interviews"]))}>
-              <History size={14} className="hidden 2xl:block shrink-0" />
-              <span>Historiek</span>
-              <ChevronDown size={12} className="group-hover:rotate-180 transition-transform duration-200" />
-            </div>
-            <div className="absolute top-full left-0 mt-1 w-56 bg-surface border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
-              <div className="py-2">
-                <Link href="/erelijsten" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                  Erelijsten
-                </Link>
-                <Link href="/historiek/documenten" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                  Historische Documenten
-                </Link>
-                <Link href="/nationale-elo" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                  Nationaal ELO Archief
-                </Link>
-                <Link href="/interviews" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                  Interviews met Clubleden
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          {/* External Links Dropdown */}
-          <div className="relative group">
-            <div className={navTriggerClass(false)}>
-              <Globe size={14} className="hidden 2xl:block shrink-0" />
-              <span>Links</span>
-              <ChevronDown size={12} className="group-hover:rotate-180 transition-transform duration-200" />
-            </div>
-            <div className="absolute top-full left-0 mt-1 w-48 bg-surface border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
-              <div className="py-2">
-                <a href="https://blog.frbe-kbsb-ksb.be/nl/" target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                  KBSB
-                </a>
-                <a href="https://blog.frbe-kbsb-ksb.be/nl/kalender/" target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                  KBSB Toernooien
-                </a>
-                <a href="https://www.fide.com/" target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                  FIDE
-                </a>
-                <a href="https://www.vlaamseschaakfederatie.be/" target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                  VSF
-                </a>
-                <a href="https://www.schaakligaoostvlaanderen.be/" target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                  Liga Oost-Vlaanderen
-                </a>
-              </div>
-            </div>
-          </div>
         </div>
 
         <div className="xl:hidden flex items-center gap-1">
@@ -517,6 +517,9 @@ export default function Navbar() {
                 </div>
               )}
             </div>
+
+            {/* Mobile Kalender */}
+            <NavItem href="/calendar" icon={<CalendarDays size={18} />} text="Kalender" onClick={() => setIsMobileMenuOpen(false)} />
 
             {/* Mobile Tournaments Dropdown */}
             <div className="space-y-2">
@@ -626,17 +629,127 @@ export default function Navbar() {
               )}
             </div>
 
+            {/* Mobile Spelers */}
+            <NavItem href="/spelers" icon={<ChartColumnBig size={18} />} text="Spelers" onClick={() => setIsMobileMenuOpen(false)} />
+
             {/* Mobile Schaaklessen */}
             <NavItem href="/schaaklessen" icon={<BookOpen size={18} />} text="Schaaklessen" onClick={() => setIsMobileMenuOpen(false)} />
+
+            {/* Mobile Historiek Dropdown */}
+            <div className="space-y-2">
+              <button
+                onClick={() => setIsMobileHistoryOpen(!isMobileHistoryOpen)}
+                className="flex items-center justify-between w-full font-medium text-gray-800 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2.5 rounded-lg"
+              >
+                <div className="flex items-center space-x-2">
+                  <History size={18} />
+                  <span>Historiek</span>
+                </div>
+                {isMobileHistoryOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+              </button>
+
+              {isMobileHistoryOpen && (
+                <div className="ml-4 space-y-0.5 border-l border-gray-100 pl-2">
+                  <Link
+                    href="/erelijsten"
+                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    Erelijsten
+                  </Link>
+                  <Link
+                    href="/historiek/documenten"
+                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    Historische Documenten
+                  </Link>
+                  <Link
+                    href="/nationale-elo"
+                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    Nationaal ELO Archief
+                  </Link>
+                  <Link
+                    href="/interviews"
+                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    Interviews met Clubleden
+                  </Link>
+                </div>
+              )}
+            </div>
 
             {/* Mobile Puzzels */}
             {isAuthed && (
               <NavItem href="/puzzels" icon={<Puzzle size={18} />} text="Puzzels" onClick={() => setIsMobileMenuOpen(false)} />
             )}
 
-            {/* Mobile Kalender */}
-            <NavItem href="/calendar" icon={<CalendarDays size={18} />} text="Kalender" onClick={() => setIsMobileMenuOpen(false)} />
+            {/* Mobile External Links Dropdown */}
+            <div className="space-y-2">
+              <button
+                onClick={() => setIsMobileLinksOpen(!isMobileLinksOpen)}
+                className="flex items-center justify-between w-full font-medium text-gray-800 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2.5 rounded-lg"
+              >
+                <div className="flex items-center space-x-2">
+                  <Globe size={18} />
+                  <span>Links</span>
+                </div>
+                {isMobileLinksOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+              </button>
 
+              {isMobileLinksOpen && (
+                <div className="ml-4 space-y-0.5 border-l border-gray-100 pl-2">
+                  <a
+                    href="https://blog.frbe-kbsb-ksb.be/nl/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    KBSB
+                  </a>
+                  <a
+                    href="https://blog.frbe-kbsb-ksb.be/nl/kalender/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    KBSB Toernooien
+                  </a>
+                  <a
+                    href="https://www.fide.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    FIDE
+                  </a>
+                  <a
+                    href="https://www.vlaamseschaakfederatie.be/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    VSF
+                  </a>
+                  <a
+                    href="https://www.schaakligaoostvlaanderen.be/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    Liga Oost-Vlaanderen
+                  </a>
+                </div>
+              )}
+            </div>
 
             {/* Mobile Youth Dropdown */}
             <div className="space-y-2">
@@ -722,119 +835,6 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* Mobile Spelers */}
-            <NavItem href="/spelers" icon={<ChartColumnBig size={18} />} text="Spelers" onClick={() => setIsMobileMenuOpen(false)} />
-
-            {/* Mobile Historiek Dropdown */}
-            <div className="space-y-2">
-              <button
-                onClick={() => setIsMobileHistoryOpen(!isMobileHistoryOpen)}
-                className="flex items-center justify-between w-full font-medium text-gray-800 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2.5 rounded-lg"
-              >
-                <div className="flex items-center space-x-2">
-                  <History size={18} />
-                  <span>Historiek</span>
-                </div>
-                {isMobileHistoryOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-              </button>
-
-              {isMobileHistoryOpen && (
-                <div className="ml-4 space-y-0.5 border-l border-gray-100 pl-2">
-                  <Link
-                    href="/erelijsten"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    Erelijsten
-                  </Link>
-                  <Link
-                    href="/historiek/documenten"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    Historische Documenten
-                  </Link>
-                  <Link
-                    href="/nationale-elo"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    Nationaal ELO Archief
-                  </Link>
-                  <Link
-                    href="/interviews"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    Interviews met Clubleden
-                  </Link>
-                </div>
-              )}
-            </div>
-            
-            {/* Mobile External Links Dropdown */}
-            <div className="space-y-2">
-              <button
-                onClick={() => setIsMobileLinksOpen(!isMobileLinksOpen)}
-                className="flex items-center justify-between w-full font-medium text-gray-800 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2.5 rounded-lg"
-              >
-                <div className="flex items-center space-x-2">
-                  <Globe size={18} />
-                  <span>Links</span>
-                </div>
-                {isMobileLinksOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-              </button>
-
-              {isMobileLinksOpen && (
-                <div className="ml-4 space-y-0.5 border-l border-gray-100 pl-2">
-                  <a
-                    href="https://blog.frbe-kbsb-ksb.be/nl/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    KBSB
-                  </a>
-                  <a
-                    href="https://blog.frbe-kbsb-ksb.be/nl/kalender/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    KBSB Toernooien
-                  </a>
-                  <a
-                    href="https://www.fide.com/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    FIDE
-                  </a>
-                  <a
-                    href="https://www.vlaamseschaakfederatie.be/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    VSF
-                  </a>
-                  <a
-                    href="https://www.schaakligaoostvlaanderen.be/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    Liga Oost-Vlaanderen
-                  </a>
-                </div>
-              )}
-            </div>
           </div>
           </div>
 
