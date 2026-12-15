@@ -11,6 +11,7 @@ import { Users, Euro, Search, Check, Pencil } from 'lucide-react'
 import { format } from 'date-fns'
 import PlayerLink from "@/app/components/PlayerLink"
 import { ROW_CLASS, SELECT_CLASS, SortHeader, nextSort } from "../components/AdminTable"
+import { isMember } from "@/lib/membership"
 
 export interface LidgeldUser {
   user_id: number
@@ -92,18 +93,12 @@ export default function LidgeldManagement({ embedded = false, onLidgeldUpdated }
 
     if (!matchesRole) return false
 
-    // Jeugdleden betalen jeugdlidgeld; sommigen betalen (ook) volwassen lidgeld.
-    // Voor hen telt dus elk van beide, voor volwassenen enkel het gewone lidgeld.
-    const paid = user.is_youth
+    // "Betaald" = lidgeld in orde (geldige periode), net als de status "Lid".
+    // Jeugdleden: jeugdlidgeld of gewoon lidgeld; volwassenen: gewoon lidgeld.
+    const paid = isMember(user)
+    const everPaid = user.is_youth
       ? user.jeugdlidgeld_betaald === true || user.lidgeld_betaald === true
       : user.lidgeld_betaald === true
-    const endDates = user.is_youth
-      ? [user.jeugdlidgeld_periode_eind, user.lidgeld_periode_eind]
-      : [user.lidgeld_periode_eind]
-    const lastEnd = endDates
-      .filter((d): d is string => Boolean(d))
-      .map((d) => new Date(d))
-      .sort((a, b) => b.getTime() - a.getTime())[0]
 
     switch (filterStatus) {
       case 'paid':
@@ -111,7 +106,7 @@ export default function LidgeldManagement({ embedded = false, onLidgeldUpdated }
       case 'unpaid':
         return !paid
       case 'expired':
-        return !paid && Boolean(lastEnd) && lastEnd <= new Date()
+        return !paid && everPaid
       default:
         return true
     }
@@ -130,14 +125,13 @@ export default function LidgeldManagement({ embedded = false, onLidgeldUpdated }
     const lidgeldValid = user.lidgeld_betaald === true && isMembershipPeriodValid(user.lidgeld_periode_eind)
     const bondslidgeldValid = user.bondslidgeld_betaald === true && isMembershipPeriodValid(user.bondslidgeld_periode_eind)
     const jeugdlidgeldValid = user.jeugdlidgeld_betaald === true && isMembershipPeriodValid(user.jeugdlidgeld_periode_eind)
-    const isMember = user.is_youth ? jeugdlidgeldValid : lidgeldValid
 
     const expiresAt = [user.lidgeld_periode_eind, user.bondslidgeld_periode_eind, user.jeugdlidgeld_periode_eind]
       .filter(Boolean)
       .sort((a, b) => new Date(b!).getTime() - new Date(a!).getTime())[0]
 
     return {
-      isMember,
+      isMember: isMember(user),
       lidgeldValid,
       bondslidgeldValid,
       jeugdlidgeldValid,
@@ -225,7 +219,7 @@ export default function LidgeldManagement({ embedded = false, onLidgeldUpdated }
         >
           <option value="all">Alle statussen</option>
           <option value="paid">Lidgeld betaald</option>
-          <option value="unpaid">Geen lidgeld</option>
+          <option value="unpaid">Niet in orde</option>
           <option value="expired">Verlopen</option>
         </select>
         <select

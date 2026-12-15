@@ -1,9 +1,11 @@
 import type { User } from "@/data/types"
 
-type MembershipFields = Pick<
-  User,
-  "is_youth" | "lidgeld_betaald" | "lidgeld_periode_eind" | "jeugdlidgeld_betaald" | "jeugdlidgeld_periode_eind"
->
+type DateLike = Date | string | null | undefined
+
+type MembershipFields = Pick<User, "is_youth" | "lidgeld_betaald" | "jeugdlidgeld_betaald"> & {
+  lidgeld_periode_eind?: DateLike
+  jeugdlidgeld_periode_eind?: DateLike
+}
 
 /** Einddatum ligt vandaag of later. */
 export const isPeriodValid = (end: Date | string | null | undefined) => {
