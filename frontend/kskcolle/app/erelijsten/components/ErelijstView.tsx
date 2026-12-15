@@ -1,10 +1,10 @@
 "use client"
 
 import { ArrowLeft, Crown, Medal, Trophy } from "lucide-react"
-import { Fragment, useEffect, useState, type ReactNode } from "react"
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react"
 import Link from 'next/link'
 import useSWR from "swr"
-import { getAllHonors } from "../../api/index"
+import { getAll, getAllHonors } from "../../api/index"
 
 import {
   cleanPlayerName,
@@ -17,6 +17,7 @@ import {
   processKonijnData,
   processMegalijstData,
   computeRanking,
+  klasseIndex,
   processRecordsData,
   EXCEL_FILES,
   splitWinners,
@@ -209,6 +210,59 @@ const KLASSE_ORDER = [
 
 const EMPTY_HONORS: HonorTournament[] = []
 
+interface TournamentSummary {
+  tournament_id: number
+  naam: string
+  class_name?: string | null
+  is_youth?: boolean
+}
+
+/** Toernooinaam (kleine letters) per erelijst, om jaartallen naar het toernooi te linken */
+const TOERNOOI_NAAM: Record<string, string> = {
+  herfsttoernooi: 'herfstcompetitie',
+  clubkampioenschap: 'lentecompetitie',
+  zomertoernooi: 'zomertoernooi',
+  snelschaakkampioenschap: 'blitzkampioenschap',
+}
+
+/**
+ * Jaar -> toernooien van die erelijst. Een seizoen ("Herfstcompetitie 2025-2026") telt
+ * voor het eindjaar, net als in de erelijsten en het palmares.
+ */
+const tournamentsByYear = (tournaments: TournamentSummary[], slug: string) => {
+  const map = new Map<number, TournamentSummary[]>()
+  const naam = TOERNOOI_NAAM[slug]
+  if (!naam) return map
+  for (const t of tournaments) {
+    if (t.is_youth || !t.naam.toLowerCase().startsWith(naam)) continue
+    const jaar = Number(t.naam.match(/(19|20)\d{2}/g)?.at(-1))
+    if (!jaar) continue
+    const list = map.get(jaar) ?? []
+    list.push(t)
+    map.set(jaar, list)
+  }
+  // Hoogste klasse eerst: het jaartal linkt naar de eerste klasse
+  for (const list of map.values()) {
+    list.sort((a, b) => klasseRang(a.class_name) - klasseRang(b.class_name))
+  }
+  return map
+}
+
+const klasseRang = (klasse?: string | null) => {
+  const i = klasse ? klasseIndex(klasse) : -1
+  return i < 0 ? (klasse ? 99 : -1) : i
+}
+
+/** Jaartal als link naar het toernooi van dat jaar (of gewone tekst als er geen is) */
+const YearLink = ({ jaar, id }: { jaar: ReactNode; id?: number }) =>
+  id ? (
+    <Link href={`/toernooien/${id}`} className="hover:text-mainAccent hover:underline">
+      {jaar}
+    </Link>
+  ) : (
+    <>{jaar}</>
+  )
+
 const SNELSCHAAK_KLASSEN = ['1ste Klasse', '2de Klasse', '3de Klasse', '4de Klasse', '5de Klasse']
 
 /** Klassenaam uit de database ("Eerste Klasse") naar de kolomnaam van de snelschaak-erelijst. */
@@ -306,6 +360,26 @@ export default function ErelijstView({ slug }: { slug: string }) {
     revalidateOnFocus: false,
   })
   const honors = honorsData ?? EMPTY_HONORS
+  const { data: tournamentList } = useSWR<TournamentSummary[]>(
+    TOERNOOI_NAAM[slug] ? "erelijst-toernooien" : null,
+    () => getAll("tournament"),
+    { revalidateOnFocus: false },
+  )
+  const toernooiPerJaar = useMemo(
+    () => tournamentsByYear(tournamentList ?? [], slug),
+    [tournamentList, slug],
+  )
+  const toernooiId = (jaar: number, klasse?: string) => {
+    const list = toernooiPerJaar.get(jaar)
+    if (!list?.length) return undefined
+    if (klasse === undefined) return list[0].tournament_id
+    const k = klasseIndex(klasse)
+    return list.find((t) => t.class_name && klasseIndex(t.class_name) === k)?.tournament_id
+  }
+  const colYearLinked: ErelijstColumn<{ jaar: number }> = {
+    ...colYear,
+    render: (r) => <YearLink jaar={r.jaar} id={toernooiId(r.jaar)} />,
+  }
 
   useEffect(() => {
     if (tournament) {
@@ -656,7 +730,7 @@ export default function ErelijstView({ slug }: { slug: string }) {
               <>
                 <ErelijstTable
                   columns={[
-                    colYear,
+                    colYearLinked,
                     ...snelschaakKlassen.map((klasse): ErelijstColumn<KlasseResult> => ({
                       header: klasse,
                       render: (y) => createClickableName(snelschaakWinnaar(y, klasse) || "-"),
@@ -671,10 +745,10 @@ export default function ErelijstView({ slug }: { slug: string }) {
               <>
                 <ErelijstSectionList>
                   {klasseResults.map((yearData) => (
-                    <ErelijstSection key={yearData.jaar} title={yearData.jaar}>
+                    <ErelijstSection key={yearData.jaar} title={<YearLink jaar={yearData.jaar} id={toernooiId(yearData.jaar)} />}>
                       <ErelijstTable
                         columns={[
-                          { header: "Klasse", emphasize: true, width: "32%", render: (k: KlasseResult['klasses'][number]) => k.klasse },
+                          { header: "Klasse", emphasize: true, width: "32%", render: (k: KlasseResult['klasses'][number]) => <YearLink jaar={k.klasse} id={toernooiId(yearData.jaar, k.klasse)} /> },
                           colGoud<KlasseResult['klasses'][number]>((k) => k.eerste),
                           colZilver<KlasseResult['klasses'][number]>((k) => k.tweede),
                           colBrons<KlasseResult['klasses'][number]>((k) => k.derde),
@@ -690,7 +764,7 @@ export default function ErelijstView({ slug }: { slug: string }) {
               <>
                 <ErelijstTable
                   columns={[
-                    colYear,
+                    colYearLinked,
                     { header: "🏆 Winnaar", render: (r: Result) => createClickableName(r.eerste || "-") },
                   ]}
                   rows={results}
@@ -703,7 +777,7 @@ export default function ErelijstView({ slug }: { slug: string }) {
               <>
                 <ErelijstTable
                   columns={[
-                    colYear,
+                    colYearLinked,
                     colGoud<Result>((r) => r.eerste),
                     colZilver<Result>((r) => r.tweede),
                     colBrons<Result>((r) => r.derde),

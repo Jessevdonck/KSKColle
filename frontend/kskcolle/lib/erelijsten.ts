@@ -544,7 +544,7 @@ export const processMegalijstData = (jsonData: any[]): Result[] => {
 const RANKING_KLASSEN = ['Eerste Klasse', 'Tweede Klasse', 'Derde Klasse', 'Vierde Klasse', 'Vijfde Klasse']
 
 /** Klasse-index 0..4 uit "1ste Klasse", "Tweede Klasse", … (anders -1) */
-const klasseIndex = (klasse: string): number => {
+export const klasseIndex = (klasse: string): number => {
   const k = klasse.toLowerCase()
   const patronen = [/\b(1ste|eerste)\b/, /\b(2de|tweede)\b/, /\b(3de|derde)\b/, /\b(4de|vierde)\b/, /\b(5de|vijfde)\b/]
   return patronen.findIndex((re) => re.test(k))
