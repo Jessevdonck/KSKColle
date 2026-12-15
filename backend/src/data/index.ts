@@ -52,6 +52,16 @@ export async function initializeData(): Promise<void> {
 
   // Nieuwe kolommen toevoegen als de SQL-migraties nog niet uitgevoerd zijn
   await ensureColumns(prisma);
+
+  // Blitzrating opnieuw berekenen, zodat een gewijzigde berekening meteen geldt.
+  // Een fout hier mag het opstarten niet tegenhouden.
+  try {
+    const { recalculateBlitzRatings } = await import('../service/blitzRatingService');
+    const r = await recalculateBlitzRatings();
+    logger.info(`Blitzrating herberekend: ${r.tournaments} toernooien, ${r.points} punten`);
+  } catch (error) {
+    logger.error('Blitzrating herberekenen bij opstarten mislukt', { error });
+  }
 }
 
 export async function shutdownData(): Promise<void> {

@@ -10,14 +10,13 @@ import { countsForBlitz } from '../core/ratedCompetitions';
  * Zo blijft het resultaat hetzelfde, ook als er later een oud toernooi
  * bijkomt of een uitslag wordt rechtgezet.
  *
- * - Waar er een Sevilla-export is, worden de ratings daaruit overgenomen: de
- *   beginrating (IRtg) en de eindrating per speler. Zo komt de blitzrating exact
- *   overeen met Sevilla (dat elk blitztoernooi start vanaf de ELIO van dat moment).
- *   Spelers zonder beginrating (0) kregen in Sevilla een voorlopige rating: die
- *   eindrating wordt hun eerste blitzrating.
- * - Zonder export (toernooi enkel op de site gespeeld): Elo met K = 32, verwachte
- *   score op basis van de rating vóór het toernooi, vertrekkend van de laatst
- *   gekende blitzrating (anders de laatste ELIO, de huidige ELIO, of 1200).
+ * - Doorlopende rating: elk blitztoernooi start van de vorige blitzrating van de
+ *   speler. Sevilla zette telkens de gewone ELIO als beginrating; die waarden
+ *   worden bewust niet overgenomen.
+ * - Eerste blitztoernooi: start van de beginrating uit Sevilla (= de ELIO van dat
+ *   moment), anders de laatst gekende ELIO, de huidige ELIO, of 1200. Wie nergens een rating had maar in
+ *   Sevilla een voorlopige eindrating kreeg, start met die eindrating (verschil 0).
+ * - Elo met K = 32, verwachte score op basis van de rating vóór het toernooi.
  * - Enkel echt gespeelde uitslagen tellen: forfaits/reglementaire uitslagen
  *   ("...R", "...FF"), byes en afwezigheden niet.
  */
@@ -91,27 +90,22 @@ export async function computeBlitzRatings(): Promise<{ tournaments: number; rows
 
     for (const t of tournaments) {
       const period = periodOf(t.date!);
-      // Exportratings uit Sevilla: beginrating geldt als rating vóór dit toernooi
-      const exported = new Map<number, { initial: number | null; final: number }>();
-      for (const p of t.participations) {
-        if (p.sevilla_final_rating && p.sevilla_final_rating > 0) {
-          const initial = p.sevilla_initial_rating && p.sevilla_initial_rating > 0 ? Math.round(p.sevilla_initial_rating) : null;
-          exported.set(p.user_id, { initial, final: Math.round(p.sevilla_final_rating) });
-          if (initial) current.set(p.user_id, initial);
-        }
-      }
+      // Startrating voor wie nog geen blitzrating heeft
+      const provisional = new Set<number>();
       for (const p of t.participations) {
         if (current.has(p.user_id)) continue;
         const u = userById.get(p.user_id);
         const lastElio = u?.eloHistory
           .filter((h) => h.period <= period && h.rating > 0)
           .sort((a, b) => b.period.localeCompare(a.period))[0]?.rating;
-        const start =
-          (p.sevilla_initial_rating && p.sevilla_initial_rating > 0 ? p.sevilla_initial_rating : null) ??
-          lastElio ??
-          (u && u.schaakrating_elo > 0 ? u.schaakrating_elo : null) ??
-          DEFAULT_START;
-        current.set(p.user_id, start);
+        const initial = p.sevilla_initial_rating && p.sevilla_initial_rating > 0 ? Math.round(p.sevilla_initial_rating) : null;
+        const currentElio = u && u.schaakrating_elo > 0 ? u.schaakrating_elo : null;
+        let start = initial ?? lastElio ?? currentElio;
+        if (start == null && p.sevilla_final_rating && p.sevilla_final_rating > 0) {
+          start = Math.round(p.sevilla_final_rating);
+          provisional.add(p.user_id);
+        }
+        current.set(p.user_id, start ?? DEFAULT_START);
       }
 
       const stats = new Map<number, { score: number; expected: number; games: number }>();
@@ -142,12 +136,8 @@ export async function computeBlitzRatings(): Promise<{ tournaments: number; rows
       }
 
       for (const [userId, s] of stats) {
-        const exp = exported.get(userId);
-        if (exp) {
-          // Rating zoals in de export; zonder beginrating (nieuwe speler) geen verschil
-          current.set(userId, exp.final);
-          const change = exp.initial ? exp.final - exp.initial : 0;
-          rows.push({ user_id: userId, tournament_id: t.tournament_id, period, rating: exp.final, rating_change: change, games: s.games });
+        if (provisional.has(userId)) {
+          rows.push({ user_id: userId, tournament_id: t.tournament_id, period, rating: current.get(userId)!, rating_change: 0, games: s.games });
           continue;
         }
         const delta = Math.round(K_FACTOR * (s.score - s.expected));
