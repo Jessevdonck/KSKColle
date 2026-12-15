@@ -123,7 +123,8 @@ export default function ResultsDonut({
   const set = grouped[kind];
   const total = set.all.length;
   const count = (o: Outcome) => set[o].length;
-  const winPct = Math.round((count("win") / total) * 100);
+  // Score in procent: (winst + ½ × remise) / partijen
+  const winPct = Math.round(((count("win") + count("draw") / 2) / total) * 100);
   const data = OUTCOMES.map((o) => ({ ...o, value: count(o.key) })).filter(
     (d) => d.value > 0,
   );

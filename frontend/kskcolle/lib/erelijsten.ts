@@ -120,6 +120,8 @@ export interface PalmaresEntry {
   positie: number
   /** Dedupe-sleutel t.o.v. automatische podia: herfst/lente/zomer/snelschaak/... */
   bucket: string
+  /** Gedeelde plaats volgens de erelijst ("Naam A & Naam B") */
+  gedeeld?: boolean
 }
 
 const namesEqual = (a: string, b: string): boolean =>
@@ -139,15 +141,16 @@ export async function getHistorischPalmares(
   // vergelijken zodat beide spelers de titel op hun palmares krijgen.
   const match = (naam?: string) =>
     Boolean(naam && naam.split('&').some((deel) => namesEqual(deel, fullName)))
+  const gedeeld = (naam?: string) => Boolean(naam && naam.includes('&'))
 
   const bronnen: Array<{ file: string; extract: (rows: any[]) => void }> = [
     {
       file: 'herfst.xlsx',
       extract: (rows) => {
         for (const r of processSimpleData(rows)) {
-          if (match(r.eerste)) entries.push({ jaar: r.jaar, competitie: 'Herfstkampioenschap', positie: 1, bucket: 'herfst' })
-          if (match(r.tweede)) entries.push({ jaar: r.jaar, competitie: 'Herfstkampioenschap', positie: 2, bucket: 'herfst' })
-          if (match(r.derde)) entries.push({ jaar: r.jaar, competitie: 'Herfstkampioenschap', positie: 3, bucket: 'herfst' })
+          if (match(r.eerste)) entries.push({ jaar: r.jaar, competitie: 'Herfstkampioenschap', positie: 1, bucket: 'herfst', gedeeld: gedeeld(r.eerste) })
+          if (match(r.tweede)) entries.push({ jaar: r.jaar, competitie: 'Herfstkampioenschap', positie: 2, bucket: 'herfst', gedeeld: gedeeld(r.tweede) })
+          if (match(r.derde)) entries.push({ jaar: r.jaar, competitie: 'Herfstkampioenschap', positie: 3, bucket: 'herfst', gedeeld: gedeeld(r.derde) })
           if (match(r.ratingprijs)) entries.push({ jaar: r.jaar, competitie: 'Herfstkampioenschap', positie: 4, bucket: 'herfst' })
         }
       },
@@ -158,9 +161,9 @@ export async function getHistorischPalmares(
         for (const y of processKlasseData(rows)) {
           for (const k of y.klasses) {
             const label = `Lentekampioenschap – ${k.klasse}`
-            if (match(k.eerste)) entries.push({ jaar: y.jaar, competitie: label, positie: 1, bucket: 'lente' })
-            if (match(k.tweede)) entries.push({ jaar: y.jaar, competitie: label, positie: 2, bucket: 'lente' })
-            if (match(k.derde)) entries.push({ jaar: y.jaar, competitie: label, positie: 3, bucket: 'lente' })
+            if (match(k.eerste)) entries.push({ jaar: y.jaar, competitie: label, positie: 1, bucket: 'lente', gedeeld: gedeeld(k.eerste) })
+            if (match(k.tweede)) entries.push({ jaar: y.jaar, competitie: label, positie: 2, bucket: 'lente', gedeeld: gedeeld(k.tweede) })
+            if (match(k.derde)) entries.push({ jaar: y.jaar, competitie: label, positie: 3, bucket: 'lente', gedeeld: gedeeld(k.derde) })
           }
         }
       },
@@ -169,7 +172,7 @@ export async function getHistorischPalmares(
       file: 'zomer.xlsx',
       extract: (rows) => {
         for (const r of processZomerData(rows)) {
-          if (match(r.eerste)) entries.push({ jaar: r.jaar, competitie: 'Zomertoernooi', positie: 1, bucket: 'zomer' })
+          if (match(r.eerste)) entries.push({ jaar: r.jaar, competitie: 'Zomertoernooi', positie: 1, bucket: 'zomer', gedeeld: gedeeld(r.eerste) })
         }
       },
     },
@@ -209,9 +212,9 @@ export async function getHistorischPalmares(
       file: 'Megalijst.xlsx',
       extract: (rows) => {
         for (const r of processMegalijstData(rows)) {
-          if (match(r.eerste)) entries.push({ jaar: r.jaar, competitie: 'Megaschaak', positie: 1, bucket: 'megalijst' })
-          if (match(r.tweede)) entries.push({ jaar: r.jaar, competitie: 'Megaschaak', positie: 2, bucket: 'megalijst' })
-          if (match(r.derde)) entries.push({ jaar: r.jaar, competitie: 'Megaschaak', positie: 3, bucket: 'megalijst' })
+          if (match(r.eerste)) entries.push({ jaar: r.jaar, competitie: 'Megaschaak', positie: 1, bucket: 'megalijst', gedeeld: gedeeld(r.eerste) })
+          if (match(r.tweede)) entries.push({ jaar: r.jaar, competitie: 'Megaschaak', positie: 2, bucket: 'megalijst', gedeeld: gedeeld(r.tweede) })
+          if (match(r.derde)) entries.push({ jaar: r.jaar, competitie: 'Megaschaak', positie: 3, bucket: 'megalijst', gedeeld: gedeeld(r.derde) })
         }
       },
     },

@@ -167,6 +167,23 @@ export default function Palmares({
   for (const e of historisch) {
     const klasse = e.competitie.split("–")[1]?.trim();
     const col = columnOf(bucketToKind(e.bucket), klasse);
+    // Gedeelde plaats volgens de erelijst (bv. gedeelde kampioenstitel): die gaat voor op de
+    // eindrang uit de database, waar de tie-break de spelers nog scheidt
+    const db = table.get(e.jaar)?.get(col);
+    if (e.gedeeld && db && e.positie <= 3) {
+      put(
+        e.jaar,
+        col,
+        {
+          ...db,
+          rank: e.positie,
+          shared: true,
+          title: `${e.competitie} ${e.jaar}: ${e.positie}e plaats (gedeeld)`,
+        },
+        true,
+      );
+      continue;
+    }
     put(
       e.jaar,
       col,
