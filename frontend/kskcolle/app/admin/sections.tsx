@@ -54,8 +54,6 @@ export type AdminSection = {
   component?: ComponentType
   /** Of: een link naar een aparte pagina buiten het paneel. */
   href?: string
-  /** Niet tonen in de "alle onderdelen"-lijst op het overzicht. */
-  hideOnOverview?: boolean
 }
 
 const adminOnly = (user: User | null | undefined) => isAdmin(user)
@@ -85,11 +83,10 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   {
     id: "dashboard",
     label: "Overzicht",
-    description: "Snelle blik op de club en alle beheeronderdelen",
+    description: "Snelle blik op de club",
     icon: LayoutDashboard,
     group: "algemeen",
     canAccess: () => true,
-    hideOnOverview: true,
   },
 
   // Leden

@@ -1,15 +1,14 @@
 "use client"
 
-import Link from "next/link"
 import useSWR from "swr"
 import { format } from "date-fns"
 import { nl } from "date-fns/locale"
-import { ArrowUpRight, CalendarDays, ChevronRight, Trophy, Users } from "lucide-react"
+import { CalendarDays, ChevronRight, Trophy, Users } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import type { CalendarEvent, Toernooi, User } from "@/data/types"
 import { getAll } from "../../api/index"
 import { isMember } from "@/lib/membership"
-import { groupSections, type AdminSection } from "../sections"
+import type { AdminSection } from "../sections"
 
 type Props = {
   user: User | null | undefined
@@ -39,12 +38,10 @@ export default function AdminOverview({ user, sections, onSelect }: Props) {
     .filter((ev) => new Date(ev.date) >= today)
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
 
-  const groups = groupSections(sections.filter((s) => !s.hideOnOverview))
-
   return (
     <div className="space-y-6">
       <p className="text-sm text-gray-600">
-        Welkom terug{user?.voornaam ? `, ${user.voornaam}` : ""}. Kies hieronder een onderdeel of gebruik de navigatie.
+        Welkom terug{user?.voornaam ? `, ${user.voornaam}` : ""}. Kies een onderdeel in het menu.
       </p>
 
       {showStats && (
@@ -135,55 +132,7 @@ export default function AdminOverview({ user, sections, onSelect }: Props) {
           </div>
         </>
       )}
-
-      <section>
-        <h2 className="mb-3 text-sm font-semibold text-gray-900">Alle onderdelen</h2>
-        <div className="space-y-5">
-          {groups.map((group) => (
-            <div key={group.id}>
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500">{group.label}</p>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                {group.sections.map((section) => (
-                  <SectionCard key={section.id} section={section} onSelect={onSelect} />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
     </div>
-  )
-}
-
-function SectionCard({ section, onSelect }: { section: AdminSection; onSelect: (id: string) => void }) {
-  const Icon = section.icon
-  const className =
-    "group flex h-full items-start gap-3 rounded-lg border border-border/60 bg-surface p-3 text-left shadow-sm transition-colors hover:border-gray-300"
-  const content = (
-    <>
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-gray-100 text-mainAccent">
-        <Icon className="h-4 w-4" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1 text-sm font-medium text-gray-900">
-          {section.label}
-          {section.href && <ArrowUpRight className="h-3.5 w-3.5 text-gray-400" />}
-        </span>
-        <span className="mt-0.5 block text-xs leading-snug text-gray-500">{section.description}</span>
-      </span>
-      {!section.href && (
-        <ChevronRight className="mt-2 h-4 w-4 shrink-0 text-gray-300 transition-transform group-hover:translate-x-0.5 group-hover:text-mainAccent" />
-      )}
-    </>
-  )
-  return section.href ? (
-    <Link href={section.href} className={className}>
-      {content}
-    </Link>
-  ) : (
-    <button type="button" onClick={() => onSelect(section.id)} className={className}>
-      {content}
-    </button>
   )
 }
 
