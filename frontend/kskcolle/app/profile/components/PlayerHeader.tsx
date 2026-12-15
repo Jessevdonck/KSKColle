@@ -106,7 +106,7 @@ export default function PlayerHeader({ player, fideRating = null }: { player: Us
             target="_blank"
             rel="noopener noreferrer"
             title="FIDE-profiel openen"
-            className="block rounded [&>div]:transition-colors hover:[&>div]:border-mainAccent/50"
+            className="block h-full rounded [&>div]:transition-colors hover:[&>div]:border-mainAccent/50"
           >
             <RatingTile icon={<Globe className="h-3.5 w-3.5 text-mainAccent" />} label="FIDE" value={fideRating} />
           </a>
@@ -140,7 +140,7 @@ function RatingTile({
   max?: number | null
 }) {
   return (
-    <div className="rounded border border-border/50 bg-muted/20 px-2.5 py-1.5">
+    <div className="h-full rounded border border-border/50 bg-muted/20 px-2.5 py-1.5">
       <div className="flex items-center gap-1 text-[10px] uppercase text-muted-foreground">
         {icon}
         {label}
