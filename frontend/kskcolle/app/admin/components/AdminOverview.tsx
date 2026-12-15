@@ -8,6 +8,7 @@ import { ArrowUpRight, CalendarDays, ChevronRight, Trophy, Users } from "lucide-
 import type { LucideIcon } from "lucide-react"
 import type { CalendarEvent, Toernooi, User } from "@/data/types"
 import { getAll } from "../../api/index"
+import { isMember } from "@/lib/membership"
 import { groupSections, type AdminSection } from "../sections"
 
 type Props = {
@@ -51,8 +52,8 @@ export default function AdminOverview({ user, sections, onSelect }: Props) {
           <div className="grid grid-cols-3 gap-2 sm:gap-3">
             <StatTile
               icon={Users}
-              label="Geregistreerde leden"
-              value={stat(users, usersError)}
+              label="Leden (lidgeld in orde)"
+              value={stat(users?.filter(isMember), usersError)}
               onClick={can("users") ? () => onSelect("users") : undefined}
             />
             <StatTile

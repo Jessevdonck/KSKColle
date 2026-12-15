@@ -20,9 +20,9 @@ export default function AddOrEditUser({ onRefresh }: AddOrEditUserProps) {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)} variant="accent">
-        <UserPlus className="h-4 w-4 mr-2" />
-        Nieuwe Speler Aanmaken
+      <Button onClick={() => setOpen(true)} variant="accent" size="sm" className="h-8">
+        <UserPlus className="mr-1.5 h-3.5 w-3.5" />
+        Nieuwe speler
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
