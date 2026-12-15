@@ -198,7 +198,12 @@ export default function RoundManagement({ tournament }: Props) {
       })
       await revalidateTournamentData(T.tournament_id)
       setAddingNewRound(false)
-      toast({ title: "Success", description: "Inhaaldag ronde toegevoegd." })
+      toast({
+        title: "Success",
+        description: T.naam.toLowerCase().includes("lentecompetitie")
+          ? "Inhaaldag toegevoegd voor alle klassen."
+          : "Inhaaldag ronde toegevoegd.",
+      })
     } catch (error) {
       toast({ title: "Error", description: "Kon inhaaldag ronde niet toevoegen", variant: "destructive" })
     }
@@ -511,6 +516,11 @@ export default function RoundManagement({ tournament }: Props) {
                     />
                   </div>
                 </div>
+                {T.naam.toLowerCase().includes("lentecompetitie") && (
+                  <p className="text-xs text-gray-600">
+                    Deze inhaaldag wordt in één keer aangemaakt voor alle klassen van {T.naam}.
+                  </p>
+                )}
                 <div className="flex space-x-2">
                   <Button onClick={handleAddMakeupRound} disabled={creatingMakeupRound} className="bg-green-600 hover:bg-[#15803d]">
                     {creatingMakeupRound ? (
