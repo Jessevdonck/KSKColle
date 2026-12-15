@@ -8,7 +8,8 @@ import { useAuth } from "../../contexts/auth"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import type { GameWithRoundAndTournament } from "@/data/types"
 import { getById } from "@/app/api/index"
-import { expectedScore, hasRatings } from "@/lib/elio"
+import { hasRatings } from "@/lib/elio"
+import { predictGame } from "@/lib/winChance"
 import {
   normalizedResultForDisplay,
   pairingResultBadgeClass,
@@ -198,7 +199,26 @@ export default function GameDetailDialog({
   const whiteElo = white.schaakrating_elo
   const blackElo = black.schaakrating_elo
   const withRatings = showRatings && hasRatings(whiteElo, blackElo)
-  const chance = withRatings ? expectedScore(whiteElo as number, blackElo as number) : null
+  // Voorspelling: Elio + witte kleur + vorm + onderlinge duels, met aparte remisekans.
+  // Zolang de partijen van de spelers laden: enkel de Elio.
+  const prediction = withRatings
+    ? predictGame({
+        whiteId: white.user_id,
+        blackId: black.user_id,
+        whiteElo: whiteElo as number,
+        blackElo: blackElo as number,
+        whiteName: white.voornaam,
+        blackName: black.voornaam,
+        whiteGames: whiteGames ?? [],
+        blackGames: blackGames ?? [],
+        tournamentName,
+        before: roundDate ? new Date(roundDate).getTime() : undefined,
+        excludeGameId: game.game_id,
+      })
+    : null
+  const pctW = prediction ? Math.round(prediction.white * 100) : 0
+  const pctD = prediction ? Math.round(prediction.draw * 100) : 0
+  const pctB = prediction ? 100 - pctW - pctD : 0
   const effective = normalizedResultForDisplay(game.result, game.uitgestelde_datum)
   const flat = normalizeResultFlat(effective)
   const isPending = flat === "" || flat === "..." || flat === "NOT_PLAYED" || flat === "UITGESTELD"
@@ -256,19 +276,55 @@ export default function GameDetailDialog({
         )}
 
         {/* Winstkans */}
-        {chance !== null && (
+        {prediction !== null && (
           <section className="space-y-1.5">
             <h4 className="flex items-center gap-1.5 text-sm font-semibold text-textColor">
               <TrendingUp className="h-4 w-4 text-mainAccent" />
               {isPending ? "Winstkans" : "Winstkans vooraf"}
             </h4>
-            <div className="flex items-center gap-2 text-xs font-semibold tabular-nums">
-              <span className="w-9 text-right">{Math.round(chance * 100)}%</span>
-              <div className="flex h-3 flex-1 overflow-hidden rounded-full bg-zinc-800 ring-1 ring-neutral-300">
-                <div className="h-full bg-white" style={{ width: `${chance * 100}%` }} />
-              </div>
-              <span className="w-9">{100 - Math.round(chance * 100)}%</span>
+            <div className="flex h-3 overflow-hidden rounded-full ring-1 ring-neutral-300">
+              <div className="h-full bg-white" style={{ width: `${pctW}%` }} />
+              <div className="h-full bg-neutral-400" style={{ width: `${pctD}%` }} />
+              <div className="h-full bg-zinc-800" style={{ width: `${pctB}%` }} />
             </div>
+            <div className="grid grid-cols-3 text-xs tabular-nums">
+              <span>
+                <span className="font-semibold">{pctW}%</span> {white.voornaam}
+              </span>
+              <span className="text-center">
+                <span className="font-semibold">{pctD}%</span> remise
+              </span>
+              <span className="text-right">
+                <span className="font-semibold">{pctB}%</span> {black.voornaam}
+              </span>
+            </div>
+            <details className="group text-xs text-muted-foreground">
+              <summary className="cursor-pointer select-none hover:text-textColor">
+                Hoe berekend? <span className="tabular-nums">(enkel Elio: {Math.round(prediction.eloOnly * 100)}% verwachte score voor wit)</span>
+              </summary>
+              <ul className="mt-1.5 space-y-0.5 rounded-lg border border-neutral-200 p-2">
+                {prediction.factors.map((f) => (
+                  <li key={f.label} className="flex items-baseline justify-between gap-3">
+                    <span className="min-w-0">
+                      <span className="text-textColor">{f.label}</span>
+                      {f.detail && <span className="ml-1.5">{f.detail}</span>}
+                    </span>
+                    <span
+                      className={`shrink-0 font-semibold tabular-nums ${
+                        f.elio > 0 ? "text-green-600" : f.elio < 0 ? "text-red-600" : ""
+                      }`}
+                    >
+                      {f.elio > 0 ? "+" : f.elio < 0 ? "−" : ""}
+                      {Math.abs(f.elio)}
+                    </span>
+                  </li>
+                ))}
+                <li className="pt-1 text-[11px]">
+                  In Elio-punten voor wit. Vorm = recente partijen t.o.v. wat de rating voorspelde; de
+                  remisekans komt uit hoe vaak beide spelers remise spelen.
+                </li>
+              </ul>
+            </details>
           </section>
         )}
 
