@@ -74,6 +74,8 @@ type Group = {
   players: number
   start: Date | null
   end: Date | null
+  /** Sorteer- en groepeerdatum: einde van het seizoen volgens de naam (zie seasonEnd) */
+  sortDate: Date | null
   year: number | null
   winner: string | null
   /** Tekst om in te zoeken: naam, klassen, jaar en alle spelers */
@@ -108,8 +110,9 @@ function buildGroups(tournaments: ArchiveTournament[]): Group[] {
       .sort((a, b) => a.getTime() - b.getTime())
     const start = dates[0] ?? null
     const end = dates[dates.length - 1] ?? null
-    const yearFromName = name.match(/(19|20)\d{2}/)?.[0]
-    const year = end ? end.getFullYear() : yearFromName ? Number(yearFromName) : null
+    const category = categoryOf(sorted[0])
+    const sortDate = seasonEnd(name, category, end)
+    const year = sortDate ? sortDate.getFullYear() : null
     const players = new Set(list.flatMap((t) => t.participations.map((p) => p.user_id))).size
     const classes = sorted.map((t) => t.class_name).filter((c): c is string => !!c)
     const playerNames = list
@@ -119,12 +122,13 @@ function buildGroups(tournaments: ArchiveTournament[]): Group[] {
     return {
       key: name,
       name,
-      category: categoryOf(sorted[0]),
+      category,
       linkId: sorted[0].tournament_id,
       classes,
       players,
       start,
       end,
+      sortDate,
       year,
       winner: winnerOf(sorted[0]),
       haystack: normalize(`${name} ${classes.join(" ")} ${year ?? ""} ${playerNames}`),
@@ -132,8 +136,44 @@ function buildGroups(tournaments: ArchiveTournament[]): Group[] {
   })
 }
 
-/** Sorteersleutel: laatste speeldatum, anders (enkel eindstand bewaard) midden van het jaar uit de naam */
-const sortTime = (g: Group) => g.end?.getTime() ?? (g.year ? new Date(g.year, 5, 1).getTime() : 0)
+/** Gebruikelijke eindmaand per type (0 = januari), voor toernooien zonder bruikbare speeldata */
+const TYPICAL_END_MONTH: Record<Category, number> = {
+  herfst: 11,
+  lente: 4,
+  zomer: 7,
+  blitz: 5,
+  jeugd: 4,
+  overige: 5,
+}
+
+/**
+ * Wanneer het toernooi eindigde, voor sortering en jaargroep. Het jaar in de naam
+ * is leidend ("Herfstcompetitie 2024-2025" speelt in het najaar van 2024), zodat
+ * foute of geschatte rondedata een toernooi niet in het verkeerde jaar zetten.
+ * De laatste speeldatum telt enkel als die in dat seizoen valt.
+ */
+function seasonEnd(name: string, category: Category, end: Date | null): Date | null {
+  const range = name.match(/((?:19|20)\d{2})\s*-\s*((?:19|20)\d{2})/)
+  const single = name.match(/(?:19|20)\d{2}/)
+  let years: number[]
+  let fallbackYear: number
+  if (range) {
+    const [y1, y2] = [Number(range[1]), Number(range[2])]
+    // Herfst speelt in het eerste jaar; andere seizoenen (jeugd) lopen over beide jaren
+    years = category === "herfst" ? [y1] : [y1, y2]
+    fallbackYear = category === "herfst" ? y1 : y2
+  } else if (single) {
+    fallbackYear = Number(single[0])
+    years = [fallbackYear]
+  } else {
+    return end
+  }
+  if (end && years.includes(end.getFullYear())) return end
+  return new Date(fallbackYear, TYPICAL_END_MONTH[category], 15)
+}
+
+/** Sorteersleutel: einde van het seizoen */
+const sortTime = (g: Group) => g.sortDate?.getTime() ?? 0
 
 const monthYear = (d: Date) => d.toLocaleDateString("nl-BE", { month: "short", year: "numeric" })
 
