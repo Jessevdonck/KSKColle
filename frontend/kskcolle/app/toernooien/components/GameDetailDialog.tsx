@@ -301,7 +301,7 @@ export default function GameDetailDialog({
             </div>
             <details className="group text-xs text-muted-foreground">
               <summary className="cursor-pointer select-none hover:text-textColor">
-                Hoe berekend? <span className="tabular-nums">(enkel Elio: {Math.round(prediction.eloOnly * 100)}% verwachte score voor wit)</span>
+                Hoe berekend?
               </summary>
               <ul className="mt-1.5 space-y-0.5 rounded-lg border border-neutral-200 p-2">
                 {prediction.factors.map((f) => (
