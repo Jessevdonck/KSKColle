@@ -10,8 +10,9 @@ const config: Config = {
   theme: {
   	extend: {
   		colors: {
-			mainAccent: 'var(--main-accent)',
-			mainAccentDark: 'var(--main-accent-dark)',
+			// color-mix zodat opacity-varianten (bg-mainAccent/10) werken met de hex-variabele
+			mainAccent: 'color-mix(in srgb, var(--main-accent) calc(<alpha-value> * 100%), transparent)',
+			mainAccentDark: 'color-mix(in srgb, var(--main-accent-dark) calc(<alpha-value> * 100%), transparent)',
 			textColor: 'rgb(var(--text-color) / <alpha-value>)',
 			// Grijstinten en "wit oppervlak" lopen via CSS-variabelen zodat ze in
 			// donkere modus omdraaien (zie globals.css).
