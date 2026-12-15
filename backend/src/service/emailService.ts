@@ -50,13 +50,41 @@ class EmailService {
     }
   }
 
+  /** Laatste verzending in de wachtrij: mails gaan één voor één de deur uit. */
+  private queue: Promise<unknown> = Promise.resolve();
+
+  /**
+   * Verstuur via Resend, één mail tegelijk met een korte pauze ertussen, en probeer opnieuw
+   * bij een rate limit. Resend laat maar een paar verzoeken per seconde toe; meerdere mails
+   * vlak na elkaar (bv. beide spelers + admins bij een uitstel) liepen daar soms op vast.
+   */
+  private deliver(payload: Parameters<Resend['emails']['send']>[0]) {
+    const run = async () => {
+      const MAX_ATTEMPTS = 4;
+      for (let attempt = 1; ; attempt++) {
+        const response = await this.resend!.emails.send(payload);
+        const err = response.error as { name?: string; statusCode?: number } | null;
+        const rateLimited = err && (err.name === 'rate_limit_exceeded' || err.statusCode === 429);
+        if (!rateLimited || attempt >= MAX_ATTEMPTS) {
+          await new Promise((resolve) => setTimeout(resolve, 600));
+          return response;
+        }
+        logger.warn('Resend rate limit, opnieuw proberen', { attempt, to: payload.to });
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+      }
+    };
+    const result = this.queue.then(run, run);
+    this.queue = result.catch(() => undefined);
+    return result;
+  }
+
   async sendPasswordResetEmail(data: PasswordResetEmailData): Promise<void> {
     try {
       if (!this.resend) {
         throw new Error('Resend API key not configured');
       }
 
-      const { data: result, error } = await this.resend.emails.send({
+      const { data: result, error } = await this.deliver({
         from: this.config.from,
         to: [data.to],
         subject: 'Wachtwoord reset - KSK Colle',
@@ -81,7 +109,7 @@ class EmailService {
         throw new Error('Resend API key not configured');
       }
 
-      const { data: result, error } = await this.resend.emails.send({
+      const { data: result, error } = await this.deliver({
         from: this.config.from,
         to: [data.to],
         subject: data.subject,
@@ -119,7 +147,7 @@ class EmailService {
       for (const recipient of recipients) {
         logger.info('Sending email to recipient', { recipient });
         
-        const { data: result, error } = await this.resend.emails.send({
+        const { data: result, error } = await this.deliver({
           from: this.config.from,
           to: [recipient],
           subject: 'Nieuw contactformulier - KSK Colle',

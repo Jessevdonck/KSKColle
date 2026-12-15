@@ -9,6 +9,7 @@ import { emailService } from "./emailService";
 import { createNotification } from "./notificationService";
 import { NotificationTypes } from "../types/notification";
 import { getLogger } from "../core/logging";
+import { getAdminEmails, getAdminRecipients } from "./adminRecipients";
 const logger = getLogger();
 
 export interface TournamentRound {
@@ -933,7 +934,6 @@ async function sendPlayerPostponeNotification(player: any, opponent: any, _newGa
  */
 async function sendAdminConfirmationNotification(originalGame: any, newGame: any, newRound: any): Promise<void> {
   try {
-    const adminEmail = 'niels.ongena@hotmail.be';
     const subject = `KSK Colle - Admin: Partij Uitgesteld`;
     
     const speler1Name = `${originalGame.speler1.voornaam} ${originalGame.speler1.achternaam}`;
@@ -1007,56 +1007,31 @@ async function sendAdminConfirmationNotification(originalGame: any, newGame: any
       Deze email is automatisch gegenereerd.
     `;
 
-    await emailService.sendCustomEmail({
-      to: adminEmail,
-      subject: subject,
-      html: htmlContent,
-      text: textContent
-    });
-
-    logger.info('Admin confirmation email sent', {
-      to: adminEmail,
-      original_game_id: originalGame.game_id,
-      new_game_id: newGame.game_id,
-      tournament: originalGame.round.tournament.naam
-    });
+    // Alle admins (spelers die zelf admin zijn kregen al een spelersmail)
+    const adminEmails = await getAdminEmails([originalGame.speler1?.email, originalGame.speler2?.email]);
+    for (const to of adminEmails) {
+      try {
+        await emailService.sendCustomEmail({
+          to,
+          subject: subject,
+          html: htmlContent,
+          text: textContent
+        });
+        logger.info('Admin confirmation email sent', {
+          to,
+          original_game_id: originalGame.game_id,
+          new_game_id: newGame.game_id,
+          tournament: originalGame.round.tournament.naam
+        });
+      } catch (mailError) {
+        logger.error('Failed to send admin confirmation email', { to, error: mailError });
+      }
+    }
     
     // Stuur site notificaties naar alle admins
     try {
-      const allUsers = await prisma.user.findMany({
-        where: {
-          OR: [
-            { is_admin: true }
-          ]
-        },
-        select: {
-          user_id: true,
-          email: true,
-          is_admin: true,
-          roles: true
-        }
-      });
-      
-      // Filter op users met 'admin' in roles array
-      const admins = allUsers.filter(user => {
-        if (user.is_admin) return true;
-        if (user.roles && Array.isArray(user.roles) && user.roles.includes('admin')) {
-          return true;
-        }
-        // Check if roles is a string that needs parsing
-        if (typeof user.roles === 'string') {
-          try {
-            const parsedRoles = JSON.parse(user.roles);
-            if (Array.isArray(parsedRoles) && parsedRoles.includes('admin')) {
-              return true;
-            }
-          } catch (e) {
-            // Ignore parse errors
-          }
-        }
-        return false;
-      });
-      
+      const admins = await getAdminRecipients();
+
       for (const admin of admins) {
         try {
           await createNotification({
