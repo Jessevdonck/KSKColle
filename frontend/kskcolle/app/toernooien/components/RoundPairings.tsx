@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react"
 import Link from "next/link"
 import { ChevronRight, User, Calendar, Clock } from "lucide-react"
-import { sortGamesByScore, sortGamesByPairingOrder, sortSevillaGamesWithPostponed } from '@/lib/gameSorting'
+import { sortGamesByScore, sortGamesByPairingOrder, sortSevillaGamesWithPostponed, sortMakeupGamesByOriginalBoard } from '@/lib/gameSorting'
 import {
   pairingResultBadgeClass,
   pairingResultBadgeText,
@@ -79,6 +79,12 @@ export default function RoundPairings({ round: roundInput, tournament, allRounds
   const round = isMakeupDay
     ? { ...roundInput, games: roundInput.games?.map((game) => ({ ...game, uitgestelde_datum: undefined })) }
     : roundInput
+  // Inhaaldag: volgorde van de borden op de oorspronkelijke speeldag; Sevilla-ronde: bordvolgorde
+  const orderedGames: NonNullable<typeof round.games> = isMakeupDay
+    ? sortMakeupGamesByOriginalBoard((round.games ?? []) as any, round.ronde_nummer, allRounds as any)
+    : (tournament as any)?.is_sevilla_imported
+      ? sortSevillaGamesWithPostponed((round.games ?? []) as any)
+      : (round.games ?? [])
   const title = isMakeupDay ? `Inhaaldag ${makeupDayNumber}` : `Ronde ${round.ronde_nummer}`
   const badge = isMakeupDay ? "I" : round.ronde_nummer
   const createUrlFriendlyName = (voornaam: string, achternaam: string) => {
@@ -217,12 +223,7 @@ export default function RoundPairings({ round: roundInput, tournament, allRounds
                 </tr>
               </thead>
               <tbody>
-                {(() => {
-                  const tournamentWithSevilla = tournament as any;
-                  return tournamentWithSevilla?.is_sevilla_imported 
-                    ? sortSevillaGamesWithPostponed(round.games as any)
-                    : round.games;
-                })().map((game, index) => (
+                {orderedGames.map((game, index) => (
                 <tr
                   key={game.game_id}
                   className={`border-b border-neutral-100 ${
@@ -352,7 +353,7 @@ export default function RoundPairings({ round: roundInput, tournament, allRounds
         {/* Mobile: compacte lijst */}
         <MobilePairingList
           className="md:hidden"
-          games={(tournament as any)?.is_sevilla_imported ? sortSevillaGamesWithPostponed(round.games as any) : round.games}
+          games={orderedGames}
           getScore={playerScores.length > 0 ? getPlayerScore : null}
           showRating={tournament?.is_youth !== true}
           byeLabel={getByeText}

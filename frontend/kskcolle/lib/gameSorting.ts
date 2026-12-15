@@ -145,3 +145,51 @@ export function sortGamesByScore<T extends GameWithScore>(
     return ratingB - ratingA;
   });
 }
+
+type RoundForBoards = {
+  ronde_nummer: number
+  type?: string
+  games?: Array<{
+    game_id: number
+    speler1?: { user_id: number } | null
+    speler2?: { user_id: number } | null
+    board_position?: number | null
+  }>
+}
+
+const pairKey = (a?: number, b?: number) => `${Math.min(a ?? 0, b ?? 0)}-${Math.max(a ?? 0, b ?? 0)}`
+
+/**
+ * Inhaaldag: sorteer de partijen op het bordnummer dat ze op hun oorspronkelijke speeldag
+ * hadden (bord 1, 2, 3, ... ongeacht de ronde). Inhaalpartijen hebben zelf geen bordnummer;
+ * de originele partij wordt gezocht via `original_game_id`, anders via hetzelfde spelerspaar
+ * in de laatste reguliere ronde vóór de inhaaldag (inhaaldag N na ronde R heeft
+ * ronde_nummer 1000 + R). Partijen zonder gevonden bord komen achteraan.
+ */
+export function sortMakeupGamesByOriginalBoard<
+  T extends { game_id: number; speler1?: { user_id: number } | null; speler2?: { user_id: number } | null; original_game_id?: number | null },
+>(games: T[], makeupRondeNummer: number | undefined, allRounds: RoundForBoards[] | undefined): T[] {
+  if (!allRounds?.length) return games
+  const regular = allRounds
+    .filter((r) => r.type !== "MAKEUP")
+    .sort((a, b) => b.ronde_nummer - a.ronde_nummer)
+  const lastRegular = makeupRondeNummer && makeupRondeNummer > 1000 ? makeupRondeNummer - 1000 : Infinity
+
+  const byId = new Map<number, number>()
+  for (const r of regular)
+    for (const g of r.games ?? []) if (g.board_position != null) byId.set(g.game_id, g.board_position)
+
+  const boardOf = (game: T): number => {
+    if (game.original_game_id != null && byId.has(game.original_game_id)) return byId.get(game.original_game_id)!
+    const key = pairKey(game.speler1?.user_id, game.speler2?.user_id)
+    for (const r of regular) {
+      if (r.ronde_nummer > lastRegular) continue
+      const hit = r.games?.find((g) => pairKey(g.speler1?.user_id, g.speler2?.user_id) === key)
+      if (hit) return hit.board_position ?? 999
+    }
+    return 999
+  }
+
+  const boards = new Map(games.map((g) => [g.game_id, boardOf(g)]))
+  return [...games].sort((a, b) => boards.get(a.game_id)! - boards.get(b.game_id)! || a.game_id - b.game_id)
+}
