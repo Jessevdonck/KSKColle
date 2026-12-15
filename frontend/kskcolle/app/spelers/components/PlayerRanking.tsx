@@ -28,7 +28,7 @@ export type PlayerRankingProps = {
   registeredCountLabel?: string;
   sortHint?: string;
   tableTitle?: string;
-  /** Titel van de tabel bij uitgebreide weergave (alle leden uit de API: actief + niet-actief met clubrating). */
+  /** Titel van de tabel bij uitgebreide weergave (iedereen uit de API, ook niet-actieve leden). */
   fullListTableTitle?: string;
   /** @deprecated Gebruik `fullListTableTitle`. */
   inactiveTableTitle?: string;
@@ -57,7 +57,7 @@ export default function PlayerRanking({
     error,
   } = useSWR<User[]>(apiPath, () => getAll(apiPath), PLAYER_LIST_SWR_OPTIONS);
 
-  /** Uit = alleen actieve leden; aan = volledige API-lijst (actief + niet-actief met clubrating > 0). */
+  /** Uit = alleen actieve leden; aan = iedereen uit de API (ook ex-leden en spelers zonder clubrating). */
   const [showFullList, setShowFullList] = useState(false);
 
   const displayUsers = useMemo(() => {
@@ -176,7 +176,7 @@ export default function PlayerRanking({
                       type="button"
                       role="switch"
                       aria-checked={showFullList}
-                      aria-label="Toon volledige ranglijst inclusief niet-actieve leden met clubrating"
+                      aria-label="Toon alle spelers, ook niet-actieve leden"
                       data-cy="membership_inactive_toggle"
                       onClick={() => setShowFullList(!showFullList)}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-white/80 focus:ring-offset-2 focus:ring-offset-mainAccentDark ${

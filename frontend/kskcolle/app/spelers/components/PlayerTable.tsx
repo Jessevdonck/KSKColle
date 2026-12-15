@@ -36,8 +36,10 @@ export default function PlayerTable({
   const sortPlayers = useCallback(
     (a: UserType, b: UserType) => {
       // Lege waarden (bv. geen blitzrating) altijd onderaan, ongeacht de sorteerrichting
-      const aEmpty = a[sortKey] == null
-      const bEmpty = b[sortKey] == null
+      // Een Elio van 0 betekent: (nog) geen clubrating
+      const isEmpty = (u: UserType) => u[sortKey] == null || (sortKey === "schaakrating_elo" && !u.schaakrating_elo)
+      const aEmpty = isEmpty(a)
+      const bEmpty = isEmpty(b)
       if (aEmpty || bEmpty) return aEmpty === bEmpty ? 0 : aEmpty ? 1 : -1
       if (a[sortKey] < b[sortKey]) return sortOrder === "asc" ? -1 : 1
       if (a[sortKey] > b[sortKey]) return sortOrder === "asc" ? 1 : -1
@@ -186,8 +188,8 @@ export default function PlayerTable({
                     <div className="flex items-center gap-2">
                       <Trophy className="h-3 w-3 text-mainAccent" />
                       <span className="text-base font-bold text-textColor">
-                        {player.schaakrating_elo}
-                        <DiffSup difference={player.schaakrating_difference} />
+                        {player.schaakrating_elo || "-"}
+                        {player.schaakrating_elo ? <DiffSup difference={player.schaakrating_difference} /> : null}
                       </span>
                     </div>
                   </td>
@@ -257,8 +259,8 @@ export default function PlayerTable({
                       <span className="text-gray-500">Elio</span>
                     </div>
                     <div className="font-bold text-textColor text-sm">
-                      {player.schaakrating_elo}
-                      <DiffSup difference={player.schaakrating_difference} />
+                      {player.schaakrating_elo || "-"}
+                      {player.schaakrating_elo ? <DiffSup difference={player.schaakrating_difference} /> : null}
                     </div>
                   </div>
                   {showBlitz && (

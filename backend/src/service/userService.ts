@@ -15,12 +15,6 @@ import { isUserMember } from './lidgeldService';
 import { jubileumJaren, isJubileumJaar } from './jubileumService';
 
 /** Clubrating > 0 telt als “heeft rating” (ELIO). */
-const hasClubRating = (u: { schaakrating_elo: number | null | undefined }): boolean =>
-  (u.schaakrating_elo ?? 0) > 0;
-
-/** Publieke spelerslijst: actieve leden (lid/jeugd/bond) of spelers met clubrating > 0. */
-const includeInPublicPlayersList = (u: PublicUser): boolean =>
-  Boolean(u.membership_valid || hasClubRating(u));
 
 const makeExposedUser = (user: any): PublicUser => {
   const {
@@ -259,7 +253,8 @@ export const getAllPublicUsers = async (): Promise<PublicUser[]> => {
       },
     });
     const mapped = await mapUsersToPublicUsersWithRating(users, false);
-    return withBlitzRatings(mapped.filter(includeInPublicPlayersList));
+    // Iedereen: de frontend toont standaard enkel actieve leden ("Alle spelers" toont de rest)
+    return withBlitzRatings(mapped);
   } catch (error) {
     throw handleDBError(error);
   }
@@ -284,7 +279,8 @@ export const getPublicYouthUsers = async (): Promise<PublicUser[]> => {
       where: { is_youth: true },
     });
     const mapped = await mapUsersToPublicUsersWithRating(users, true);
-    return withBlitzRatings(mapped.filter(includeInPublicPlayersList));
+    // Iedereen: de frontend toont standaard enkel actieve leden ("Alle spelers" toont de rest)
+    return withBlitzRatings(mapped);
   } catch (error) {
     throw handleDBError(error);
   }
