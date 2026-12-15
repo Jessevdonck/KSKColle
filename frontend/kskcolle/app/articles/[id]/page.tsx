@@ -14,6 +14,7 @@ import { format } from "date-fns"
 import { nl } from "date-fns/locale"
 import { isAdmin, isBoardMember } from "@/lib/roleUtils"
 import CommentsSection from "../../../components/CommentsSection"
+import PlayerLink from "@/app/components/PlayerLink"
 
 export default function ArticleDetailPage() {
   const { user } = useAuth()
@@ -331,9 +332,7 @@ export default function ArticleDetailPage() {
             <div className="flex items-center gap-4 text-sm text-gray-500">
               <div className="flex items-center gap-1">
                 <User className="h-4 w-4" />
-                <span>
-                  {article.author.voornaam} {article.author.achternaam}
-                </span>
+                <PlayerLink voornaam={article.author.voornaam} achternaam={article.author.achternaam} />
               </div>
               <div className="flex items-center gap-1">
                 <Calendar className="h-4 w-4" />

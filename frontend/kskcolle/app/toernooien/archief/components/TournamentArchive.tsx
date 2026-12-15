@@ -5,6 +5,7 @@ import Link from "next/link"
 import useSWR from "swr"
 import { getAll } from "../../../api/index"
 import { Archive, ChevronRight, Search, Trophy, Users, X } from "lucide-react"
+import PlayerLink from "@/app/components/PlayerLink"
 
 const CLASS_ORDER = [
   "Eerste Klasse",
@@ -320,7 +321,7 @@ export default function TournamentArchive() {
                                   className="truncate"
                                   title={g.classes.length > 1 && g.classes[0] ? `Winnaar ${g.classes[0]}` : "Winnaar"}
                                 >
-                                  {g.winner}
+                                  <PlayerLink name={g.winner} nested />
                                 </span>
                               </span>
                             )}

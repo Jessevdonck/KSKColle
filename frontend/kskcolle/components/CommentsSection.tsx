@@ -12,6 +12,7 @@ import { format } from 'date-fns'
 import { nl } from 'date-fns/locale'
 import { MessageSquare, Edit, Trash2, Send, User as UserIcon, Reply } from 'lucide-react'
 import Image from 'next/image'
+import PlayerLink from "@/app/components/PlayerLink"
 
 interface CommentsSectionProps {
   articleId: number
@@ -358,9 +359,11 @@ function CommentItem({
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between mb-2">
               <div className="flex items-center gap-2">
-                <span className="font-medium">
-                  {comment.author.voornaam} {comment.author.achternaam}
-                </span>
+                <PlayerLink
+                  voornaam={comment.author.voornaam}
+                  achternaam={comment.author.achternaam}
+                  className="font-medium"
+                />
                 <Badge variant="outline" className="text-xs">
                   {format(new Date(comment.created_at), 'dd MMM yyyy HH:mm', { locale: nl })}
                 </Badge>

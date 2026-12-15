@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Table2 } from "lucide-react";
 import { createUrlFriendlyName, sortClassEntries } from "../utils";
+import PlayerLink from "@/app/components/PlayerLink"
 
 export function CrossTableView({
   data,
@@ -168,7 +169,7 @@ export function CrossTableView({
                   <div>{team.team_name}</div>
                   {team.user?.voornaam && team.user?.achternaam && (
                     <div className="text-[10px] text-gray-600 font-normal mt-0.5">
-                      {team.user.voornaam} {team.user.achternaam}
+                      <PlayerLink voornaam={team.user.voornaam} achternaam={team.user.achternaam} />
                     </div>
                   )}
                   <div className="text-[9px] text-gray-500 font-normal mt-0.5">

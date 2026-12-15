@@ -18,6 +18,7 @@ import {
 import type { User, GameWithRoundAndTournament } from "../../../data/types";
 import { useAuth } from "../../contexts/auth";
 import { normalizedResultForDisplay } from "@/lib/gameResultDisplay";
+import { useProfileNames } from "@/lib/profileLinks";
 
 function slugToNameParts(
   slug: string | undefined,
@@ -38,7 +39,10 @@ export default function PlayerProfile() {
   const { user: currentUser } = useAuth();
   const params = useParams();
   const slug = typeof params.name === "string" ? params.name : params.name?.[0];
-  const nameParts = slugToNameParts(slug);
+  const { findBySlug } = useProfileNames();
+  // Exacte naam uit de profielenlijst (werkt ook bij voornamen met een spatie);
+  // anders de naam afleiden uit de URL zoals voorheen.
+  const nameParts = findBySlug(slug) ?? slugToNameParts(slug);
   const voornaam = nameParts?.voornaam ?? "";
   const achternaam = nameParts?.achternaam ?? "";
 
@@ -49,7 +53,7 @@ export default function PlayerProfile() {
     : null;
 
   const { data: player, error: playerError } = useSWR<User>(
-    nameParts ? ["player", voornaam, achternaam, currentUser?.user_id] : null,
+    nameParts ? ["player", voornaam.toLowerCase(), achternaam.toLowerCase(), currentUser?.user_id] : null,
     () => getById(userEndpoint!),
   );
 

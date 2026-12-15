@@ -1,5 +1,6 @@
 import Image from "next/image"
 import { User, Mail } from "lucide-react"
+import PlayerLink from "@/app/components/PlayerLink"
 
 type Teacher = {
   name: string
@@ -89,7 +90,7 @@ export default function Teachers() {
                   </div>
                 </div>
                 <h3 className="text-sm font-semibold text-textColor mb-0.5 group-hover:text-mainAccent transition-colors">
-                  {t.name}
+                  <PlayerLink name={t.name} />
                 </h3>
                 <p className="text-xs text-mainAccent font-medium mb-0.5">{t.role}</p>
                 <p className="text-xs text-gray-600 mb-1.5">{t.steps}</p>

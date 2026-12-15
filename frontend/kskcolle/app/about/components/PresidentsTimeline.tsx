@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect } from "react"
 import { ChevronLeft, ChevronRight, Crown } from "lucide-react"
+import PlayerLink from "@/app/components/PlayerLink"
 
 const presidents = [
   { name: "Robert Pauwels", period: "1944 - 1969" },
@@ -146,7 +147,7 @@ export default function PresidentsTimeline() {
                   <div className=" rounded-lg p-3 text-center border border-neutral-200 group-hover:border-mainAccent/30 group-hover:shadow-md transition-all duration-300 w-full">
                     <time className="text-sm font-semibold text-mainAccent mb-1 block">{president.period}</time>
                     <h3 className="text-sm font-semibold text-textColor group-hover:text-mainAccent transition-colors leading-tight">
-                      {president.name}
+                      <PlayerLink name={president.name} />
                     </h3>
                   </div>
                 </div>

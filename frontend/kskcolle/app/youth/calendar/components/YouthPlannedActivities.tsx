@@ -7,9 +7,9 @@ import { getAll } from "@/app/api"
 import { format } from "date-fns"
 import { nl } from "date-fns/locale"
 import { CalendarIcon, Clock, Info, Users, Tag, Archive, AlertTriangle } from "lucide-react"
-import Link from "next/link"
 import CalendarFilters from "../../../components/CalendarFilters"
 import { PageHeader } from "@/components/ui/page"
+import PlayerLink from "@/app/components/PlayerLink"
 
 const YouthPlannedActivities = () => {
   const [showArchive, setShowArchive] = useState(false)
@@ -110,10 +110,6 @@ const YouthPlannedActivities = () => {
       "Stap 3+4": "bg-red-100 text-red-800 border-red-200",
     }
     return colors[category as keyof typeof colors] || "bg-gray-100 text-gray-800 border-gray-200"
-  }
-
-  const createUrlFriendlyName = (voornaam: string, achternaam: string) => {
-    return `${voornaam.toLowerCase()}_${achternaam.toLowerCase()}`.replace(/\s+/g, "_")
   }
 
   const parseInstructors = (instructorsJson: string | undefined): string[] => {
@@ -332,18 +328,9 @@ const YouthPlannedActivities = () => {
                           {/* Lesgevers */}
                           <td className="px-2.5 py-2 border-r border-neutral-200">
                             <div className="flex flex-wrap gap-1">
-                              {parseInstructors(event.instructors).map((instructor, idx) => {
-                                const [voornaam, achternaam] = instructor.split(' ')
-                                return (
-                                  <Link
-                                    key={idx}
-                                    href={`/profile/${createUrlFriendlyName(voornaam || '', achternaam || '')}`}
-                                    className="px-1.5 py-0.5 bg-mainAccent/10 text-gray-800 rounded-full text-xs font-medium hover:bg-mainAccent/20 hover:text-gray-900 transition-colors"
-                                  >
-                                    {instructor}
-                                  </Link>
-                                )
-                              })}
+                              {parseInstructors(event.instructors).map((instructor, idx) => (
+                                  <PlayerLink key={idx} name={instructor} className="px-1.5 py-0.5 bg-mainAccent/10 text-gray-800 rounded-full text-xs font-medium hover:bg-mainAccent/20 hover:text-gray-900 transition-colors" />
+                              ))}
                             </div>
                           </td>
                           
@@ -426,18 +413,9 @@ const YouthPlannedActivities = () => {
                             <div className="flex items-start gap-1 text-gray-600">
                               <span className="text-xs text-gray-500 mt-0.5 flex-shrink-0">Lesgevers:</span>
                               <div className="flex flex-wrap gap-1">
-                                {parseInstructors(event.instructors).map((instructor, idx) => {
-                                  const [voornaam, achternaam] = instructor.split(' ')
-                                  return (
-                                    <Link
-                                      key={idx}
-                                      href={`/profile/${createUrlFriendlyName(voornaam || '', achternaam || '')}`}
-                                      className="text-gray-700 hover:text-gray-900 transition-colors font-medium"
-                                    >
-                                      {instructor}
-                                    </Link>
-                                  )
-                                })}
+                                {parseInstructors(event.instructors).map((instructor, idx) => (
+                                    <PlayerLink key={idx} name={instructor} className="text-gray-700 hover:text-gray-900 transition-colors font-medium" />
+                                ))}
                               </div>
                             </div>
                           )}

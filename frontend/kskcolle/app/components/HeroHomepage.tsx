@@ -11,6 +11,7 @@ import { getRecentArticles } from "../api/index"
 import { Article, articleThumbnailUrl } from "../../data/article"
 import NextGameCard from "./NextGameCard"
 import UitstappenCard from "./UitstappenCard"
+import PlayerLink from "@/app/components/PlayerLink"
 
 const MAX_ARTIKELS = 4
 
@@ -236,9 +237,12 @@ function ArticleCard({ article }: { article: Article }) {
         <div className="mt-auto flex items-center gap-2.5 pt-2.5 text-xs text-white/60">
           <span className="flex min-w-0 items-center gap-1">
             <User className="h-3 w-3 shrink-0" />
-            <span className="truncate">
-              {article.author.voornaam} {article.author.achternaam}
-            </span>
+            <PlayerLink
+              voornaam={article.author.voornaam}
+              achternaam={article.author.achternaam}
+              className="truncate"
+              nested
+            />
           </span>
           <span className="flex shrink-0 items-center gap-1">
             <Calendar className="h-3 w-3" />

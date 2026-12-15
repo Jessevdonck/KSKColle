@@ -1,5 +1,6 @@
 import Image from "next/image"
 import { User, Mail, Phone } from "lucide-react"
+import PlayerLink from "@/app/components/PlayerLink"
 
 const teamMembers = [
   { name: "Niels Ongena", role: "Voorzitter", image: "/images/image_placeholder.png" },
@@ -38,7 +39,7 @@ const Team = () => {
                   </div>
                 </div>
                 <h3 className="text-sm font-semibold text-textColor mb-0.5 group-hover:text-mainAccent transition-colors">
-                  {member.name}
+                  <PlayerLink name={member.name} />
                 </h3>
                 <p className="text-xs text-mainAccent font-medium mb-1.5">{member.role}</p>
                 <div className="flex justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">

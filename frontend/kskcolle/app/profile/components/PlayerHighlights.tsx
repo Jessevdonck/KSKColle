@@ -5,6 +5,7 @@ import { Award, Flame, Gauge, CircleDot, Info } from "lucide-react"
 import type { GameWithRoundAndTournament } from "@/data/types"
 import { normalizedResultForDisplay } from "@/lib/gameResultDisplay"
 import { performanceRating, whiteScoreOfPlayedGame } from "@/lib/elio"
+import PlayerLink from "@/app/components/PlayerLink"
 
 type PlayedGame = {
   game: GameWithRoundAndTournament
@@ -100,7 +101,7 @@ export default function PlayerHighlights({
         {h.bestWin ? (
           <>
             <div className="truncate text-sm font-semibold text-textColor" title={h.bestWin.opponentName}>
-              {h.bestWin.opponentName}
+              <PlayerLink name={h.bestWin.opponentName} />
             </div>
             <div className="text-[11px] text-muted-foreground">Elio {h.bestWin.opponentRating}</div>
           </>

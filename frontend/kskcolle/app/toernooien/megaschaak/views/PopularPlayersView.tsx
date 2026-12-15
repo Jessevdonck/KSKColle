@@ -1,5 +1,6 @@
 "use client";
 import { Star } from "lucide-react";
+import PlayerLink from "@/app/components/PlayerLink"
 
 export function PopularPlayersView({
   players,
@@ -60,7 +61,7 @@ export function PopularPlayersView({
               {/* Player Info */}
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-sm text-gray-800 truncate">
-                  {player.voornaam} {player.achternaam}
+                  <PlayerLink voornaam={player.voornaam} achternaam={player.achternaam} />
                 </h3>
                 <div className="flex items-center gap-2 mt-0.5 text-xs text-gray-600">
                   <span className="bg-gray-100 px-1.5 py-0.5 rounded text-[10px]">

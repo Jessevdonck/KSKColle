@@ -10,6 +10,7 @@ import { Article } from "../../data/article"
 import { Calendar, User, Tag, ArrowRight } from "lucide-react"
 import { format } from "date-fns"
 import { nl } from "date-fns/locale"
+import PlayerLink from "@/app/components/PlayerLink"
 
 export default function RecentArticles() {
   const { data: articles = [], isLoading: loading } = useSWR<Article[]>(
@@ -127,7 +128,7 @@ export default function RecentArticles() {
                   <div className="flex items-center gap-3 text-xs text-gray-500">
                     <div className="flex items-center gap-1">
                       <User className="h-3 w-3" />
-                      <span>{article.author.voornaam} {article.author.achternaam}</span>
+                      <PlayerLink voornaam={article.author.voornaam} achternaam={article.author.achternaam} />
                     </div>
                     <div className="flex items-center gap-1">
                       <Calendar className="h-3 w-3" />

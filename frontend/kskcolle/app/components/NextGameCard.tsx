@@ -8,6 +8,7 @@ import { getById } from "../api/index"
 import type { GameWithRoundAndTournament } from "@/data/types"
 import { normalizedResultForDisplay } from "@/lib/gameResultDisplay"
 import { HomePanel } from "./HomePanel"
+import PlayerLink from "@/app/components/PlayerLink"
 
 const isPending = (game: GameWithRoundAndTournament) => {
   const result = (normalizedResultForDisplay(game.result ?? null, game.uitgestelde_datum) ?? "").toLowerCase()
@@ -69,7 +70,7 @@ export default function NextGameCard() {
           aria-label={isWhite ? "Wit" : "Zwart"}
         />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-white">{opponent}</span>
+          <PlayerLink name={opponent} nested className="block truncate text-sm font-semibold text-white" />
           <span className="block truncate text-xs text-white/60">{tournament.naam}</span>
         </span>
         <span className="shrink-0 text-right text-xs text-white/80">

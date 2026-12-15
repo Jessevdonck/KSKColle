@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import { ArrowLeft, CheckCircle, AlertCircle, Trophy, Clock, Medal } from "lucide-react"
 import Link from "next/link"
+import PlayerLink from "@/app/components/PlayerLink"
 
 interface PuzzleData {
   puzzle_id: number
@@ -419,7 +420,7 @@ export default function PuzzleSolvePage() {
                       {puzzle.active_color === "white" ? "Wit" : "Zwart"}
                     </span> • {puzzle.solution.length} {puzzle.solution.length === 1 ? "zet" : "zetten"}
                     {puzzle.creator && (
-                      <span> • Door: <span className="font-medium">{puzzle.creator.voornaam} {puzzle.creator.achternaam}</span></span>
+                      <span> • Door: <PlayerLink voornaam={puzzle.creator.voornaam} achternaam={puzzle.creator.achternaam} className="font-medium" /></span>
                     )}
                   </p>
                 </div>
@@ -549,9 +550,11 @@ export default function PuzzleSolvePage() {
                           {index < 3 ? <Medal className="h-4 w-4" /> : `#${entry.rank}`}
                         </div>
                         <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
-                          <div className="font-medium text-gray-900 truncate">
-                            {entry.voornaam} {entry.achternaam}
-                          </div>
+                          <PlayerLink
+                            voornaam={entry.voornaam}
+                            achternaam={entry.achternaam}
+                            className="font-medium text-gray-900 truncate"
+                          />
                           <div className="text-sm text-gray-500 font-mono flex-shrink-0">
                             {formatTime(entry.solve_time_ms)}
                           </div>

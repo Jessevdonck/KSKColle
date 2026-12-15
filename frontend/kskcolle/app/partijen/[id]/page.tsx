@@ -51,6 +51,7 @@ import {
   type PartijModel,
   type PartijZet,
 } from "@/lib/partijPgn";
+import PlayerLink from "@/app/components/PlayerLink"
 
 /** Standaard PGN-headers uit de gegevens van de partij op de site. */
 const headersVanPartij = (p: PartijDetail): Record<string, string> => {
@@ -647,7 +648,8 @@ export default function PartijPage() {
             <ArrowLeft className="h-3 w-3" /> Partijendatabase
           </Link>
           <h1 className="truncate text-lg font-bold text-textColor">
-            {partij.wit.naam} – {partij.zwart?.naam}{" "}
+            <PlayerLink name={partij.wit.naam} /> –{" "}
+            {partij.zwart?.naam ? <PlayerLink name={partij.zwart.naam} /> : null}{" "}
             <span className="font-semibold text-muted-foreground">
               {pgnResultaat(partij.result).replace("1/2", "½")}
             </span>
@@ -1048,7 +1050,11 @@ export default function PartijPage() {
           {partij.updated_at && (
             <p className="text-[11px] text-muted-foreground">
               Laatst aangepast
-              {partij.updated_by?.naam ? ` door ${partij.updated_by.naam}` : ""}{" "}
+              {partij.updated_by?.naam ? (
+                <>
+                  {" "}door <PlayerLink name={partij.updated_by.naam} />
+                </>
+              ) : null}{" "}
               op{" "}
               {new Date(partij.updated_at).toLocaleString("nl-BE", {
                 dateStyle: "medium",
@@ -1120,7 +1126,7 @@ function SpelerBalk({ naam, wit }: { naam?: string | null; wit: boolean }) {
       <span
         className={`h-3 w-3 rounded-full border border-[#9ca3af] ${wit ? "bg-[#ffffff]" : "bg-[#1f2937]"}`}
       />
-      {naam ?? "?"}
+      {naam ? <PlayerLink name={naam} /> : "?"}
     </div>
   );
 }

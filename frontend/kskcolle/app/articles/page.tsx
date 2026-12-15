@@ -14,6 +14,7 @@ import { format } from "date-fns"
 import { nl } from "date-fns/locale"
 import { canManageArticles } from "@/lib/roleUtils"
 import { PageHeader } from "@/components/ui/page"
+import PlayerLink from "@/app/components/PlayerLink"
 
 const PAGE_SIZE = 10
 
@@ -344,7 +345,12 @@ function ArticleMeta({ article }: { article: Article }) {
     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
       <span className="inline-flex min-w-0 items-center gap-1">
         <User className="h-3.5 w-3.5 shrink-0" />
-        <span className="truncate">{article.author.voornaam} {article.author.achternaam}</span>
+        <PlayerLink
+          voornaam={article.author.voornaam}
+          achternaam={article.author.achternaam}
+          className="truncate"
+          nested
+        />
       </span>
       <span className="inline-flex items-center gap-1">
         <Calendar className="h-3.5 w-3.5 shrink-0" />

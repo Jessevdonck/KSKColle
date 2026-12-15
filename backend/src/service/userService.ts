@@ -265,6 +265,18 @@ export const getAllPublicUsers = async (): Promise<PublicUser[]> => {
   }
 };
 
+/** Voor- en achternaam van iedereen met een profielpagina (/profile/voornaam_achternaam). */
+export const getProfileNames = async (): Promise<{ voornaam: string; achternaam: string }[]> => {
+  try {
+    return await prisma.user.findMany({
+      select: { voornaam: true, achternaam: true },
+      orderBy: [{ achternaam: 'asc' }, { voornaam: 'asc' }],
+    });
+  } catch (error) {
+    throw handleDBError(error);
+  }
+};
+
 /** Jeugdleden met clubrating (publiek, zelfde velden als publicUsers). */
 export const getPublicYouthUsers = async (): Promise<PublicUser[]> => {
   try {

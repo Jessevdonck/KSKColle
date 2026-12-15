@@ -42,6 +42,8 @@ export const SHORT_CACHE_TTL_MS = {
   megaschaakPlayers: 60_000,
   /** Spelerslijst (clubrating): zelden gewijzigd; ververs na import/sluiting via invalidatePublicUsersCache. */
   publicUsers: 3 * DAY_MS,
+  /** Namen met een profielpagina (voor links naar profielen); kort zodat nieuwe leden snel linkbaar zijn. */
+  profileNames: 10 * 60_000,
 } as const;
 
 export function shortLivedCacheGet<T>(key: string): T | undefined {
@@ -81,6 +83,7 @@ export const SHORT_CACHE_KEY_PREFIX = {
   megaschaak: "megaschaak:",
   publicUsers: "users:publicUsers",
   publicYouth: "users:publicYouth",
+  profileNames: "users:profileNames",
 } as const;
 
 export function invalidateTournamentDetailCache(tournamentId?: number) {
@@ -103,4 +106,5 @@ export function invalidateMegaschaakCache() {
 export function invalidatePublicUsersCache() {
   shortLivedCacheDelete(SHORT_CACHE_KEY_PREFIX.publicUsers);
   shortLivedCacheDelete(SHORT_CACHE_KEY_PREFIX.publicYouth);
+  shortLivedCacheDelete(SHORT_CACHE_KEY_PREFIX.profileNames);
 }

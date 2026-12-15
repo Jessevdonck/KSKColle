@@ -28,12 +28,9 @@ import {
   type RankingResult,
   type RecordResult,
 } from "../../../lib/erelijsten"
+import PlayerLink from "@/app/components/PlayerLink"
 
-// Helper function to create URL-friendly names
-const createUrlFriendlyName = (voornaam: string, achternaam: string): string => {
-  return `${voornaam}_${achternaam}`.replace(/\s+/g, '_')
-}
-
+/** Naam in een erelijst: link naar het profiel als die speler er een heeft, anders gewone tekst. */
 const createClickableName = (name: string): ReactNode => {
   const displayName = cleanPlayerName(name)
   if (!displayName || displayName === '-') {
@@ -59,23 +56,7 @@ const createClickableName = (name: string): ReactNode => {
     )
   }
 
-  const nameParts = displayName.split(' ')
-  if (nameParts.length < 2) {
-    return <span className="text-gray-700">{displayName}</span>
-  }
-
-  const voornaam = nameParts[0]
-  const achternaam = nameParts.slice(1).join(' ')
-  const profileUrl = `/profile/${createUrlFriendlyName(voornaam, achternaam)}`
-
-  return (
-    <Link
-      href={profileUrl}
-      className="text-gray-900 hover:text-mainAccent hover:underline transition-colors cursor-pointer"
-    >
-      {displayName}
-    </Link>
-  )
+  return <PlayerLink name={displayName} className="text-gray-900" />
 }
 
 // ---------------------------------------------------------------------------

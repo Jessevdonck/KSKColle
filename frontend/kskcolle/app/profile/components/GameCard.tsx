@@ -2,6 +2,7 @@ import { GameWithRoundAndTournament } from "@/data/types"
 import { Card, CardContent } from "@/components/ui/card"
 import { normalizedResultForDisplay } from "@/lib/gameResultDisplay"
 import { isDrawResult, normalizeResultFlat } from "@/lib/countsAsSpeeldagPartij"
+import PlayerLink from "@/app/components/PlayerLink"
 
 interface GameCardProps {
   game: GameWithRoundAndTournament
@@ -48,15 +49,19 @@ export function GameCard({ game, playerId, compact }: GameCardProps) {
           <div className="flex flex-col gap-1 min-w-0">
             <div className="flex items-center gap-1.5 min-w-0">
               <div className="h-2.5 w-2.5 bg-gray-300 rounded-full flex-shrink-0" />
-              <span className={isProfilePlayerWhite ? "font-semibold text-textColor truncate" : "truncate text-xs"}>
-                {whitePlayerName}
-              </span>
+              {isProfilePlayerWhite ? (
+                <span className="font-semibold text-textColor truncate">{whitePlayerName}</span>
+              ) : (
+                <PlayerLink name={whitePlayerName} className="truncate text-xs" />
+              )}
             </div>
             <div className="flex items-center gap-1.5 min-w-0">
               <div className="h-2.5 w-2.5 bg-gray-700 rounded-full flex-shrink-0" />
-              <span className={!isProfilePlayerWhite ? "font-semibold text-textColor truncate" : "truncate text-xs"}>
-                {blackPlayerName}
-              </span>
+              {!isProfilePlayerWhite ? (
+                <span className="font-semibold text-textColor truncate">{blackPlayerName}</span>
+              ) : (
+                <PlayerLink name={blackPlayerName} className="truncate text-xs" />
+              )}
             </div>
           </div>
           

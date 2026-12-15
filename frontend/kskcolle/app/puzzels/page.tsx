@@ -15,6 +15,7 @@ import { Chess } from "chess.js"
 import ChessBoard from "../admin/puzzles/components/ChessBoard"
 import { FOUT_PAUZE_MS, usePuzzelAfkoeling } from "@/components/PuzzelAfkoeling"
 import Link from "next/link"
+import PlayerLink from "@/app/components/PlayerLink"
 
 // Analog Clock Component
 function AnalogClock({ solveTimeMs }: { solveTimeMs: number }) {
@@ -537,7 +538,7 @@ export default function PuzzlesPage() {
                       {currentPuzzle.active_color === "white" ? "Wit" : "Zwart"}
                     </span></span>
                     {currentPuzzle.creator && (
-                      <> • Door: <span className="font-medium">{currentPuzzle.creator.voornaam} {currentPuzzle.creator.achternaam}</span></>
+                      <> • Door: <PlayerLink voornaam={currentPuzzle.creator.voornaam} achternaam={currentPuzzle.creator.achternaam} className="font-medium" /></>
                     )}
                     {currentPuzzle.created_at && (
                       <> • {format(parseISO(currentPuzzle.created_at), "d MMM yyyy", { locale: nl })}</>
@@ -668,9 +669,11 @@ export default function PuzzlesPage() {
                           {index === 0 ? '1' : index === 1 ? '2' : index === 2 ? '3' : entry.rank}
                         </div>
                         <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
-                          <div className="text-sm font-medium text-gray-900 truncate">
-                            {entry.voornaam} {entry.achternaam}
-                          </div>
+                          <PlayerLink
+                            voornaam={entry.voornaam}
+                            achternaam={entry.achternaam}
+                            className="text-sm font-medium text-gray-900 truncate"
+                          />
                           <div className={`text-sm font-mono flex-shrink-0 ${
                             index < 3 ? 'text-mainAccent font-semibold' : 'text-gray-500'
                           }`}>

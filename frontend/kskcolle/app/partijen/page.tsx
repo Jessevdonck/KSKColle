@@ -9,6 +9,7 @@ import { useAuth } from "../contexts/auth"
 import { Input } from "@/components/ui/input"
 import type { PartijOverzicht } from "@/data/partij"
 import { rondeLabel } from "@/data/partij"
+import PlayerLink from "@/app/components/PlayerLink"
 
 const uitslagVoor = (p: PartijOverzicht, userId: number) => {
   const r = (p.result ?? "").replace(/\s+/g, "")
@@ -123,7 +124,11 @@ export default function PartijendatabasePage() {
                     title={ikWit ? "Jij speelde wit" : "Jij speelde zwart"}
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-textColor">{tegenstander ?? "Onbekend"}</span>
+                    <PlayerLink
+                      name={tegenstander ?? "Onbekend"}
+                      nested
+                      className="block truncate text-sm font-medium text-textColor"
+                    />
                     <span className="block truncate text-xs text-muted-foreground">
                       {p.toernooi.naam}
                       {p.toernooi.class_name ? ` · ${p.toernooi.class_name}` : ""} · {rondeLabel(p.ronde)}

@@ -145,6 +145,29 @@ const getPublicYouthUsers = async (ctx: KoaContext<GetAllPublicUserResponse>): P
 getPublicYouthUsers.validationScheme = null;
 
 /**
+ * @api {get} /users/profile-names Namen van alle spelers met een profielpagina
+ * @apiName GetProfileNames
+ * @apiGroup User
+ * @apiDescription Enkel voor- en achternaam, zodat de frontend namen kan linken naar /profile/...
+ * Profielpagina's zelf zijn al publiek via /users/by-name/public.
+ *
+ * @apiSuccess {Object[]} items Lijst van { voornaam, achternaam }.
+ */
+const getProfileNames = async (ctx: KoaContext<{ items: { voornaam: string; achternaam: string }[] }>) => {
+  const cached = shortLivedCacheGet<{ items: { voornaam: string; achternaam: string }[] }>(
+    SHORT_CACHE_KEY_PREFIX.profileNames,
+  );
+  if (cached) {
+    ctx.body = cached;
+    return;
+  }
+  const body = { items: await userService.getProfileNames() };
+  shortLivedCacheSet(SHORT_CACHE_KEY_PREFIX.profileNames, body, SHORT_CACHE_TTL_MS.profileNames);
+  ctx.body = body;
+};
+getProfileNames.validationScheme = null;
+
+/**
  * @api {post} /users Register a new user
  * @apiName RegisterUser
  * @apiGroup User
@@ -516,6 +539,7 @@ export default (parent: Router<ChessAppState, ChessAppContext>) => {
   router.get('/paginated', requireAuthentication, makeRequireRole('admin'), validate(getPaginatedUsers.validationScheme), getPaginatedUsers);
   router.get('/publicUsers', validate(getAllPublicUsers.validationScheme), getAllPublicUsers);
   router.get('/publicYouth', validate(getPublicYouthUsers.validationScheme), getPublicYouthUsers);
+  router.get('/profile-names', validate(getProfileNames.validationScheme), getProfileNames);
   router.post('/', requireAuthentication, makeRequireRole('admin'), authDelay, validate(registerUser.validationScheme), registerUser);
   router.get('/by-name', requireAuthentication, validate(getUserByNaam.validationScheme), getUserByNaam);
   router.get('/by-name/public', validate(getPublicUserByNaam.validationScheme), getPublicUserByNaam);

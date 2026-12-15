@@ -7,6 +7,7 @@ import { getAll } from "@/app/api"
 import { format } from "date-fns"
 import { nl } from "date-fns/locale"
 import { Calendar, Clock, Info, Search, ChevronDown, Archive, ChevronUp, AlertTriangle, X } from "lucide-react"
+import PlayerLink from "@/app/components/PlayerLink"
 
 const PlannedActivities = () => {
   const [showArchive, setShowArchive] = useState(false)
@@ -454,7 +455,7 @@ const PlannedActivities = () => {
                                       key={idx}
                                       className="text-gray-600 text-xs font-medium"
                                     >
-                                      {begeleider}
+                                      <PlayerLink name={begeleider} />
                                       {idx < begeleiders.length - 1 && ", "}
                                     </span>
                                   ));
@@ -527,7 +528,7 @@ const PlannedActivities = () => {
                                       key={idx}
                                       className="text-gray-600 text-xs font-medium"
                                     >
-                                      {begeleider}
+                                      <PlayerLink name={begeleider} />
                                       {idx < begeleiders.length - 1 && ", "}
                                     </span>
                                   ))}

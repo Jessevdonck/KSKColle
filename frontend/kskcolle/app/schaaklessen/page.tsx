@@ -6,6 +6,7 @@ import { CalendarDays, Clock, MapPin, Users, BookOpen, GraduationCap, X } from "
 import Image from "next/image"
 import { getAll } from "../api/index"
 import { PageHeader, PageShell } from "@/components/ui/page"
+import PlayerLink from "@/app/components/PlayerLink"
 
 interface CalendarEvent {
   event_id: number
@@ -280,7 +281,12 @@ export default function SchaaklessenPage() {
                            <div className="flex items-center justify-between mb-2">
                              <h3 className="font-semibold text-base text-gray-900">{lesson.title}</h3>
                              <span className={`text-xs px-2 py-1 rounded-full ${instructorInfo.bgColor} ${instructorInfo.textColor} border ${instructorInfo.borderColor}`}>
-                               {instructorInfo.name}
+                               {instructorInfo.name.split(', ').map((naam, i, all) => (
+                                 <span key={naam}>
+                                   <PlayerLink name={naam} />
+                                   {i < all.length - 1 && ', '}
+                                 </span>
+                               ))}
                              </span>
                            </div>
                            <div className="space-y-1">

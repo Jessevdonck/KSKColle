@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { toast } from "@/hooks/use-toast"
 import { createUitstap, deleteUitstap, getUitstappen, removeUitstapDeelnemer, updateUitstap } from "@/app/api/index"
 import { isVoorbij, type Uitstap } from "@/data/uitstap"
+import PlayerLink from "@/app/components/PlayerLink"
 
 type FormState = {
   titel: string
@@ -271,7 +272,7 @@ function UitstapRow({
               const naam = `${d.voornaam} ${d.achternaam}`
               return (
                 <span key={d.user_id} className="inline-flex items-center gap-1 rounded-full bg-neutral-100 py-0.5 pl-2 pr-1 text-xs">
-                  {naam}
+                  <PlayerLink voornaam={d.voornaam} achternaam={d.achternaam} />
                   <button
                     type="button"
                     onClick={() => onRemoveDeelnemer(u, d.user_id, naam)}

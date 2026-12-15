@@ -10,6 +10,7 @@ import { FOUT_PAUZE_MS, usePuzzelAfkoeling } from "@/components/PuzzelAfkoeling"
 import { Chess } from "chess.js"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "../contexts/auth"
+import PlayerLink from "@/app/components/PlayerLink"
 
 interface PuzzleData {
   puzzle_id: number
@@ -400,7 +401,8 @@ export default function LatestPuzzle() {
                   </h3>
                   {latestPuzzle.creator && (
                     <p className="text-sm text-gray-600">
-                      Door: {latestPuzzle.creator.voornaam} {latestPuzzle.creator.achternaam}
+                      Door:{" "}
+                      <PlayerLink voornaam={latestPuzzle.creator.voornaam} achternaam={latestPuzzle.creator.achternaam} />
                     </p>
                   )}
                 </div>
@@ -496,9 +498,11 @@ export default function LatestPuzzle() {
                         {index < 3 ? <Medal className="h-4 w-4" /> : `#${entry.rank}`}
                       </div>
                       <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
-                        <div className="font-medium text-gray-900 truncate">
-                          {entry.voornaam} {entry.achternaam}
-                        </div>
+                        <PlayerLink
+                          voornaam={entry.voornaam}
+                          achternaam={entry.achternaam}
+                          className="font-medium text-gray-900 truncate"
+                        />
                         <div className="text-sm text-gray-500 font-mono flex-shrink-0">
                           {formatTime(entry.solve_time_ms)}
                         </div>

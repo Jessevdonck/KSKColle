@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge"
 import { Users, Euro, Search } from 'lucide-react'
 import { format } from 'date-fns'
 import { nl } from 'date-fns/locale'
+import PlayerLink from "@/app/components/PlayerLink"
 
 export interface LidgeldUser {
   user_id: number
@@ -268,7 +269,9 @@ export default function LidgeldManagement({ embedded = false, onLidgeldUpdated }
                         </span>
                       </div>
                       <div>
-                        <CardTitle className="text-lg">{user.voornaam} {user.achternaam}</CardTitle>
+                        <CardTitle className="text-lg">
+                          <PlayerLink voornaam={user.voornaam} achternaam={user.achternaam} />
+                        </CardTitle>
                         <p className="text-sm text-gray-600">{user.email || 'Geen email'}</p>
                       </div>
                     </div>

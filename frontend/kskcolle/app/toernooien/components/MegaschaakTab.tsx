@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input"
 import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "../../contexts/auth"
 import { format, isPast } from "date-fns"
+import PlayerLink from "@/app/components/PlayerLink"
 
 interface MegaschaakTabProps {
   tournamentId: number
@@ -396,7 +397,7 @@ export default function MegaschaakTab({ tournamentId, tournamentName, megaschaak
                       >
                         <div className="flex-1">
                           <div className="font-medium text-gray-800">
-                            {player.voornaam} {player.achternaam}
+                            <PlayerLink voornaam={player.voornaam} achternaam={player.achternaam} />
                           </div>
                           <div className="text-sm text-gray-600">
                             <span>Rating: {player.schaakrating_elo}</span>
@@ -474,7 +475,7 @@ export default function MegaschaakTab({ tournamentId, tournamentName, megaschaak
                       </div>
                       <div>
                         <div className="font-medium text-gray-800">
-                          {player.voornaam} {player.achternaam}
+                          <PlayerLink voornaam={player.voornaam} achternaam={player.achternaam} />
                         </div>
                         <div className="text-sm text-gray-600">
                           Rating: {player.schaakrating_elo}

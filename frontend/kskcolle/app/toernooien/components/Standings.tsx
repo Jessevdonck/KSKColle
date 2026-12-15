@@ -27,6 +27,7 @@ import {
   showsElioRatingChange,
   usesBuchholzWorstTieBreak,
 } from "./tieBreakLente"
+import PlayerLink from "@/app/components/PlayerLink"
 
 interface StandingsProps {
   tournament: {
@@ -521,12 +522,9 @@ export default function Standings({ tournament, rounds }: StandingsProps) {
                       <div>
                         {game.opponent && game.opponent !== "Abs with msg" && game.opponent !== "Tegenstander onbekend" ? (
                           <div className="flex items-center gap-1">
-                            <Link
-                              href={`/profile/${createUrlFriendlyName(game.opponent.split(' ')[0], game.opponent.split(' ').slice(1).join(' '))}`}
-                              className="font-medium text-xs text-textColor hover:text-mainAccent transition-colors"
-                            >
+                            <PlayerLink name={game.opponent} className="font-medium text-xs text-textColor">
                               {game.opponent}{game.opponentRating ? ` (${game.opponentRating})` : ''}
-                            </Link>
+                            </PlayerLink>
                             {(() => {
                               const partijId = notatieZoeker(game)
                               return partijId ? (
