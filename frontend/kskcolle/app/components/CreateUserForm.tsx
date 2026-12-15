@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Checkbox } from "@/components/ui/checkbox";
-import { createUserWithPassword } from '../api';
+import { createUserWithPassword, updateLidgeldStatus } from '../api';
+import LidgeldFields, { buildLidgeldApiPayload, hasLidgeldInput, initLidgeldState } from '../admin/Users/components/LidgeldFields';
 import { CreateUserRequest } from '../../data/types';
 import { Calendar, UserPlus, CheckCircle, AlertCircle, User, Mail, Trophy, Shield, MapPin, Building, PenTool, Puzzle } from 'lucide-react';
 
@@ -54,6 +55,9 @@ export default function CreateUserForm({ onSuccess, onClose }: CreateUserFormPro
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Lidgeld meteen bij het aanmaken instellen (wordt na het aanmaken opgeslagen)
+  const [lidgeldForm, setLidgeldForm] = useState(() => initLidgeldState());
+  const [lidgeldWarning, setLidgeldWarning] = useState(false);
 
   const { register, handleSubmit, formState: { errors }, watch, setValue, getValues } = useForm<CreateUserRequest>({
     defaultValues: {
@@ -127,6 +131,13 @@ export default function CreateUserForm({ onSuccess, onClose }: CreateUserFormPro
       };
 
       const response = await createUserWithPassword('user-management', { arg: cleanData });
+      if (hasLidgeldInput(lidgeldForm)) {
+        try {
+          await updateLidgeldStatus(response.userId, buildLidgeldApiPayload(lidgeldForm));
+        } catch {
+          setLidgeldWarning(true);
+        }
+      }
       setSuccess(true);
       onSuccess?.(response.userId);
       
@@ -154,6 +165,11 @@ export default function CreateUserForm({ onSuccess, onClose }: CreateUserFormPro
             <p className="text-green-700 text-sm mb-4">
               Het wachtwoord is automatisch gegenereerd en naar het opgegeven emailadres gestuurd.
             </p>
+            {lidgeldWarning && (
+              <p className="text-amber-700 text-sm mb-4">
+                Het lidgeld kon niet opgeslagen worden. Stel het in via Lidgeldbeheer.
+              </p>
+            )}
             <Button
               onClick={onClose}
               variant="outline"
@@ -505,6 +521,9 @@ export default function CreateUserForm({ onSuccess, onClose }: CreateUserFormPro
           Selecteer de gewenste rollen voor deze gebruiker. Admin gebruikers hebben toegang tot alle beheerfuncties.
         </p>
       </div>
+
+      {/* Lidgeld */}
+      <LidgeldFields form={lidgeldForm} setForm={setLidgeldForm} isYouth={Boolean(watch('is_youth'))} />
 
       {/* Adres Gegevens - Vijfde rij */}
       <div className="bg-surface rounded-lg p-4 border border-neutral-200">

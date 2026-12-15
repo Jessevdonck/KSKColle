@@ -15,6 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import GeneratePasswordButton from "../../../../components/GeneratePasswordButton"
 import { format } from "date-fns"
 import type { User } from "@/data/types"
+import LidgeldFields, { buildLidgeldApiPayload, initLidgeldState, type LidgeldFormState } from "../LidgeldFields"
 
 const validationRules = {
   voornaam: {
@@ -82,82 +83,9 @@ const toDateInputString = (date: Date) => {
   return date ? new Date(date).toISOString().split("T")[0] : ""
 }
 
-const getAugust31st = () => {
-  const today = new Date()
-  const y = today.getFullYear()
-  const m = today.getMonth()
-  const d = today.getDate()
-  const yearForAug = m > 7 || (m === 7 && d > 31) ? y + 1 : y
-  return new Date(yearForAug, 7, 31)
-}
-
-function initLidgeldState(u: User) {
-  return {
-    lidgeld_betaald: Boolean(u.lidgeld_betaald),
-    lidgeld_periode_start: u.lidgeld_periode_start ? format(new Date(u.lidgeld_periode_start), "yyyy-MM-dd") : "",
-    lidgeld_periode_eind: u.lidgeld_periode_eind ? format(new Date(u.lidgeld_periode_eind), "yyyy-MM-dd") : "",
-    bondslidgeld_betaald: Boolean(u.bondslidgeld_betaald),
-    bondslidgeld_periode_start: u.bondslidgeld_periode_start
-      ? format(new Date(u.bondslidgeld_periode_start), "yyyy-MM-dd")
-      : "",
-    bondslidgeld_periode_eind: u.bondslidgeld_periode_eind
-      ? format(new Date(u.bondslidgeld_periode_eind), "yyyy-MM-dd")
-      : "",
-    jeugdlidgeld_betaald: Boolean(u.jeugdlidgeld_betaald ?? false),
-    jeugdlidgeld_periode_start: u.jeugdlidgeld_periode_start
-      ? format(new Date(u.jeugdlidgeld_periode_start), "yyyy-MM-dd")
-      : "",
-    jeugdlidgeld_periode_eind: u.jeugdlidgeld_periode_eind
-      ? format(new Date(u.jeugdlidgeld_periode_eind), "yyyy-MM-dd")
-      : "",
-  }
-}
-
-function buildLidgeldApiPayload(
-  form: ReturnType<typeof initLidgeldState>,
-) {
-  const today = new Date()
-  const august31 = getAugust31st()
-  return {
-    lidgeld_periode_start: form.lidgeld_periode_start
-      ? new Date(form.lidgeld_periode_start).toISOString()
-      : form.lidgeld_betaald
-        ? today.toISOString()
-        : null,
-    lidgeld_periode_eind: form.lidgeld_periode_eind
-      ? new Date(form.lidgeld_periode_eind).toISOString()
-      : form.lidgeld_betaald
-        ? august31.toISOString()
-        : null,
-    bondslidgeld_periode_start: form.bondslidgeld_periode_start
-      ? new Date(form.bondslidgeld_periode_start).toISOString()
-      : form.bondslidgeld_betaald
-        ? today.toISOString()
-        : null,
-    bondslidgeld_periode_eind: form.bondslidgeld_periode_eind
-      ? new Date(form.bondslidgeld_periode_eind).toISOString()
-      : form.bondslidgeld_betaald
-        ? august31.toISOString()
-        : null,
-    jeugdlidgeld_periode_start: form.jeugdlidgeld_periode_start
-      ? new Date(form.jeugdlidgeld_periode_start).toISOString()
-      : form.jeugdlidgeld_betaald
-        ? today.toISOString()
-        : null,
-    jeugdlidgeld_periode_eind: form.jeugdlidgeld_periode_eind
-      ? new Date(form.jeugdlidgeld_periode_eind).toISOString()
-      : form.jeugdlidgeld_betaald
-        ? august31.toISOString()
-        : null,
-    lidgeld_betaald: form.lidgeld_betaald,
-    bondslidgeld_betaald: form.bondslidgeld_betaald,
-    jeugdlidgeld_betaald: form.jeugdlidgeld_betaald,
-  }
-}
-
 function mergeUserWithLidgeldResponse(
   updated: User,
-  form: ReturnType<typeof initLidgeldState>,
+  form: LidgeldFormState,
 ): User {
   const p = buildLidgeldApiPayload(form)
   return {
@@ -574,160 +502,7 @@ export default function EditForm({ user, onClose, onRefresh }: EditFormProps) {
         </div>
 
         {/* Lidgeld */}
-        <div className="bg-surface rounded-lg p-3 border border-neutral-200">
-          <h3 className="text-sm font-semibold text-mainAccent mb-2.5 flex items-center gap-2">
-            <Euro className="h-3.5 w-3.5" />
-            Lidgeld en bondslidgeld
-          </h3>
-          <div
-            className={`grid gap-4 ${watch("is_youth") ? "grid-cols-1 md:grid-cols-3" : "grid-cols-1 md:grid-cols-2"}`}
-          >
-            <div className="space-y-3 rounded-md bg-neutral-50 p-3 border border-neutral-200">
-              <h4 className="text-xs font-medium text-textColor">Club lidgeld</h4>
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="lf_lidgeld"
-                  checked={lidgeldForm.lidgeld_betaald}
-                  onCheckedChange={(checked) => {
-                    const today = new Date()
-                    const aug = getAugust31st()
-                    setLidgeldForm((prev) => ({
-                      ...prev,
-                      lidgeld_betaald: !!checked,
-                      lidgeld_periode_start:
-                        checked && !prev.lidgeld_periode_start ? format(today, "yyyy-MM-dd") : prev.lidgeld_periode_start,
-                      lidgeld_periode_eind:
-                        checked && !prev.lidgeld_periode_eind ? format(aug, "yyyy-MM-dd") : prev.lidgeld_periode_eind,
-                    }))
-                  }}
-                />
-                <Label htmlFor="lf_lidgeld" className="text-xs font-medium text-gray-700">
-                  Betaald
-                </Label>
-              </div>
-              <div>
-                <Label className="text-xs text-gray-700">Start</Label>
-                <Input
-                  type="date"
-                  className="mt-1 text-sm"
-                  value={lidgeldForm.lidgeld_periode_start}
-                  onChange={(e) => setLidgeldForm((p) => ({ ...p, lidgeld_periode_start: e.target.value }))}
-                />
-              </div>
-              <div>
-                <Label className="text-xs text-gray-700">Einde</Label>
-                <Input
-                  type="date"
-                  className="mt-1 text-sm"
-                  value={lidgeldForm.lidgeld_periode_eind}
-                  onChange={(e) => setLidgeldForm((p) => ({ ...p, lidgeld_periode_eind: e.target.value }))}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-3 rounded-md bg-neutral-50 p-3 border border-neutral-200">
-              <h4 className="text-xs font-medium text-textColor">Bondslidgeld</h4>
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="lf_bonds"
-                  checked={lidgeldForm.bondslidgeld_betaald}
-                  onCheckedChange={(checked) => {
-                    const today = new Date()
-                    const aug = getAugust31st()
-                    setLidgeldForm((prev) => ({
-                      ...prev,
-                      bondslidgeld_betaald: !!checked,
-                      bondslidgeld_periode_start:
-                        checked && !prev.bondslidgeld_periode_start
-                          ? format(today, "yyyy-MM-dd")
-                          : prev.bondslidgeld_periode_start,
-                      bondslidgeld_periode_eind:
-                        checked && !prev.bondslidgeld_periode_eind ? format(aug, "yyyy-MM-dd") : prev.bondslidgeld_periode_eind,
-                    }))
-                  }}
-                />
-                <Label htmlFor="lf_bonds" className="text-xs font-medium text-gray-700">
-                  Betaald
-                </Label>
-              </div>
-              <div>
-                <Label className="text-xs text-gray-700">Start</Label>
-                <Input
-                  type="date"
-                  className="mt-1 text-sm"
-                  value={lidgeldForm.bondslidgeld_periode_start}
-                  onChange={(e) =>
-                    setLidgeldForm((p) => ({ ...p, bondslidgeld_periode_start: e.target.value }))
-                  }
-                />
-              </div>
-              <div>
-                <Label className="text-xs text-gray-700">Einde</Label>
-                <Input
-                  type="date"
-                  className="mt-1 text-sm"
-                  value={lidgeldForm.bondslidgeld_periode_eind}
-                  onChange={(e) =>
-                    setLidgeldForm((p) => ({ ...p, bondslidgeld_periode_eind: e.target.value }))
-                  }
-                />
-              </div>
-            </div>
-
-            {watch("is_youth") && (
-              <div className="space-y-3 rounded-md bg-neutral-50 p-3 border border-neutral-200">
-                <h4 className="text-xs font-medium text-textColor">Jeugdlidgeld</h4>
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="lf_jeugd"
-                    checked={lidgeldForm.jeugdlidgeld_betaald}
-                    onCheckedChange={(checked) => {
-                      const t = new Date()
-                      const y = t.getFullYear()
-                      const mo = t.getMonth()
-                      const da = t.getDate()
-                      const yearAug = mo > 7 || (mo === 7 && da > 31) ? y + 1 : y
-                      const aug = new Date(yearAug, 7, 31)
-                      setLidgeldForm((prev) => ({
-                        ...prev,
-                        jeugdlidgeld_betaald: !!checked,
-                        jeugdlidgeld_periode_start:
-                          checked && !prev.jeugdlidgeld_periode_start ? format(t, "yyyy-MM-dd") : prev.jeugdlidgeld_periode_start,
-                        jeugdlidgeld_periode_eind:
-                          checked && !prev.jeugdlidgeld_periode_eind ? format(aug, "yyyy-MM-dd") : prev.jeugdlidgeld_periode_eind,
-                      }))
-                    }}
-                  />
-                  <Label htmlFor="lf_jeugd" className="text-xs font-medium text-gray-700">
-                    Betaald
-                  </Label>
-                </div>
-                <div>
-                  <Label className="text-xs text-gray-700">Start</Label>
-                  <Input
-                    type="date"
-                    className="mt-1 text-sm"
-                    value={lidgeldForm.jeugdlidgeld_periode_start}
-                    onChange={(e) =>
-                      setLidgeldForm((p) => ({ ...p, jeugdlidgeld_periode_start: e.target.value }))
-                    }
-                  />
-                </div>
-                <div>
-                  <Label className="text-xs text-gray-700">Einde</Label>
-                  <Input
-                    type="date"
-                    className="mt-1 text-sm"
-                    value={lidgeldForm.jeugdlidgeld_periode_eind}
-                    onChange={(e) =>
-                      setLidgeldForm((p) => ({ ...p, jeugdlidgeld_periode_eind: e.target.value }))
-                    }
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+        <LidgeldFields form={lidgeldForm} setForm={setLidgeldForm} isYouth={Boolean(watch("is_youth"))} />
 
         {/* Admin Rights */}
         <div className="bg-surface rounded-lg p-3 border border-neutral-200">
