@@ -6,7 +6,7 @@ import { expectedScore, whiteScoreOfPlayedGame } from "./elio"
  *
  * Vertrekpunt is het Elio-verschil (Elo-formule). Daarop komen correcties in "Elio-punten":
  * - Witte kleur: wit scoort in de praktijk iets beter dan zwart.
- * - Vorm: scoorde een speler de laatste partijen beter of slechter dan zijn rating voorspelde?
+ * - Vorm: scoorde een speler in dit toernooi beter of slechter dan zijn rating voorspelde?
  * - Onderlinge duels: scoort wit tegen deze tegenstander beter of slechter dan verwacht?
  * Elke correctie is begrensd en weegt minder door bij weinig partijen.
  *
@@ -33,8 +33,6 @@ export interface Prediction {
 }
 
 const WIT_VOORDEEL = 30
-const VORM_PARTIJEN = 10
-const VORM_MAANDEN = 18
 const VORM_MAX = 80
 const DUEL_MAX = 60
 const CLUB_REMISE = 0.18
@@ -49,6 +47,7 @@ const timeOf = (g: GameWithRoundAndTournament) => new Date(g.round?.ronde_datum 
 /** Een aan het bord gespeelde partij met de ratings van toen, vanuit `playerId` bekeken. */
 interface Played {
   t: number
+  tournamentId?: number
   opponentId: number
   score: number
   expected: number | null
@@ -77,6 +76,7 @@ function playedGames(
     const opp = isWhite ? g.speler2_rating_at_time : g.speler1_rating_at_time
     out.push({
       t,
+      tournamentId: g.round?.tournament_id,
       opponentId: (isWhite ? g.speler2_id : g.speler1_id) as number,
       score: isWhite ? whiteScore : 1 - whiteScore,
       expected: own && opp ? expectedScore(own, opp) : null,
@@ -112,6 +112,8 @@ export function predictGame(input: {
   whiteGames: GameWithRoundAndTournament[]
   blackGames: GameWithRoundAndTournament[]
   tournamentName?: string | null
+  /** Vorm = de partijen van dit toernooi */
+  tournamentId?: number
   /** Enkel partijen vóór dit moment tellen mee (bv. de speeldatum) */
   before?: number
   excludeGameId?: number
@@ -121,8 +123,9 @@ export function predictGame(input: {
   const white = playedGames(input.whiteGames, input.whiteId, blitz, before, input.excludeGameId)
   const black = playedGames(input.blackGames, input.blackId, blitz, before, input.excludeGameId)
 
-  const sinds = (before === Number.POSITIVE_INFINITY ? Date.now() : before) - VORM_MAANDEN * 30 * 24 * 3600 * 1000
-  const recent = (list: Played[]) => list.filter((g) => g.t >= sinds).slice(0, VORM_PARTIJEN)
+  // Vorm: enkel de partijen van dit toernooi (vóór deze partij)
+  const recent = (list: Played[]) =>
+    input.tournamentId === undefined ? [] : list.filter((g) => g.tournamentId === input.tournamentId)
 
   const factors: Factor[] = [
     { label: "Elio-verschil", elio: input.whiteElo - input.blackElo, detail: `${input.whiteElo} – ${input.blackElo}` },
@@ -132,7 +135,9 @@ export function predictGame(input: {
   const vormWit = surplus(recent(white), 400, VORM_MAX, 6)
   const vormZwart = surplus(recent(black), 400, VORM_MAX, 6)
   const vormDetail = (v: { n: number; delta: number }) =>
-    v.n === 0 ? "geen recente partijen" : `${v.delta >= 0 ? "+" : "−"}${Math.abs(v.delta * v.n).toFixed(1)} punten t.o.v. verwacht in ${v.n} partijen`
+    v.n === 0
+      ? "nog geen partijen in dit toernooi"
+      : `${v.delta >= 0 ? "+" : "−"}${Math.abs(v.delta * v.n).toFixed(1)} punten t.o.v. verwacht in ${v.n} ${v.n === 1 ? "partij" : "partijen"} dit toernooi`
   factors.push({ label: `Vorm ${input.whiteName}`, elio: vormWit.elio, detail: vormDetail(vormWit) })
   factors.push({ label: `Vorm ${input.blackName}`, elio: -vormZwart.elio, detail: vormDetail(vormZwart) })
 

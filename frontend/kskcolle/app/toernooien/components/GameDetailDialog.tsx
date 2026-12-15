@@ -212,6 +212,7 @@ export default function GameDetailDialog({
         whiteGames: whiteGames ?? [],
         blackGames: blackGames ?? [],
         tournamentName,
+        tournamentId,
         before: roundDate ? new Date(roundDate).getTime() : undefined,
         excludeGameId: game.game_id,
       })
@@ -320,7 +321,7 @@ export default function GameDetailDialog({
                   </li>
                 ))}
                 <li className="pt-1 text-[11px]">
-                  In Elio-punten voor wit. Vorm = recente partijen t.o.v. wat de rating voorspelde; de
+                  In Elio-punten voor wit. Vorm = partijen in dit toernooi t.o.v. wat de rating voorspelde; de
                   remisekans komt uit hoe vaak beide spelers remise spelen.
                 </li>
               </ul>
