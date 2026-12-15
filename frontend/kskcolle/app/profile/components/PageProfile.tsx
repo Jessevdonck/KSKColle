@@ -186,7 +186,7 @@ export default function PlayerProfile() {
             Rij 2: nog te spelen + recente partijen | palmares.
             Kolom 3 (beide rijen): resultaten + onderlinge resultaten.
             Recente partijen en onderlinge resultaten vullen hun kolom tot onderaan (de lijst
-            scrolt erbinnen), zodat alle kolommen onderaan gelijk eindigen.
+            scrolt erbinnen). Het palmares is zo hoog als de tabel zelf, zonder lege ruimte eronder.
             Mobiel: één lijst, volgorde via order-*.
           */}
           <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.6fr)_minmax(0,0.95fr)] lg:grid-rows-[auto_1fr]">
@@ -232,7 +232,7 @@ export default function PlayerProfile() {
               </div>
             </div>
 
-            <div className="order-7 min-w-0 lg:order-none lg:col-start-2 lg:row-start-2 empty:hidden">
+            <div className="order-7 min-w-0 lg:order-none lg:col-start-2 lg:row-start-2 lg:self-start empty:hidden">
               <Palmares
                 playerId={player.user_id}
                 voornaam={player.voornaam}

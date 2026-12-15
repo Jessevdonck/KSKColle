@@ -122,7 +122,7 @@ export default function Palmares({
   playerId: number;
   voornaam: string;
   achternaam: string;
-  /** Op desktop de volledige hoogte van de ouder innemen, zonder maximale tabelhoogte */
+  /** Op desktop geen maximale tabelhoogte: de tabel toont alle jaren zonder te scrollen */
   fill?: boolean;
 }) {
   const { data: placements = [] } = useSWR<Placement[]>(
@@ -240,9 +240,7 @@ export default function Palmares({
 
   return (
     <div
-      className={`flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-surface shadow-sm ${
-        fill ? "lg:h-full" : ""
-      }`}
+      className="flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-surface shadow-sm"
     >
       <div className="flex items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 px-4 py-2.5">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-800">
@@ -256,7 +254,7 @@ export default function Palmares({
         </div>
       </div>
       <div
-        className={`max-h-[420px] overflow-auto ${fill ? "lg:max-h-none lg:flex-1" : ""}`}
+        className={`max-h-[420px] overflow-auto ${fill ? "lg:max-h-none" : ""}`}
       >
         <table className="w-full border-collapse text-xs">
           <thead className="sticky top-0 z-10 bg-gray-50">
