@@ -48,14 +48,18 @@ export function isDrawResult(result: string | null | undefined): boolean {
 }
 
 /**
- * Kolom Partijen, megaschaak, profiel: besliste partij met tegenstander (incl. forfait).
+ * Kolom Partijen, megaschaak, profiel: aan het bord gespeelde partij (geen bye, afwezigheid of forfait).
  */
 export function countsAsSpeeldagPartij(
   result: string | null | undefined,
   speler2_id: number | null | undefined,
 ): boolean {
   if (speler2_id == null) return false;
-  return isDecidedGameWithOpponentResult(result);
+  if (!isDecidedGameWithOpponentResult(result)) return false;
+  // Forfaits (1-0R, 0-1FF, 0-0, ...) zijn niet aan het bord gespeeld: ze tellen niet als
+  // partij (de punten van een forfaitzege blijven wel). Tie-breaks gebruiken
+  // isDecidedGameWithOpponentResult en rekenen forfaits dus nog steeds mee.
+  return !isForfeitResult(result);
 }
 
 export function isForfeitResult(result: string | null | undefined): boolean {

@@ -14,7 +14,7 @@ import {
   pairingResultBadgeClass,
   pairingResultBadgeText,
 } from "@/lib/gameResultDisplay"
-import { countsAsSpeeldagPartij, isDrawResult, isForfeitResult, normalizeResultFlat } from "@/lib/countsAsSpeeldagPartij"
+import { countsAsSpeeldagPartij, isDecidedGameWithOpponentResult, isDrawResult, isForfeitResult, normalizeResultFlat } from "@/lib/countsAsSpeeldagPartij"
 
 export type DetailPlayer = {
   user_id: number
@@ -64,7 +64,7 @@ function isOverTheBoard(result: string | null, speler2Id: number | null | undefi
 /** Score van `playerId` in een beslist resultaat (forfait inbegrepen), anders null. */
 function scoreFor(game: GameWithRoundAndTournament, playerId: number): number | null {
   const result = normalizedResultForDisplay(game.result ?? null, game.uitgestelde_datum)
-  if (!countsAsSpeeldagPartij(result, game.speler2_id)) return null
+  if (game.speler2_id == null || !isDecidedGameWithOpponentResult(result)) return null
   const flat = normalizeResultFlat(result)
   const isWhite = game.speler1_id === playerId
   if (flat.startsWith("1-0")) return isWhite ? 1 : 0
