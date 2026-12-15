@@ -142,7 +142,7 @@ export default function HeadToHead({
             </SelectContent>
           </Select>
 
-          <div className="grid grid-cols-4 gap-2 text-center">
+          <div className="grid grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.6fr)] gap-1.5 text-center lg:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.6fr)]">
             <Stat label="Winst" value={summary.wins} />
             <Stat label="Remise" value={summary.draws} />
             <Stat label="Verlies" value={summary.losses} />
@@ -186,9 +186,13 @@ export default function HeadToHead({
 
 function Stat({ label, value }: { label: string; value: number | string }) {
   return (
-    <div className="rounded border border-border/50 bg-muted/20 px-1 py-1.5">
-      <div className="text-[10px] uppercase text-muted-foreground">{label}</div>
-      <div className="text-lg font-bold tabular-nums text-textColor">
+    <div className="min-w-0 rounded border border-border/50 bg-muted/20 px-1 py-1.5">
+      <div className="truncate text-[10px] uppercase text-muted-foreground">{label}</div>
+      <div
+        className={`whitespace-nowrap font-bold tabular-nums tracking-tight text-textColor ${
+          String(value).length > 5 ? "text-base leading-7" : "text-lg"
+        }`}
+      >
         {value}
       </div>
     </div>
