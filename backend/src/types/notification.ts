@@ -6,6 +6,7 @@ export interface Notification {
   message: string
   related_article_id?: number | null
   related_comment_id?: number | null
+  link?: string | null
   is_read: boolean
   created_at: Date | string
 }
@@ -17,6 +18,7 @@ export interface CreateNotificationRequest {
   message: string
   related_article_id?: number
   related_comment_id?: number
+  link?: string
 }
 
 export interface GetNotificationsRequest {
@@ -40,4 +42,5 @@ export const NotificationTypes = {
   GAME_POSTPONED: 'game_postponed',
   ABSENCE_REPORTED: 'absence_reported',
   JUBILEUM: 'jubileum',
+  PARTIJ_GEIMPORTEERD: 'partij_geimporteerd',
 } as const

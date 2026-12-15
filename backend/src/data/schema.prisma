@@ -310,6 +310,7 @@ model Notification {
   message            String      @db.Text
   related_article_id Int?
   related_comment_id Int?
+  link               String?     @db.VarChar(255) // interne link, bv. /partijen/123
   is_read            Boolean     @default(false)
   created_at         DateTime    @default(now())
   

@@ -2,6 +2,8 @@ import { prisma } from './data';
 import ServiceError from '../core/serviceError';
 import handleDBError from './handleDBError';
 import { normalizeResultFlat, isDecidedGameWithOpponentResult } from '../core/countsAsSpeeldagPartij';
+import { createNotification } from './notificationService';
+import { NotificationTypes } from '../types/notification';
 
 /**
  * Partijendatabase: de notatie (PGN) van een gespeelde partij.
@@ -143,6 +145,31 @@ export const getMijnPartijen = async (userId: number) => {
   }
 };
 
+/**
+ * Eerste keer dat een notatie bewaard wordt: de tegenstander krijgt een notificatie op de
+ * website met een link naar de partij. Latere aanpassingen geven geen nieuwe melding.
+ * Een fout hier mag het bewaren niet tegenhouden.
+ */
+const meldImportAanTegenstander = async (game: GameRow, userId: number) => {
+  const importeur = game.speler1_id === userId ? game.speler1 : game.speler2;
+  const tegenstanderId = game.speler1_id === userId ? game.speler2_id : game.speler1_id;
+  if (!tegenstanderId || tegenstanderId === userId) return;
+
+  const { tournament, ronde_nummer, type, label } = game.round;
+  const ronde = type === 'REGULAR' ? `ronde ${ronde_nummer}` : label || 'inhaalronde';
+  try {
+    await createNotification({
+      user_id: tegenstanderId,
+      type: NotificationTypes.PARTIJ_GEIMPORTEERD,
+      title: 'Partij toegevoegd aan de partijendatabase',
+      message: `${naam(importeur) ?? 'Je tegenstander'} heeft jullie partij uit ${tournament.naam} (${ronde}) geïmporteerd. Ze is enkel zichtbaar voor jullie twee.`,
+      link: `/partijen/${game.game_id}`,
+    });
+  } catch (error) {
+    console.error('Failed to create partij import notification:', error);
+  }
+};
+
 export const getPartij = async (gameId: number, userId: number) => {
   try {
     return toDetailDto(await getGameForPlayer(gameId, userId));
@@ -179,11 +206,15 @@ export const savePartij = async (
       }
     }
 
+    const eersteImport = !game.partijNotatie;
+
     await prisma.gamePgn.upsert({
       where: { game_id: gameId },
       create: { game_id: gameId, pgn, updated_by_id: userId },
       update: { pgn, updated_by_id: userId },
     });
+
+    if (eersteImport) await meldImportAanTegenstander(game, userId);
 
     return toDetailDto(await getGameForPlayer(gameId, userId));
   } catch (error) {

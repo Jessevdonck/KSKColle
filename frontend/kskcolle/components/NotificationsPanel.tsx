@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { mutate } from 'swr'
 import { X, CheckCheck, BellOff } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
@@ -113,7 +114,22 @@ export default function NotificationsPanel() {
                   <p className={`text-sm leading-snug ${n.is_read ? 'text-gray-700' : 'font-semibold text-gray-900'}`}>
                     {n.title}
                   </p>
-                  <p className="mt-0.5 text-xs text-gray-600 line-clamp-2">{n.message}</p>
+                  <p className="mt-0.5 text-xs text-gray-600 line-clamp-3">{n.message}</p>
+                  {n.link && (
+                    <p className="mt-0.5 text-xs text-gray-600">
+                      Om naar de partij te gaan,{' '}
+                      <Link
+                        href={n.link}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          markAsRead(n)
+                        }}
+                        className="font-semibold text-mainAccent underline underline-offset-2 hover:text-mainAccentDark"
+                      >
+                        klik hier
+                      </Link>
+                    </p>
+                  )}
                   <p className="mt-1 text-[11px] text-gray-400">
                     {formatDistanceToNow(new Date(n.created_at), { addSuffix: true, locale: nl })}
                   </p>

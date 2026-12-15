@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -8,7 +9,7 @@ import * as api from '../api/index.js'
 import { Notification, GetNotificationsResponse } from '../../data/notification'
 import { format } from 'date-fns'
 import { nl } from 'date-fns/locale'
-import { Bell, Trash2, Check, CheckCheck, MessageSquare, Reply, Clock, Calendar, Award } from 'lucide-react'
+import { Bell, Trash2, Check, CheckCheck, MessageSquare, Reply, Clock, Calendar, Award, BookOpen } from 'lucide-react'
 import { PageHeader } from "@/components/ui/page"
 
 export default function NotificationsPage() {
@@ -117,6 +118,8 @@ export default function NotificationsPage() {
         return <Calendar className={iconClass} />
       case 'jubileum':
         return <Award className={iconClass} />
+      case 'partij_geimporteerd':
+        return <BookOpen className={iconClass} />
       default:
         return <Bell className={iconClass} />
     }
@@ -134,6 +137,8 @@ export default function NotificationsPage() {
         return 'Afwezigheid gemeld'
       case 'jubileum':
         return 'Jubileum'
+      case 'partij_geimporteerd':
+        return 'Partijendatabase'
       default:
         return 'Notificatie'
     }
@@ -254,6 +259,19 @@ export default function NotificationsPage() {
                       
                       <p className="text-gray-700 mb-3">
                         {notification.message}
+                        {notification.link && (
+                          <>
+                            {' '}Om naar de partij te gaan,{' '}
+                            <Link
+                              href={notification.link}
+                              onClick={() => !notification.is_read && handleMarkAsRead(notification.notification_id)}
+                              className="font-semibold text-mainAccent underline underline-offset-2 hover:text-mainAccentDark"
+                            >
+                              klik hier
+                            </Link>
+                            .
+                          </>
+                        )}
                       </p>
                       
                       <div className="flex items-center justify-between text-sm text-gray-500">

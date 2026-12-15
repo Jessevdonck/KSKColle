@@ -19,6 +19,7 @@ export const createNotification = async (notificationData: CreateNotificationReq
         message: notificationData.message,
         related_article_id: notificationData.related_article_id || null,
         related_comment_id: notificationData.related_comment_id || null,
+        link: notificationData.link || null,
       }
     })
 
