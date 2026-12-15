@@ -628,7 +628,12 @@ export default function ErelijstView({ slug }: { slug: string }) {
       </Link>
 
       {selectedTournament && (
-        <div className="bg-surface rounded-lg border border-gray-200 overflow-hidden shadow-sm">
+        // Smalle lijsten (jaar + winnaar) niet over de volle breedte uitrekken
+        <div
+          className={`bg-surface rounded-lg border border-gray-200 overflow-hidden shadow-sm ${
+            currentFormat === 'zomer' || currentFormat === 'konijn' ? 'max-w-lg' : ''
+          }`}
+        >
           <div className="border-b border-border/50 bg-surface px-3 py-2">
             <h2 className="text-sm font-semibold text-gray-900 flex items-center space-x-2">
               <Crown className="text-mainAccent text-yellow-400" size={18} />
@@ -712,7 +717,8 @@ export default function ErelijstView({ slug }: { slug: string }) {
                 })}
               </div>
             ) : currentFormat === 'records' ? (
-              <ErelijstSectionList>
+              // Records naast elkaar
+              <div className="grid grid-cols-1 items-start gap-2 md:grid-cols-2 xl:grid-cols-3">
                 {recordResults.map((record, index) => (
                   <ErelijstSection key={index} title={record.titel}>
                     <ErelijstTable
@@ -725,7 +731,7 @@ export default function ErelijstView({ slug }: { slug: string }) {
                     />
                   </ErelijstSection>
                 ))}
-              </ErelijstSectionList>
+              </div>
             ) : currentFormat === 'snelschaak' ? (
               <>
                 <ErelijstTable
