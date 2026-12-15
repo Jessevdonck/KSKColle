@@ -11,7 +11,7 @@ import { Upload, FileText, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import useSWRMutation from 'swr/mutation';
 import * as api from '../../api';
 
-export default function SevillaImportPage() {
+export default function SevillaImport() {
   const [file, setFile] = useState<File | null>(null);
   const [tournamentName, setTournamentName] = useState('');
   const [jsonContent, setJsonContent] = useState('');
@@ -185,19 +185,7 @@ export default function SevillaImportPage() {
   };
 
   return (
-    <div className="container mx-auto p-4 max-w-4xl">
-      <div className="mb-4 flex items-center gap-2.5">
-        <div className="shrink-0">
-          <Upload className="h-5 w-5 text-mainAccent" />
-        </div>
-        <div>
-          <h1 className="text-xl font-semibold text-gray-900 md:text-2xl">Sevilla Toernooi Import</h1>
-          <p className="text-muted-foreground text-xs">
-            Importeer toernooigegevens van Sevilla (.json) bestanden naar uw systeem.
-          </p>
-        </div>
-      </div>
-
+    <div className="max-w-4xl">
       <div className="grid gap-4">
         {/* File Upload */}
         <Card>

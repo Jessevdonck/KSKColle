@@ -9,7 +9,7 @@ import type { User } from "@/data/types"
 import AddOrEditUser from "./components/AddOrEditUser"
 import UserList from "./UserList"
 import EditForm from "./components/forms/EditForm"
-import { Users, Settings, Mail, Copy, AlertTriangle } from "lucide-react"
+import { Users, Copy, AlertTriangle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 export default function UsersManagement() {
@@ -107,7 +107,7 @@ export default function UsersManagement() {
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="flex items-center justify-center py-16">
         <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
           <AlertTriangle className="h-9 w-9 text-red-500 mx-auto mb-2" />
           <h2 className="text-lg font-bold text-red-600 mb-1.5">Fout bij laden van spelers</h2>
@@ -119,7 +119,7 @@ export default function UsersManagement() {
 
   if (!usersData) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="flex items-center justify-center py-16">
         <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-3"></div>
           <p className="text-gray-600 text-base">Spelers worden geladen...</p>
@@ -129,39 +129,27 @@ export default function UsersManagement() {
   }
 
   return (
-    <div className="min-h-screen">
-      <div className="">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-          <div className="flex items-center gap-2.5">
-            <div className="shrink-0">
-              <Settings className="h-5 w-5 text-mainAccent" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <h1 className="text-xl font-semibold text-gray-900 md:text-2xl">Ledenbeheer</h1>
-              <div className="flex items-center gap-3 mt-1 text-sm text-gray-600">
-                <div className="flex items-center gap-1">
-                  <Users className="h-3 w-3" />
-                  <span>{usersData.total} geregistreerde spelers</span>
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 flex-shrink-0">
-              <Button
-                onClick={handleCopyActiveMemberEmails}
-                variant="outline"
-                className="flex items-center gap-2"
-              >
-                <Mail className="h-4 w-4" />
-                <Copy className="h-4 w-4" />
-                Kopieer Emailadressen Actieve Leden
-              </Button>
-              <AddOrEditUser onRefresh={refreshUsers} />
-            </div>
-          </div>
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="flex items-center gap-1.5 text-sm text-gray-600">
+          <Users className="h-4 w-4 text-mainAccent" />
+          <span><span className="font-semibold text-gray-900">{usersData.total}</span> geregistreerde spelers</span>
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            onClick={handleCopyActiveMemberEmails}
+            variant="outline"
+            size="sm"
+            className="flex items-center gap-2"
+          >
+            <Copy className="h-4 w-4" />
+            E-mails actieve leden kopiëren
+          </Button>
+          <AddOrEditUser onRefresh={refreshUsers} />
         </div>
       </div>
 
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div>
         <div className="space-y-4">
           <UserList
             users={usersData.items || []}

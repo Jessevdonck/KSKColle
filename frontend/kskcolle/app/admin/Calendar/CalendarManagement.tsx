@@ -5,7 +5,7 @@ import type { CalendarEvent } from "../../../data/types"
 import { getAll } from "@/app/api"
 import CalendarEventForm from "./CalenderEventForm"
 import CalendarEventList from "./CalenderEventList"
-import { Calendar, Settings, Users, User, AlertTriangle } from "lucide-react"
+import { Calendar, Users, User, AlertTriangle } from "lucide-react"
 
 const CalendarManagement = () => {
   const [showYouth, setShowYouth] = useState(false)
@@ -126,7 +126,7 @@ const CalendarManagement = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="flex items-center justify-center py-16">
         <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
           <AlertTriangle className="h-9 w-9 text-red-500 mx-auto mb-2" />
           <h2 className="text-lg font-bold text-red-600 mb-1.5">Fout bij laden van evenementen</h2>
@@ -138,7 +138,7 @@ const CalendarManagement = () => {
 
   if (!events) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="flex items-center justify-center py-16">
         <div className="bg-surface rounded-lg p-6 text-center border border-border/50 shadow-sm">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-mainAccent mx-auto mb-3"></div>
           <p className="text-gray-600 text-sm">Evenementen worden geladen...</p>
@@ -148,26 +148,8 @@ const CalendarManagement = () => {
   }
 
   return (
-    <div className="min-h-screen">
-      {/* Header */}
-      <div className="">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-          <div className="flex items-center gap-2.5">
-            <div className="shrink-0">
-              <Settings className="h-5 w-5 text-mainAccent" />
-            </div>
-            <div>
-              <h1 className="text-xl font-semibold text-gray-900 md:text-2xl">Kalender Beheren</h1>
-              <p className="text-gray-600 text-xs">
-                {showYouth ? "Jeugd activiteiten" : "Normale activiteiten"}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3">
+    <div>
+      <div>
         <div className="space-y-3">
           <CalendarEventList 
             events={filteredEvents} 
