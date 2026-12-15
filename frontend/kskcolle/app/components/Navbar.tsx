@@ -447,59 +447,59 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="xl:hidden absolute top-full left-0 right-0 bg-surface shadow-xl rounded-b-2xl border-t border-gray-100 max-h-[calc(100vh-80px)] flex flex-col">
+        <div className="xl:hidden absolute top-full left-0 right-0 bg-surface shadow-xl rounded-b-2xl border-t border-gray-100 max-h-[calc(100dvh-64px)] flex flex-col">
           {/* Scrollable Menu Content */}
           <div className="overflow-y-auto flex-1">
-            <div className="container mx-auto py-4 space-y-4">
+            <div className="container mx-auto px-2 py-2 space-y-0.5">
               {/* Home */}
-              <NavItem href="/" icon={<Home size={18} />} text="Home" onClick={() => setIsMobileMenuOpen(false)} />
+              <NavItem href="/" icon={<Home size={17} />} text="Home" onClick={() => setIsMobileMenuOpen(false)} />
               
             {/* Mobile About Us Dropdown */}
-            <div className="space-y-2">
+            <div>
               <button
                 onClick={() => setIsMobileAboutOpen(!isMobileAboutOpen)}
-                className="flex items-center justify-between w-full font-medium text-gray-800 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2.5 rounded-lg"
+                className="flex items-center justify-between w-full text-[15px] font-medium text-gray-800 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
               >
-                <div className="flex items-center space-x-2">
-                  <Users size={18} />
+                <div className="flex items-center gap-2.5">
+                  <Users size={17} />
                   <span>Over Ons</span>
                 </div>
                 {isMobileAboutOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
               </button>
 
               {isMobileAboutOpen && (
-                <div className="ml-4 space-y-0.5 border-l border-gray-100 pl-2">
+                <div className="ml-5 mb-1 border-l border-gray-100 pl-2">
                   <Link
                     href="/about"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Club Info
                   </Link>
                   <Link
                     href="/locatie"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Locatie
                   </Link>
                   <Link
                     href="/contact"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Contact
                   </Link>
                   <Link
                     href="/photos"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Foto&apos;s
                   </Link>
                   <Link
                     href="/articles"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Artikels
@@ -508,7 +508,7 @@ export default function Navbar() {
                     href="https://frbe-kbsb.odoo.com/nl/players?club_name=KSK+Edg.+Colle+Sint-Niklaas+(410)"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     FIDE Elo KSK Colle
@@ -518,40 +518,40 @@ export default function Navbar() {
             </div>
 
             {/* Mobile Kalender */}
-            <NavItem href="/calendar" icon={<CalendarDays size={18} />} text="Kalender" onClick={() => setIsMobileMenuOpen(false)} />
+            <NavItem href="/calendar" icon={<CalendarDays size={17} />} text="Kalender" onClick={() => setIsMobileMenuOpen(false)} />
 
             {/* Mobile Tournaments Dropdown */}
-            <div className="space-y-2">
+            <div>
               <button
                 onClick={() => setIsMobileTournamentOpen(!isMobileTournamentOpen)}
-                className="flex items-center justify-between w-full font-medium text-gray-800 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2.5 rounded-lg"
+                className="flex items-center justify-between w-full text-[15px] font-medium text-gray-800 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
               >
-                <div className="flex items-center space-x-2">
-                  <Trophy size={18} />
+                <div className="flex items-center gap-2.5">
+                  <Trophy size={17} />
                   <span>Toernooien</span>
                 </div>
                 {isMobileTournamentOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
               </button>
 
               {isMobileTournamentOpen && (
-                <div className="ml-4 space-y-0.5 border-l border-gray-100 pl-2">
+                <div className="ml-5 mb-1 border-l border-gray-100 pl-2">
                   <Link
                     href="/toernooien"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Interne toernooien
                   </Link>
                   <Link
                     href="/toernooien/megaschaak"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Megaschaak
                   </Link>
                   <Link
                     href="/toernooien/reglement"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Reglementen
@@ -561,7 +561,7 @@ export default function Navbar() {
                     href="https://www.schaakligaoostvlaanderen.be/ovic"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Oost-Vlaamse Interclub
@@ -570,18 +570,18 @@ export default function Navbar() {
                     href="https://interclub.web.app/club/410/players"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Interclub
                   </a>
                   {(latestHerfst || latestLente || latestBlitz || latestZomer) && (
                     <>
-                      <div className="border-t border-gray-200 my-2"></div>
+                      <div className="border-t border-gray-200 my-1"></div>
                       {latestHerfst && (
                         <Link
                           href={`/toernooien/${latestHerfst.tournament_id}`}
-                          className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                          className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                           onClick={() => setIsMobileMenuOpen(false)}
                         >
                           Herfstcompetitie
@@ -590,7 +590,7 @@ export default function Navbar() {
                       {latestLente && (
                         <Link
                           href={`/toernooien/${latestLente.tournament_id}`}
-                          className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                          className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                           onClick={() => setIsMobileMenuOpen(false)}
                         >
                           Lentecompetitie
@@ -599,7 +599,7 @@ export default function Navbar() {
                       {latestBlitz && (
                         <Link
                           href={`/toernooien/${latestBlitz.tournament_id}`}
-                          className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                          className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                           onClick={() => setIsMobileMenuOpen(false)}
                         >
                           Blitzkampioenschap
@@ -608,16 +608,16 @@ export default function Navbar() {
                       {latestZomer && (
                         <Link
                           href={`/toernooien/${latestZomer.tournament_id}`}
-                          className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                          className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                           onClick={() => setIsMobileMenuOpen(false)}
                         >
                           Zomertoernooi
                         </Link>
                       )}
-                      <div className="border-t border-gray-200 my-2"></div>
+                      <div className="border-t border-gray-200 my-1"></div>
                       <Link
                         href="/rapidtoernooi"
-                        className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                        className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
                         Rapidtoernooi Volwassenen
@@ -629,50 +629,50 @@ export default function Navbar() {
             </div>
 
             {/* Mobile Spelers */}
-            <NavItem href="/spelers" icon={<ChartColumnBig size={18} />} text="Spelers" onClick={() => setIsMobileMenuOpen(false)} />
+            <NavItem href="/spelers" icon={<ChartColumnBig size={17} />} text="Spelers" onClick={() => setIsMobileMenuOpen(false)} />
 
             {/* Mobile Schaaklessen */}
-            <NavItem href="/schaaklessen" icon={<BookOpen size={18} />} text="Schaaklessen" onClick={() => setIsMobileMenuOpen(false)} />
+            <NavItem href="/schaaklessen" icon={<BookOpen size={17} />} text="Schaaklessen" onClick={() => setIsMobileMenuOpen(false)} />
 
             {/* Mobile Historiek Dropdown */}
-            <div className="space-y-2">
+            <div>
               <button
                 onClick={() => setIsMobileHistoryOpen(!isMobileHistoryOpen)}
-                className="flex items-center justify-between w-full font-medium text-gray-800 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2.5 rounded-lg"
+                className="flex items-center justify-between w-full text-[15px] font-medium text-gray-800 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
               >
-                <div className="flex items-center space-x-2">
-                  <History size={18} />
+                <div className="flex items-center gap-2.5">
+                  <History size={17} />
                   <span>Historiek</span>
                 </div>
                 {isMobileHistoryOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
               </button>
 
               {isMobileHistoryOpen && (
-                <div className="ml-4 space-y-0.5 border-l border-gray-100 pl-2">
+                <div className="ml-5 mb-1 border-l border-gray-100 pl-2">
                   <Link
                     href="/erelijsten"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Erelijsten
                   </Link>
                   <Link
                     href="/historiek/documenten"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Historische Documenten
                   </Link>
                   <Link
                     href="/nationale-elo"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Nationaal ELO Archief
                   </Link>
                   <Link
                     href="/interviews"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Interviews met Clubleden
@@ -683,29 +683,29 @@ export default function Navbar() {
 
             {/* Mobile Puzzels */}
             {isAuthed && (
-              <NavItem href="/puzzels" icon={<Puzzle size={18} />} text="Puzzels" onClick={() => setIsMobileMenuOpen(false)} />
+              <NavItem href="/puzzels" icon={<Puzzle size={17} />} text="Puzzels" onClick={() => setIsMobileMenuOpen(false)} />
             )}
 
             {/* Mobile External Links Dropdown */}
-            <div className="space-y-2">
+            <div>
               <button
                 onClick={() => setIsMobileLinksOpen(!isMobileLinksOpen)}
-                className="flex items-center justify-between w-full font-medium text-gray-800 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2.5 rounded-lg"
+                className="flex items-center justify-between w-full text-[15px] font-medium text-gray-800 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
               >
-                <div className="flex items-center space-x-2">
-                  <Globe size={18} />
+                <div className="flex items-center gap-2.5">
+                  <Globe size={17} />
                   <span>Links</span>
                 </div>
                 {isMobileLinksOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
               </button>
 
               {isMobileLinksOpen && (
-                <div className="ml-4 space-y-0.5 border-l border-gray-100 pl-2">
+                <div className="ml-5 mb-1 border-l border-gray-100 pl-2">
                   <a
                     href="https://blog.frbe-kbsb-ksb.be/nl/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     KBSB
@@ -714,7 +714,7 @@ export default function Navbar() {
                     href="https://blog.frbe-kbsb-ksb.be/nl/kalender/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     KBSB Toernooien
@@ -723,7 +723,7 @@ export default function Navbar() {
                     href="https://www.fide.com/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     FIDE
@@ -732,7 +732,7 @@ export default function Navbar() {
                     href="https://www.vlaamseschaakfederatie.be/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     VSF
@@ -741,7 +741,7 @@ export default function Navbar() {
                     href="https://www.schaakligaoostvlaanderen.be/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Liga Oost-Vlaanderen
@@ -751,65 +751,65 @@ export default function Navbar() {
             </div>
 
             {/* Mobile Youth Dropdown: apart gezet als eigen "afdeling" */}
-            <div className="space-y-2 border-t border-gray-100 pt-4">
+            <div className="mt-1.5 border-t border-gray-100 pt-1.5">
               <button
                 onClick={() => setIsMobileYouthOpen(!isMobileYouthOpen)}
-                className="flex items-center justify-between w-full font-semibold text-mainAccent bg-mainAccent/10 border border-mainAccent/30 hover:bg-mainAccent/20 transition-colors px-3 py-2.5 rounded-lg"
+                className="flex items-center justify-between w-full text-[15px] font-semibold text-mainAccent bg-mainAccent/10 border border-mainAccent/30 hover:bg-mainAccent/20 transition-colors px-3 py-2 rounded-lg"
               >
-                <div className="flex items-center space-x-2">
-                  <PersonStanding size={18} />
+                <div className="flex items-center gap-2.5">
+                  <PersonStanding size={17} />
                   <span>Jeugd</span>
                 </div>
                 {isMobileYouthOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
               </button>
 
               {isMobileYouthOpen && (
-                <div className="ml-4 space-y-0.5 border-l border-gray-100 pl-2">
+                <div className="ml-5 mb-1 border-l border-gray-100 pl-2">
                   <Link
                     href="/youth/info"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Info
                   </Link>
                   <Link
                     href="/youth/leden"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Jeugdleden
                   </Link>
                   <Link
                     href="/youth/calendar"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Kalender
                   </Link>
                   <Link
                     href="/youth/tournaments"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Jeugdkampioenschap
                   </Link>
                   <Link
                     href="/youth/zomerkampen"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Zomerkampen
                   </Link>
                   <Link
                     href="/youth/info-ovjk-2025"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Info OVJK 2026
                   </Link>
                   <Link
                     href="/youth/sponsoring-ovjk-2025"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Sponsoring OVJK 2026
@@ -818,14 +818,14 @@ export default function Navbar() {
                     href="https://sites.google.com/view/vlaams-jeugdschaakcriterium/homepage"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Vlaams Jeugdschaakcriterium
                   </a>
                   <Link
                     href={YOUTH_PHOTOS_ALBUM}
-                    className="block font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2 rounded-lg"
+                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     Foto&apos;s Jeugdwerking
@@ -838,7 +838,7 @@ export default function Navbar() {
           </div>
 
           {/* Profile - Fixed at bottom */}
-          <div className="border-t border-gray-100 bg-surface px-4 py-3 flex items-center gap-3 sticky bottom-0 z-10">
+          <div className="border-t border-gray-100 bg-surface px-4 py-2 flex items-center gap-3 sticky bottom-0 z-10">
             {isAuthed ? (
               <>
                 <ProfileDropdown />
@@ -868,7 +868,7 @@ function NavItem({ href, icon, text, onClick }: NavItemProps) {
   return (
     <Link
       href={href}
-      className="flex items-center gap-2.5 font-medium transition-colors px-3 py-2.5 rounded-lg hover:bg-mainAccent/10 hover:text-mainAccent"
+      className="flex items-center gap-2.5 text-[15px] font-medium transition-colors px-3 py-2 rounded-lg hover:bg-mainAccent/10 hover:text-mainAccent"
       onClick={onClick}
     >
       {icon}
