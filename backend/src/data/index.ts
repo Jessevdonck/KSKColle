@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import { getLogger } from '../core/logging';
 import config from 'config';
+import { ensureColumns } from './ensureColumns';
 
 /**
  * Zonder expliciete limiet kiest Prisma zelf een poolgrootte op basis van het
@@ -48,6 +49,9 @@ export async function initializeData(): Promise<void> {
   await prisma.$connect();
 
   logger.info('Succesfully connected to the database');
+
+  // Nieuwe kolommen toevoegen als de SQL-migraties nog niet uitgevoerd zijn
+  await ensureColumns(prisma);
 }
 
 export async function shutdownData(): Promise<void> {
