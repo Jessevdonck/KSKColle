@@ -307,6 +307,12 @@ export const getUserBlitzHistory = async (userId) => {
   return data.items;
 };
 
+/** FIDE-ratinghistoriek (maandelijks, via de backend opgehaald bij ratings.fide.com) */
+export const getUserFideHistory = async (userId) => {
+  const { data } = await axios.get(`${baseUrl}/elo-history/user/${userId}/fide`);
+  return data;
+};
+
 // Game postpone functions
 export const postponeGame = async (url, { arg: { game_id, makeup_round_id } }) => {
   const { data } = await axios.post(`${baseUrl}/tournamentRounds/postpone`, { 

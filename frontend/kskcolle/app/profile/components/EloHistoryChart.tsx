@@ -15,10 +15,29 @@ interface EloHistoryChartProps {
   history: RatingPoint[]
   /** Aparte Blitz-Elio (blitz-/snelschaakkampioenschap), los van de Elio */
   blitzHistory?: RatingPoint[]
+  /** FIDE-rating (standaard), maandelijks */
+  fideHistory?: RatingPoint[]
   /** Hoogste ratings ooit (ook van vóór de historiek), getoond in de kop */
-  peaks?: Partial<Record<RatingKind, number | null>>
+  peaks?: Partial<Record<SeriesKey, number | null>>
   compact?: boolean
 }
+
+/** Lijnen in de grafiek: de clubratings en de FIDE-rating */
+type SeriesKey = RatingKind | "fide"
+const SERIES: Record<SeriesKey, { label: string; color: string }> = {
+  ...RATING_KINDS,
+  fide: { label: "FIDE", color: "#64748b" },
+}
+const SERIES_ORDER: SeriesKey[] = ["elio", "blitz", "fide"]
+
+/** FIDE publiceert maandelijks: elk punt op de eerste van zijn maand */
+function monthMoment(period: string): number | null {
+  const [year, month] = period.split("-").map(Number)
+  if (!year || !month) return null
+  return new Date(year, month - 1, 1).getTime()
+}
+
+const MAANDEN_LANG = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"]
 
 const MAANDEN = ["jan.", "feb.", "mrt.", "apr.", "mei", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dec."]
 
@@ -53,19 +72,26 @@ const tickLabel = (t: number) => {
 }
 const longLabel = (t: number) => {
   const d = new Date(t)
-  return `${d.getMonth() === 0 ? "1 januari" : "1 juli"} ${d.getFullYear()}`
+  return `1 ${MAANDEN_LANG[d.getMonth()]} ${d.getFullYear()}`
 }
 
-export default function EloHistoryChart({ history, blitzHistory = [], peaks = {}, compact }: EloHistoryChartProps) {
-  const hasElio = history.length > 0
-  const hasBlitz = blitzHistory.length > 0
-  const [visible, setVisible] = useState<Record<RatingKind, boolean>>({ elio: true, blitz: true })
+type Row = { t: number; elio?: number; blitz?: number; fide?: number }
+
+export default function EloHistoryChart({
+  history,
+  blitzHistory = [],
+  fideHistory = [],
+  peaks = {},
+  compact,
+}: EloHistoryChartProps) {
+  const seriesData: Record<SeriesKey, RatingPoint[]> = { elio: history, blitz: blitzHistory, fide: fideHistory }
+  const [visible, setVisible] = useState<Record<SeriesKey, boolean>>({ elio: true, blitz: true, fide: true })
   // Breedte van de grafiek: in een smal vak enkel januari labelen, anders januari én juli
   const [width, setWidth] = useState(600)
 
   // Beide reeksen op één tijdsas: per verwerkingsmoment een rij met (optioneel) Elio en/of Blitz-Elio
   const { data, ticks } = useMemo(() => {
-    const rows = new Map<number, { t: number; elio?: number; blitz?: number }>()
+    const rows = new Map<number, Row>()
     const row = (t: number) => {
       let r = rows.get(t)
       if (!r) rows.set(t, (r = { t }))
@@ -73,6 +99,10 @@ export default function EloHistoryChart({ history, blitzHistory = [], peaks = {}
     }
     toMoments(history).forEach((rating, t) => (row(t).elio = rating))
     toMoments(blitzHistory).forEach((rating, t) => (row(t).blitz = rating))
+    for (const p of fideHistory) {
+      const t = monthMoment(p.period)
+      if (t !== null) row(t).fide = p.rating
+    }
     const data = [...rows.values()].sort((a, b) => a.t - b.t)
 
     // Vaste maatstreepjes: 1 januari en 1 juli van elk jaar
@@ -88,14 +118,13 @@ export default function EloHistoryChart({ history, blitzHistory = [], peaks = {}
       }
     }
     return { data, ticks }
-  }, [history, blitzHistory])
+  }, [history, blitzHistory, fideHistory])
 
-  if (!hasElio && !hasBlitz) return null
-
-  const available: RatingKind[] = [...(hasElio ? ["elio" as const] : []), ...(hasBlitz ? ["blitz" as const] : [])]
+  const available = SERIES_ORDER.filter((k) => seriesData[k].length > 0)
+  if (available.length === 0) return null
   const shown = available.filter((k) => visible[k])
 
-  const toggle = (key: RatingKind) =>
+  const toggle = (key: SeriesKey) =>
     setVisible((v) => {
       // minstens één lijn zichtbaar houden
       if (v[key] && shown.length === 1) return v
@@ -113,11 +142,10 @@ export default function EloHistoryChart({ history, blitzHistory = [], peaks = {}
           {/* Hoogste rating ooit per soort */}
           <div className="mr-auto flex items-center gap-2 text-xs text-muted-foreground">
             {available.map((key) => {
-              const series = key === "elio" ? history : blitzHistory
-              const peak = Math.max(peaks[key] ?? 0, ...series.map((p) => p.rating))
+              const peak = Math.max(peaks[key] ?? 0, ...seriesData[key].map((p) => p.rating))
               return peak > 0 ? (
                 <span key={key} className="tabular-nums">
-                  Max {RATING_KINDS[key].label} <span className="font-semibold text-textColor">{peak}</span>
+                  Max {SERIES[key].label} <span className="font-semibold text-textColor">{peak}</span>
                 </span>
               ) : null
             })}
@@ -138,9 +166,9 @@ export default function EloHistoryChart({ history, blitzHistory = [], peaks = {}
                 >
                   <span
                     className="inline-block h-2 w-2 rounded-full"
-                    style={{ background: visible[key] ? RATING_KINDS[key].color : "currentColor" }}
+                    style={{ background: visible[key] ? SERIES[key].color : "currentColor" }}
                   />
-                  {RATING_KINDS[key].label}
+                  {SERIES[key].label}
                 </button>
               ))}
             </div>
@@ -172,15 +200,15 @@ export default function EloHistoryChart({ history, blitzHistory = [], peaks = {}
                 <Tooltip
                   content={({ active, payload }) => {
                     if (!active || !payload?.length) return null
-                    const row = payload[0].payload as { t: number; elio?: number; blitz?: number }
+                    const row = payload[0].payload as Row
                     return (
                       <div className="rounded border bg-background px-2 py-1.5 text-xs shadow">
                         <div className="font-medium">{longLabel(row.t)}</div>
                         {shown.map((key) =>
                           row[key] !== undefined ? (
                             <div key={key} className="flex items-center gap-1.5">
-                              <span className="inline-block h-2 w-2 rounded-full" style={{ background: RATING_KINDS[key].color }} />
-                              {RATING_KINDS[key].label}: {row[key]}
+                              <span className="inline-block h-2 w-2 rounded-full" style={{ background: SERIES[key].color }} />
+                              {SERIES[key].label}: {row[key]}
                             </div>
                           ) : null,
                         )}
@@ -193,11 +221,12 @@ export default function EloHistoryChart({ history, blitzHistory = [], peaks = {}
                     key={key}
                     type="monotone"
                     dataKey={key}
-                    stroke={RATING_KINDS[key].color}
+                    stroke={SERIES[key].color}
                     strokeWidth={2}
-                    dot={{ r: compact ? 2 : 3 }}
+                    // FIDE heeft een punt per maand: enkel de lijn tonen
+                    dot={key === "fide" ? false : { r: compact ? 2 : 3 }}
                     connectNulls
-                    name={RATING_KINDS[key].label}
+                    name={SERIES[key].label}
                     isAnimationActive={false}
                   />
                 ))}

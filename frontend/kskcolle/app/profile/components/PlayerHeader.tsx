@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import type { ReactNode } from 'react'
 import { User } from '../../../data/types'
-import { Mail, Phone, Smartphone, Lock, Award, Trophy, Zap } from 'lucide-react'
+import { Mail, Phone, Smartphone, Lock, Award, Trophy, Zap, Globe } from 'lucide-react'
 import AvatarUpload from '../../components/AvatarUpload'
 import { useAuth } from '../../contexts/auth'
 import { canViewSensitiveInfo, canViewUserSensitiveInfo } from '../../../lib/roleUtils'
@@ -12,7 +12,7 @@ import { useState } from 'react'
  * profiel: wijzigen via hover op de foto), naam, jubileum, contactgegevens en de huidige
  * Elio en Blitz-Elio als tegels. De hoogste ratings staan bij de ratinggrafiek.
  */
-export default function PlayerHeader({ player }: { player: User }) {
+export default function PlayerHeader({ player, fideRating = null }: { player: User; fideRating?: number | null }) {
   const { user: currentUser } = useAuth()
   const [avatarUrl, setAvatarUrl] = useState(player.avatar_url)
   const isOwnProfile = currentUser?.user_id === player.user_id
@@ -83,15 +83,28 @@ export default function PlayerHeader({ player }: { player: User }) {
       </div>
 
       {/* Huidige ratings als tegels, zoals de cijfers bij de resultaten */}
-      <div className={`mt-3 grid gap-2 ${player.blitz_rating ? 'grid-cols-2' : 'grid-cols-1'}`}>
+      <div className={`mt-3 grid gap-2 ${GRID_COLS[1 + (player.blitz_rating ? 1 : 0) + (fideRating ? 1 : 0)]}`}>
         <RatingTile icon={<Trophy className="h-3.5 w-3.5 text-mainAccent" />} label="Elio" value={player.schaakrating_elo} />
         {player.blitz_rating ? (
           <RatingTile icon={<Zap className="h-3.5 w-3.5 text-mainAccent" />} label="Blitz-Elio" value={player.blitz_rating} />
+        ) : null}
+        {fideRating && player.fide_id ? (
+          <a
+            href={`https://ratings.fide.com/profile/${player.fide_id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="FIDE-profiel openen"
+            className="block rounded [&>div]:transition-colors hover:[&>div]:border-mainAccent/50"
+          >
+            <RatingTile icon={<Globe className="h-3.5 w-3.5 text-mainAccent" />} label="FIDE" value={fideRating} />
+          </a>
         ) : null}
       </div>
     </div>
   )
 }
+
+const GRID_COLS: Record<number, string> = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3' }
 
 function InfoLine({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (

@@ -13,6 +13,7 @@ import AsyncData from "../../components/AsyncData";
 import {
   getById,
   getUserBlitzHistory,
+  getUserFideHistory,
   getUserEloHistory,
 } from "../../api/index";
 import type { User, GameWithRoundAndTournament } from "../../../data/types";
@@ -72,6 +73,20 @@ export default function PlayerProfile() {
     () => getUserBlitzHistory(player!.user_id),
     { revalidateOnFocus: false },
   );
+
+  // FIDE-rating: enkel voor spelers met een FIDE ID; mislukt het ophalen, dan gewoon zonder
+  const { data: fideData } = useSWR<{
+    fide_id: number | null;
+    items: Array<{ period: string; rating: number | null }>;
+  }>(
+    player?.fide_id ? ["fideHistory", player.user_id] : null,
+    () => getUserFideHistory(player!.user_id),
+    { revalidateOnFocus: false, shouldRetryOnError: false },
+  );
+  const fideHistory = (fideData?.items ?? [])
+    .filter((p) => p.rating)
+    .map((p) => ({ period: p.period, rating: p.rating as number }));
+  const fideRating = fideHistory.at(-1)?.rating ?? null;
 
   // Endpoint for recent games
   const gamesEndpoint = player
@@ -191,14 +206,15 @@ export default function PlayerProfile() {
           */}
           <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.6fr)_minmax(0,0.95fr)] lg:grid-rows-[auto_1fr]">
             <div className="order-1 min-w-0 lg:order-none lg:col-start-1 lg:row-start-1">
-              <PlayerHeader player={player} />
+              <PlayerHeader player={player} fideRating={fideRating} />
             </div>
 
             <div className="order-5 min-w-0 lg:order-none lg:col-start-2 lg:row-start-1 lg:min-h-[300px] [&>*]:h-full">
-              {(eloHistory?.length ?? 0) + (blitzHistory?.length ?? 0) > 0 ? (
+              {(eloHistory?.length ?? 0) + (blitzHistory?.length ?? 0) + fideHistory.length > 0 ? (
                 <EloHistoryChart
                   history={eloHistory ?? []}
                   blitzHistory={blitzHistory ?? []}
+                  fideHistory={fideHistory}
                   peaks={{
                     elio: player.schaakrating_max,
                     blitz: player.blitz_rating_max,

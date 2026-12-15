@@ -3,6 +3,7 @@ import Joi from 'joi';
 import validate from '../core/validation';
 import * as eloHistoryService from '../service/eloHistoryService';
 import * as blitzRatingService from '../service/blitzRatingService';
+import * as fideRatingService from '../service/fideRatingService';
 import type { ChessAppContext, ChessAppState } from '../types/koa';
 
 /**
@@ -42,6 +43,23 @@ const getUserBlitzHistory = async (ctx: any) => {
 };
 getUserBlitzHistory.validationScheme = getUserEloHistory.validationScheme;
 
+/**
+ * @api {get} /elo-history/user/:user_id/fide Get FIDE rating history for a user
+ * @apiName GetUserFideHistory
+ * @apiGroup EloHistory
+ *
+ * @apiParam {Number} user_id De ID van de speler.
+ *
+ * @apiSuccess {Number} fide_id FIDE ID van de speler (null als die er niet is).
+ * @apiSuccess {Object[]} items Maandelijkse FIDE-ratings (chronologisch),
+ *   {period, rating, rapid, blitz}, opgehaald bij ratings.fide.com. Leeg als FIDE niet bereikbaar is.
+ */
+const getUserFideHistory = async (ctx: any) => {
+  const userId = Number(ctx.params.user_id);
+  ctx.body = await fideRatingService.getFideHistoryForUser(userId);
+};
+getUserFideHistory.validationScheme = getUserEloHistory.validationScheme;
+
 export default (parent: Router<ChessAppState, ChessAppContext>) => {
   const router = new Router({
     prefix: '/elo-history',
@@ -50,6 +68,7 @@ export default (parent: Router<ChessAppState, ChessAppContext>) => {
   // Publiek leesbaar: profielen zijn ook publiek
   router.get('/user/:user_id', validate(getUserEloHistory.validationScheme), getUserEloHistory);
   router.get('/user/:user_id/blitz', validate(getUserBlitzHistory.validationScheme), getUserBlitzHistory);
+  router.get('/user/:user_id/fide', validate(getUserFideHistory.validationScheme), getUserFideHistory);
 
   parent.use(router.routes()).use(router.allowedMethods());
 };
