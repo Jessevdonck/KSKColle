@@ -1,6 +1,11 @@
+"use client"
+
 import Image from "next/image"
+import useSWR from "swr"
 import { User, Mail, Phone } from "lucide-react"
 import PlayerLink from "@/app/components/PlayerLink"
+import { getById } from "@/app/api/index"
+import { useProfileNames } from "@/lib/profileLinks"
 
 const teamMembers = [
   { name: "Niels Ongena", role: "Voorzitter", image: "/images/image_placeholder.png" },
@@ -29,13 +34,7 @@ const Team = () => {
               >
                 <div className="relative mb-2">
                   <div className="w-16 h-16 mx-auto rounded-full overflow-hidden bg-mainAccent/10 border-3 border-white shadow-md group-hover:scale-105 transition-transform duration-300">
-                    <Image
-                      src={member.image || "/placeholder.svg"}
-                      alt={`Foto van ${member.name}`}
-                      width={64}
-                      height={64}
-                      className="w-full h-full object-cover"
-                    />
+                    <TeamPhoto name={member.name} fallback={member.image} />
                   </div>
                 </div>
                 <h3 className="text-sm font-semibold text-textColor mb-0.5 group-hover:text-mainAccent transition-colors">
@@ -56,6 +55,38 @@ const Team = () => {
         </div>
       </div>
     </section>
+  )
+}
+
+/**
+ * Profielfoto van het bestuurslid als die er is; anders de foto uit de repo.
+ * Tijdens het laden blijft de cirkel leeg, zodat de foto niet verspringt.
+ */
+function TeamPhoto({ name, fallback }: { name: string; fallback: string }) {
+  const { loaded, isLoading, findByName } = useProfileNames()
+  const profile = findByName(name)
+  const { data, error } = useSWR<{ avatar_url?: string | null }>(
+    profile ? ["team-avatar", profile.voornaam.toLowerCase(), profile.achternaam.toLowerCase()] : null,
+    () =>
+      getById(
+        `users/by-name/public?voornaam=${encodeURIComponent(profile!.voornaam)}&achternaam=${encodeURIComponent(profile!.achternaam)}`
+      ),
+    { revalidateOnFocus: false }
+  )
+
+  // Namenlijst klaar (of mislukt) en, bij een profiel, de profielgegevens binnen (of mislukt)
+  const resolved = (loaded || !isLoading) && (!profile || data !== undefined || error)
+  if (!resolved) return null
+  const src = data?.avatar_url || fallback || "/placeholder.svg"
+
+  return (
+    <Image
+      src={src}
+      alt={`Foto van ${name}`}
+      width={64}
+      height={64}
+      className="w-full h-full object-cover"
+    />
   )
 }
 
