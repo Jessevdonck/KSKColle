@@ -10,9 +10,11 @@ interface RecentGamesProps {
   games: { items: GameWithRoundAndTournament[] } | GameWithRoundAndTournament[]
   playerId: number
   compact?: boolean
+  /** Desktop: de volledige hoogte van de ouder vullen; de lijst scrolt erbinnen */
+  fill?: boolean
 }
 
-export default function RecentGames({ games, playerId, compact }: RecentGamesProps) {
+export default function RecentGames({ games, playerId, compact, fill }: RecentGamesProps) {
   const sortedGamesArray = useMemo(() => {
     const gamesArray = Array.isArray(games) ? games : games?.items || []
     return [...gamesArray].sort(
@@ -34,14 +36,16 @@ export default function RecentGames({ games, playerId, compact }: RecentGamesPro
   }
 
   return (
-    <Card className="w-full border border-border/50">
+    <Card className={`w-full border border-border/50 ${fill ? "lg:flex lg:h-full lg:flex-col" : ""}`}>
       <CardHeader className={compact ? "py-3 px-4" : undefined}>
         <div className="flex items-center justify-between gap-2">
           <CardTitle className={compact ? "text-sm font-semibold" : undefined}>Recente partijen</CardTitle>
         </div>
       </CardHeader>
-      <CardContent className={compact ? "pt-0 px-4 pb-4" : undefined}>
-        <ScrollList>
+      <CardContent
+        className={`${compact ? "pt-0 px-4 pb-4" : ""} ${fill ? "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col" : ""}`}
+      >
+        <ScrollList className={fill ? "max-h-[16.5rem] lg:max-h-none lg:min-h-0 lg:flex-1" : ""}>
           {sortedGamesArray.map((game, index) => (
             <GameCard key={game.game_id || index} game={game} playerId={playerId} compact={compact} />
           ))}

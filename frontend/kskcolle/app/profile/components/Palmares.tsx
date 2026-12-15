@@ -90,6 +90,17 @@ const bucketToKind = (bucket: string): Kind => {
  */
 const NIET_AFGEWERKT = ["herfstcompetitie 2020-2021"];
 
+/** Kolomgroep -> erelijst (/erelijsten/<slug>) */
+const ERELIJST_SLUG: Record<string, string> = {
+  herfst: "herfsttoernooi",
+  lente: "clubkampioenschap",
+  blitz: "snelschaakkampioenschap",
+  zomer: "zomertoernooi",
+  mega: "megaschaak",
+  konijn: "konijnenschaak",
+  quiz: "nieuwjaarsquiz",
+};
+
 /** Medailles in zachte tinten met donkere cijfers */
 const MEDAL: Record<number, string> = {
   1: "bg-[#F7E6BF] text-[#5c4813]",
@@ -111,7 +122,7 @@ export default function Palmares({
   playerId: number;
   voornaam: string;
   achternaam: string;
-  /** Op desktop het vak van de ouder volledig vullen; de tabel scrolt erbinnen */
+  /** Op desktop de volledige hoogte van de ouder innemen, zonder maximale tabelhoogte */
   fill?: boolean;
 }) {
   const { data: placements = [] } = useSWR<Placement[]>(
@@ -206,6 +217,16 @@ export default function Palmares({
   const twoRows = groups.some(split);
   const cols = groups.flatMap((g) => g.cols);
   const years = [...table.keys()].sort((a, b) => b - a);
+  // Onderbrekingen van 1 à 2 jaar tonen als lege rijen; langere als dubbele streep
+  const rows: Array<{ jaar: number } | { gap: string }> = [];
+  years.forEach((jaar, i) => {
+    rows.push({ jaar });
+    const next = years[i + 1];
+    if (next === undefined) return;
+    const missing = jaar - next - 1;
+    if (missing > 2) rows.push({ gap: `${next + 1}-${jaar - 1}` });
+    else for (let y = jaar - 1; y > next; y--) rows.push({ jaar: y });
+  });
 
   const cells = [...table.values()].flatMap((row) => [...row.values()]);
   const telling = {
@@ -220,7 +241,7 @@ export default function Palmares({
   return (
     <div
       className={`flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-surface shadow-sm ${
-        fill ? "lg:absolute lg:inset-0" : ""
+        fill ? "lg:h-full" : ""
       }`}
     >
       <div className="flex items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 px-4 py-2.5">
@@ -235,7 +256,7 @@ export default function Palmares({
         </div>
       </div>
       <div
-        className={`max-h-[420px] overflow-auto ${fill ? "lg:max-h-none lg:min-h-0 lg:flex-1" : ""}`}
+        className={`max-h-[420px] overflow-auto ${fill ? "lg:max-h-none lg:flex-1" : ""}`}
       >
         <table className="w-full border-collapse text-xs">
           <thead className="sticky top-0 z-10 bg-gray-50">
@@ -244,16 +265,16 @@ export default function Palmares({
                 rowSpan={twoRows ? 2 : 1}
                 className={`${th} w-12 border-l-0 text-left`}
               >
-                Jaar
+                <HeaderLink slug="">Jaar</HeaderLink>
               </th>
               {groups.map((g) =>
                 split(g) ? (
                   <th key={g.key} colSpan={g.cols.length} className={th}>
-                    {g.label}
+                    <HeaderLink slug={ERELIJST_SLUG[g.key]}>{g.label}</HeaderLink>
                   </th>
                 ) : (
                   <th key={g.key} rowSpan={twoRows ? 2 : 1} className={th}>
-                    {g.label}
+                    <HeaderLink slug={ERELIJST_SLUG[g.key]}>{g.label}</HeaderLink>
                   </th>
                 ),
               )}
@@ -271,22 +292,35 @@ export default function Palmares({
             )}
           </thead>
           <tbody>
-            {years.map((jaar, i) => {
-              const row = table.get(jaar)!;
+            {rows.map((r, i) => {
+              if ("gap" in r)
+                return (
+                  <tr key={`gap-${r.gap}`} aria-hidden>
+                    <td
+                      colSpan={cols.length + 1}
+                      className="h-[5px] border-y border-gray-200 bg-surface p-0"
+                    />
+                  </tr>
+                );
+              const row = table.get(r.jaar);
               return (
                 <tr
-                  key={jaar}
+                  key={r.jaar}
                   className={i % 2 === 0 ? "bg-surface" : "bg-gray-50/60"}
                 >
-                  <td className="border-b border-gray-100 px-2 py-1 font-semibold tabular-nums text-gray-700">
-                    {jaar}
+                  <td
+                    className={`border-b border-gray-100 px-2 py-1 font-semibold tabular-nums ${
+                      row ? "text-gray-700" : "text-gray-400"
+                    }`}
+                  >
+                    {r.jaar}
                   </td>
                   {cols.map((col) => (
                     <td
                       key={col}
                       className="border-b border-l border-gray-100 px-1 py-1 text-center"
                     >
-                      <PlacementCell cell={row.get(col)} />
+                      <PlacementCell cell={row?.get(col)} />
                     </td>
                   ))}
                 </tr>
@@ -296,6 +330,26 @@ export default function Palmares({
         </table>
       </div>
     </div>
+  );
+}
+
+/** Kolomtitel als link naar de erelijst (lege slug: overzicht van alle erelijsten) */
+function HeaderLink({
+  slug,
+  children,
+}: {
+  slug?: string;
+  children: React.ReactNode;
+}) {
+  if (slug === undefined) return <>{children}</>;
+  return (
+    <Link
+      href={slug ? `/erelijsten/${slug}` : "/erelijsten"}
+      className="rounded px-0.5 hover:text-mainAccent hover:underline decoration-mainAccent/60"
+      title="Naar de erelijst"
+    >
+      {children}
+    </Link>
   );
 }
 

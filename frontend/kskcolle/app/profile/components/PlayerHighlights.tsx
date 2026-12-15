@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
-import { Award, Flame, Gauge, CircleDot, Info } from "lucide-react"
+import { Award, Flame, Gauge, Info } from "lucide-react"
 import type { GameWithRoundAndTournament } from "@/data/types"
 import { normalizedResultForDisplay } from "@/lib/gameResultDisplay"
 import { performanceRating, whiteScoreOfPlayedGame } from "@/lib/elio"
@@ -115,16 +115,52 @@ export default function PlayerHighlights({
         <div className="text-[11px] text-muted-foreground">partijen op rij</div>
       </Tile>
 
-      <Tile icon={<CircleDot className="h-3.5 w-3.5 text-gray-500" />} label="Wit / Zwart">
-        <div className="text-sm font-semibold text-textColor tabular-nums">
-          {formatScore(h.white.score)}/{h.white.games}
-          <span className="text-muted-foreground font-normal"> · </span>
-          {formatScore(h.black.score)}/{h.black.games}
-        </div>
-        <div className="text-[11px] text-muted-foreground">
-          {h.white.pct ?? "–"}% wit · {h.black.pct ?? "–"}% zwart
-        </div>
-      </Tile>
+      {/* Score met wit en met zwart: één regel per kleur, in die kleur */}
+      <div
+        className="min-w-0 rounded border border-border/50 bg-muted/20 px-2.5 py-2 flex flex-col justify-center gap-1"
+        title="Score met wit en met zwart"
+      >
+        <ColorScore
+          className="border border-[#d4d4d8] bg-[#ffffff] text-[#18181b]"
+          label="Wit"
+          score={h.white.score}
+          games={h.white.games}
+          pct={h.white.pct}
+        />
+        <ColorScore
+          className="border border-[#27272a] bg-[#27272a] text-[#fafafa]"
+          label="Zwart"
+          score={h.black.score}
+          games={h.black.games}
+          pct={h.black.pct}
+        />
+      </div>
+    </div>
+  )
+}
+
+function ColorScore({
+  className,
+  label,
+  score,
+  games,
+  pct,
+}: {
+  className: string
+  label: string
+  score: number
+  games: number
+  pct: number | null
+}) {
+  return (
+    <div
+      className={`flex items-center justify-between gap-2 rounded px-2 py-0.5 text-xs font-semibold tabular-nums ${className}`}
+      aria-label={`${label}: ${formatScore(score)} op ${games}, ${pct ?? "–"}%`}
+    >
+      <span>
+        {formatScore(score)}/{games}
+      </span>
+      <span>{pct ?? "–"}%</span>
     </div>
   )
 }

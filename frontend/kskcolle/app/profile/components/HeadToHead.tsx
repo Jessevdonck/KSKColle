@@ -35,11 +35,14 @@ export default function HeadToHead({
   games,
   playerId,
   wide = false,
+  fill = false,
 }: {
   games: GameWithRoundAndTournament[];
   playerId: number;
   /** Brede kaart: op desktop keuze en cijfers links, de partijen rechts ernaast */
   wide?: boolean;
+  /** Desktop: de volledige hoogte van de ouder vullen; de partijenlijst scrolt erbinnen */
+  fill?: boolean;
 }) {
   // Tegenstanders per soort partij
   const byKind = useMemo(() => {
@@ -108,7 +111,9 @@ export default function HeadToHead({
   if (!kind || !selected || !summary) return null;
 
   return (
-    <Card className="w-full border border-border/50">
+    <Card
+      className={`w-full border border-border/50 ${fill ? "lg:flex lg:h-full lg:flex-col" : ""}`}
+    >
       <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 px-4 py-3">
         <CardTitle className="flex items-center gap-1.5 text-sm font-semibold">
           <Swords className="h-4 w-4 text-mainAccent" />
@@ -121,7 +126,7 @@ export default function HeadToHead({
         />
       </CardHeader>
       <CardContent
-        className={`px-4 pb-4 pt-0 ${wide ? "flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:items-start lg:gap-4" : "space-y-3"}`}
+        className={`px-4 pb-4 pt-0 ${wide ? "flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:items-start lg:gap-4" : "space-y-3"} ${fill ? "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col" : ""}`}
       >
         <div className="space-y-3">
           <Select value={String(selected.id)} onValueChange={setSelectedId}>
@@ -148,13 +153,21 @@ export default function HeadToHead({
           </div>
         </div>
 
-        <div className="space-y-1">
+        <div
+          className={`space-y-1 ${fill ? "lg:flex lg:min-h-0 lg:flex-1 lg:flex-col" : ""}`}
+        >
           <span className="text-xs text-muted-foreground">
             {summary.sortedGames.length}{" "}
             {summary.sortedGames.length === 1 ? "partij" : "partijen"}
           </span>
           <ScrollList
-            className={wide ? "max-h-[16.5rem] lg:max-h-[23rem]" : ""}
+            className={
+              fill
+                ? "max-h-[16.5rem] lg:max-h-none lg:min-h-0 lg:flex-1"
+                : wide
+                  ? "max-h-[16.5rem] lg:max-h-[23rem]"
+                  : ""
+            }
           >
             {summary.sortedGames.map((game) => (
               <GameCard

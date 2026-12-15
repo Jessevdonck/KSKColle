@@ -181,18 +181,38 @@ export default function PlayerProfile() {
       {player && (
         <div className="mx-auto min-h-screen max-w-[1400px] px-3 py-4 md:px-4 md:py-5">
           {/*
-            Desktop: drie kolommen die elk vrij naar beneden lopen (geen vaste rijen, dus geen
-            lege vakken als een blok kort is):
-            1. spelerskaart · nog te spelen · onderlinge resultaten
-            2. ratinggrafiek · recente partijen · palmares
-            3. resultaten
+            Desktop: raster van drie kolommen en twee rijen.
+            Rij 1: spelerskaart en ratinggrafiek, even hoog.
+            Rij 2: nog te spelen + recente partijen | palmares.
+            Kolom 3 (beide rijen): resultaten + onderlinge resultaten.
+            Recente partijen en onderlinge resultaten vullen hun kolom tot onderaan (de lijst
+            scrolt erbinnen), zodat alle kolommen onderaan gelijk eindigen.
             Mobiel: één lijst, volgorde via order-*.
           */}
-          <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.6fr)_minmax(0,0.95fr)] lg:items-start">
-            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-3">
-              <div className="order-1 min-w-0 lg:order-none">
-                <PlayerHeader player={player} />
-              </div>
+          <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.6fr)_minmax(0,0.95fr)] lg:grid-rows-[auto_1fr]">
+            <div className="order-1 min-w-0 lg:order-none lg:col-start-1 lg:row-start-1">
+              <PlayerHeader player={player} />
+            </div>
+
+            <div className="order-5 min-w-0 lg:order-none lg:col-start-2 lg:row-start-1 lg:min-h-[300px] [&>*]:h-full">
+              {(eloHistory?.length ?? 0) + (blitzHistory?.length ?? 0) > 0 ? (
+                <EloHistoryChart
+                  history={eloHistory ?? []}
+                  blitzHistory={blitzHistory ?? []}
+                  peaks={{
+                    elio: player.schaakrating_max,
+                    blitz: player.blitz_rating_max,
+                  }}
+                  compact
+                />
+              ) : (
+                <div className="flex h-full items-center justify-center rounded-lg border border-border/50 bg-surface p-4 text-sm text-muted-foreground">
+                  Nog geen ratinghistoriek.
+                </div>
+              )}
+            </div>
+
+            <div className="contents lg:col-start-1 lg:row-start-2 lg:flex lg:min-w-0 lg:flex-col lg:gap-3">
               <div className="order-3 min-w-0 lg:order-none">
                 <UpcomingGames
                   games={upcomingOrMakeupGames}
@@ -200,47 +220,40 @@ export default function PlayerProfile() {
                   compact
                 />
               </div>
-              <div className="order-6 min-w-0 lg:order-none">
-                <HeadToHead games={allPlayedGames} playerId={player.user_id} />
-              </div>
-            </div>
-
-            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-3">
-              <div className="order-5 min-w-0 lg:order-none lg:h-[300px] [&>*]:h-full">
-                {(eloHistory?.length ?? 0) + (blitzHistory?.length ?? 0) > 0 ? (
-                  <EloHistoryChart
-                    history={eloHistory ?? []}
-                    blitzHistory={blitzHistory ?? []}
-                    peaks={{
-                      elio: player.schaakrating_max,
-                      blitz: player.blitz_rating_max,
-                    }}
+              <div className="order-4 min-w-0 lg:order-none lg:relative lg:min-h-[280px] lg:flex-1">
+                <div className="lg:absolute lg:inset-0">
+                  <RecentGames
+                    games={playedGamesWithResults}
+                    playerId={player.user_id}
                     compact
+                    fill
                   />
-                ) : (
-                  <div className="flex h-full items-center justify-center rounded-lg border border-border/50 bg-surface p-4 text-sm text-muted-foreground">
-                    Nog geen ratinghistoriek.
-                  </div>
-                )}
-              </div>
-              <div className="order-4 min-w-0 lg:order-none">
-                <RecentGames
-                  games={playedGamesWithResults}
-                  playerId={player.user_id}
-                  compact
-                />
-              </div>
-              <div className="order-7 min-w-0 lg:order-none empty:hidden">
-                <Palmares
-                  playerId={player.user_id}
-                  voornaam={player.voornaam}
-                  achternaam={player.achternaam}
-                />
+                </div>
               </div>
             </div>
 
-            <div className="order-2 min-w-0 lg:order-none">
-              <ResultsDonut games={allPlayedGames} playerId={player.user_id} />
+            <div className="order-7 min-w-0 lg:order-none lg:col-start-2 lg:row-start-2 empty:hidden">
+              <Palmares
+                playerId={player.user_id}
+                voornaam={player.voornaam}
+                achternaam={player.achternaam}
+                fill
+              />
+            </div>
+
+            <div className="contents lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:gap-3">
+              <div className="order-2 min-w-0 lg:order-none">
+                <ResultsDonut games={allPlayedGames} playerId={player.user_id} />
+              </div>
+              <div className="order-6 min-w-0 lg:order-none lg:relative lg:min-h-[320px] lg:flex-1 has-[>div:empty]:hidden">
+                <div className="lg:absolute lg:inset-0">
+                  <HeadToHead
+                    games={allPlayedGames}
+                    playerId={player.user_id}
+                    fill
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>
