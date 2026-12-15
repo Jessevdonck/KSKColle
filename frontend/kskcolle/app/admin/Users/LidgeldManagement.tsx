@@ -7,11 +7,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Users, Euro, Search } from 'lucide-react'
+import { Users, Euro, Search, Check, Pencil, ArrowUp, ArrowDown } from 'lucide-react'
 import { format } from 'date-fns'
-import { nl } from 'date-fns/locale'
 import PlayerLink from "@/app/components/PlayerLink"
 
 export interface LidgeldUser {
@@ -46,7 +43,8 @@ export default function LidgeldManagement({ embedded = false, onLidgeldUpdated }
   const [roleFilter, setRoleFilter] = useState<'all' | 'admin' | 'bestuurslid' | 'user' | 'youth' | 'exlid'>('all')
   const [editingUser, setEditingUser] = useState<LidgeldUser | null>(null)
 
-  const { data: users = [], error, mutate } = useSWR('lidgeld-status', getLidgeldStatus)
+  const { data: users = [], error, isLoading, mutate } = useSWR('lidgeld-status', getLidgeldStatus)
+  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'naam', dir: 1 })
 
   const filteredUsers = users.filter((user: LidgeldUser) => {
     const matchesSearch = 
@@ -157,22 +155,6 @@ export default function LidgeldManagement({ embedded = false, onLidgeldUpdated }
     }
   }
 
-  const getStatusColor = (user: LidgeldUser) => {
-    const isMember = user.is_youth
-      ? user.jeugdlidgeld_betaald === true && isMembershipPeriodValid(user.jeugdlidgeld_periode_eind)
-      : user.lidgeld_betaald === true && isMembershipPeriodValid(user.lidgeld_periode_eind)
-    if (isMember) return 'bg-green-100 text-green-800'
-    return 'bg-gray-100 text-gray-800'
-  }
-
-  const getStatusText = (user: LidgeldUser) => {
-    const isMember = user.is_youth
-      ? user.jeugdlidgeld_betaald === true && isMembershipPeriodValid(user.jeugdlidgeld_periode_eind)
-      : user.lidgeld_betaald === true && isMembershipPeriodValid(user.lidgeld_periode_eind)
-    if (isMember) return 'Lid'
-    return 'Geen lid'
-  }
-
   if (error) {
     return (
       <div className={embedded ? "py-6" : "min-h-screen flex items-center justify-center"}>
@@ -187,190 +169,165 @@ export default function LidgeldManagement({ embedded = false, onLidgeldUpdated }
     )
   }
 
-  const shellClass = embedded
-    ? "space-y-6"
-    : "min-h-screen"
+  const sortedUsers = [...filteredUsers].sort((x: LidgeldUser, y: LidgeldUser) => {
+    const value = (u: LidgeldUser): string | number => {
+      const st = getMembershipStatus(u)
+      switch (sort.key) {
+        case 'naam':
+          return `${u.achternaam} ${u.voornaam}`.toLowerCase()
+        case 'status':
+          return st.isMember ? 0 : 1
+        case 'lidgeld':
+          return u.lidgeld_periode_eind ? new Date(u.lidgeld_periode_eind).getTime() : 0
+        case 'bond':
+          return u.bondslidgeld_periode_eind ? new Date(u.bondslidgeld_periode_eind).getTime() : 0
+        case 'jeugd':
+          return u.jeugdlidgeld_periode_eind ? new Date(u.jeugdlidgeld_periode_eind).getTime() : 0
+      }
+    }
+    const a = value(x)
+    const b = value(y)
+    return (a < b ? -1 : a > b ? 1 : 0) * sort.dir
+  })
+
+  const memberCount = filteredUsers.filter((u: LidgeldUser) => getMembershipStatus(u).isMember).length
+
+  const toggleSort = (key: SortKey) =>
+    setSort((prev) => (prev.key === key ? { key, dir: prev.dir === 1 ? -1 : 1 } : { key, dir: 1 }))
 
   return (
-    <div className={shellClass}>
-      <div className={embedded ? "" : "max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4"}>
-        {!embedded && (
-          <div className=" rounded-lg mb-4">
-            <div className="px-4 py-3">
-              <div className="flex items-center gap-2.5">
-                <div className="shrink-0">
-                  <Euro className="h-5 w-5 text-mainAccent" />
-                </div>
-                <div>
-                  <h1 className="text-xl font-semibold text-gray-900 md:text-2xl">Lidgeld Beheer</h1>
-                  <p className="text-gray-600 text-sm">Beheer lidgeld en bondslidgeld betalingen</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <div className="bg-surface rounded-lg p-4 mb-4 border border-border/50 shadow-sm">
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="flex-1">
-              <Label htmlFor="search" className="text-sm font-medium text-gray-700 mb-2 block">
-                Zoeken
-              </Label>
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input
-                  id="search"
-                  placeholder="Zoek op naam of email..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-            </div>
-            <div className="sm:w-48">
-              <Label htmlFor="filter" className="text-sm font-medium text-gray-700 mb-2 block">
-                Lidgeld Status
-              </Label>
-              <select
-                id="filter"
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value as 'all' | 'paid' | 'unpaid' | 'expired')}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-mainAccent"
-              >
-                <option value="all">Alle leden</option>
-                <option value="paid">Lidgeld betaald</option>
-                <option value="unpaid">Geen lidgeld</option>
-                <option value="expired">Verlopen</option>
-              </select>
-            </div>
-            <div className="sm:w-48">
-              <Label htmlFor="roleFilter" className="text-sm font-medium text-gray-700 mb-2 block">
-                Rol
-              </Label>
-              <select
-                id="roleFilter"
-                value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value as typeof roleFilter)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-mainAccent"
-              >
-                <option value="all">Alle rollen</option>
-                <option value="admin">Admin</option>
-                <option value="bestuurslid">Bestuurslid</option>
-                <option value="user">Leden</option>
-                <option value="youth">Jeugd</option>
-                <option value="exlid">Ex-lid</option>
-              </select>
-            </div>
-          </div>
+    <div className={embedded ? "" : "mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-6"}>
+      {!embedded && (
+        <div className="mb-3 flex items-center gap-2">
+          <Euro className="h-5 w-5 text-mainAccent" />
+          <h1 className="text-xl font-semibold text-gray-900">Lidgeld</h1>
         </div>
+      )}
 
-        <div className="grid gap-4">
-          {filteredUsers.map((user: LidgeldUser) => {
-            const status = getMembershipStatus(user)
-            return (
-              <Card key={user.user_id} className="hover:shadow-lg transition-shadow">
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-mainAccent/10 rounded-full flex items-center justify-center">
-                        <span className="text-mainAccent font-semibold text-sm">
-                          {user.voornaam[0]}{user.achternaam[0]}
-                        </span>
-                      </div>
-                      <div>
-                        <CardTitle className="text-lg">
-                          <PlayerLink voornaam={user.voornaam} achternaam={user.achternaam} />
-                        </CardTitle>
-                        <p className="text-sm text-gray-600">{user.email || 'Geen email'}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge className={getStatusColor(user)}>
-                        {getStatusText(user)}
-                      </Badge>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setEditingUser(user)}
-                      >
-                        Bewerken
-                      </Button>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="pt-0">
-                  <div className={`grid gap-4 ${user.is_youth ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 md:grid-cols-2'}`}>
-                    <div>
-                      <h4 className="font-medium text-gray-900 mb-2">Lidgeld</h4>
-                      <div className="space-y-1 text-sm">
-                        <div className="flex items-center gap-2">
-                          <Checkbox checked={status.lidgeldValid} disabled />
-                          <span>Betaald</span>
-                        </div>
-                        {user.lidgeld_periode_start && (
-                          <p className="text-gray-600">
-                            Van: {format(new Date(user.lidgeld_periode_start), 'dd MMM yyyy', { locale: nl })}
-                          </p>
-                        )}
-                        {user.lidgeld_periode_eind && (
-                          <p className="text-gray-600">
-                            Tot: {format(new Date(user.lidgeld_periode_eind), 'dd MMM yyyy', { locale: nl })}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <div>
-                      <h4 className="font-medium text-gray-900 mb-2">Bondslidgeld</h4>
-                      <div className="space-y-1 text-sm">
-                        <div className="flex items-center gap-2">
-                          <Checkbox checked={status.bondslidgeldValid} disabled />
-                          <span>Betaald</span>
-                        </div>
-                        {user.bondslidgeld_periode_start && (
-                          <p className="text-gray-600">
-                            Van: {format(new Date(user.bondslidgeld_periode_start), 'dd MMM yyyy', { locale: nl })}
-                          </p>
-                        )}
-                        {user.bondslidgeld_periode_eind && (
-                          <p className="text-gray-600">
-                            Tot: {format(new Date(user.bondslidgeld_periode_eind), 'dd MMM yyyy', { locale: nl })}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    {user.is_youth && (
-                      <div>
-                        <h4 className="font-medium text-gray-900 mb-2">Jeugdlidgeld</h4>
-                        <div className="space-y-1 text-sm">
-                          <div className="flex items-center gap-2">
-                            <Checkbox checked={status.jeugdlidgeldValid} disabled />
-                            <span>Betaald</span>
-                          </div>
-                          {user.jeugdlidgeld_periode_start && (
-                            <p className="text-gray-600">
-                              Van: {format(new Date(user.jeugdlidgeld_periode_start), 'dd MMM yyyy', { locale: nl })}
-                            </p>
-                          )}
-                          {user.jeugdlidgeld_periode_eind && (
-                            <p className="text-gray-600">
-                              Tot: {format(new Date(user.jeugdlidgeld_periode_eind), 'dd MMM yyyy', { locale: nl })}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            )
-          })}
+      {/* Werkbalk */}
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <div className="relative w-full sm:w-64">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
+          <Input
+            id="search"
+            placeholder="Zoek naam of e-mail…"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="h-8 pl-8 text-sm"
+          />
         </div>
+        <select
+          aria-label="Lidgeldstatus"
+          value={filterStatus}
+          onChange={(e) => setFilterStatus(e.target.value as 'all' | 'paid' | 'unpaid' | 'expired')}
+          className={SELECT_CLASS}
+        >
+          <option value="all">Alle statussen</option>
+          <option value="paid">Lidgeld betaald</option>
+          <option value="unpaid">Geen lidgeld</option>
+          <option value="expired">Verlopen</option>
+        </select>
+        <select
+          aria-label="Rol"
+          value={roleFilter}
+          onChange={(e) => setRoleFilter(e.target.value as typeof roleFilter)}
+          className={SELECT_CLASS}
+        >
+          <option value="all">Alle rollen</option>
+          <option value="admin">Admin</option>
+          <option value="bestuurslid">Bestuurslid</option>
+          <option value="user">Leden</option>
+          <option value="youth">Jeugd</option>
+          <option value="exlid">Ex-lid</option>
+        </select>
+        <span className="ml-auto text-xs text-gray-500">
+          {filteredUsers.length} {filteredUsers.length === 1 ? 'rij' : 'rijen'} · {memberCount} met geldig lidmaatschap
+        </span>
+      </div>
 
-        {filteredUsers.length === 0 && (
-          <div className="text-center py-6">
-            <Users className="h-8 w-8 text-gray-400 mx-auto mb-2" />
-            <h3 className="text-base font-medium text-gray-900 mb-1.5">Geen leden gevonden</h3>
-            <p className="text-gray-600 text-sm">Probeer een andere zoekterm of filter.</p>
+      {/* Tabel */}
+      <div className="overflow-x-auto rounded-md border border-border/60 bg-surface">
+        <table className="w-full min-w-[760px] border-collapse text-sm">
+          <thead className="bg-gray-50 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+            <tr className="border-b border-border/60">
+              <SortHeader label="Naam" sortKey="naam" sort={sort} onSort={toggleSort} />
+              <th className="hidden px-2 py-1.5 font-semibold lg:table-cell">E-mail</th>
+              <th className="px-2 py-1.5 font-semibold">Type</th>
+              <SortHeader label="Status" sortKey="status" sort={sort} onSort={toggleSort} />
+              <SortHeader label="Lidgeld" sortKey="lidgeld" sort={sort} onSort={toggleSort} />
+              <SortHeader label="Bondslidgeld" sortKey="bond" sort={sort} onSort={toggleSort} />
+              <SortHeader label="Jeugdlidgeld" sortKey="jeugd" sort={sort} onSort={toggleSort} />
+              <th className="w-9 px-1 py-1.5" aria-label="Acties" />
+            </tr>
+          </thead>
+          <tbody>
+            {sortedUsers.map((user: LidgeldUser) => {
+              const status = getMembershipStatus(user)
+              return (
+                <tr
+                  key={user.user_id}
+                  onClick={() => setEditingUser(user)}
+                  className="cursor-pointer border-b border-border/40 last:border-0 even:bg-gray-50/50 hover:bg-mainAccent/5"
+                >
+                  <td className="whitespace-nowrap px-2 py-1 font-medium text-gray-900">
+                    <PlayerLink voornaam={user.voornaam} achternaam={user.achternaam}>
+                      {user.achternaam} {user.voornaam}
+                    </PlayerLink>
+                  </td>
+                  <td className="hidden max-w-[220px] truncate px-2 py-1 text-xs text-gray-500 lg:table-cell">
+                    {user.email || '–'}
+                  </td>
+                  <td className="px-2 py-1 text-xs text-gray-500">{user.is_youth ? 'Jeugd' : 'Volw.'}</td>
+                  <td className="px-2 py-1">
+                    <span className="inline-flex items-center gap-1.5 text-xs">
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${status.isMember ? 'bg-green-500' : 'bg-gray-300'}`}
+                        aria-hidden
+                      />
+                      <span className={status.isMember ? 'text-gray-900' : 'text-gray-500'}>
+                        {status.isMember ? 'Lid' : 'Geen lid'}
+                      </span>
+                    </span>
+                  </td>
+                  <FeeCell paid={user.lidgeld_betaald} valid={status.lidgeldValid} end={user.lidgeld_periode_eind} />
+                  <FeeCell
+                    paid={user.bondslidgeld_betaald}
+                    valid={status.bondslidgeldValid}
+                    end={user.bondslidgeld_periode_eind}
+                  />
+                  {user.is_youth ? (
+                    <FeeCell
+                      paid={user.jeugdlidgeld_betaald}
+                      valid={status.jeugdlidgeldValid}
+                      end={user.jeugdlidgeld_periode_eind}
+                    />
+                  ) : (
+                    <td className="px-2 py-1 text-xs text-gray-300">n.v.t.</td>
+                  )}
+                  <td className="px-1 py-1 text-right">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setEditingUser(user)
+                      }}
+                      className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+                      aria-label={`Lidgeld van ${user.voornaam} ${user.achternaam} bewerken`}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+
+        {isLoading && <p className="px-3 py-6 text-center text-sm text-gray-500">Laden…</p>}
+        {!isLoading && sortedUsers.length === 0 && (
+          <div className="px-3 py-6 text-center">
+            <Users className="mx-auto mb-1 h-6 w-6 text-gray-300" />
+            <p className="text-sm text-gray-500">Geen leden gevonden voor deze filters.</p>
           </div>
         )}
       </div>
@@ -384,6 +341,61 @@ export default function LidgeldManagement({ embedded = false, onLidgeldUpdated }
       )}
     </div>
   )
+}
+
+type SortKey = 'naam' | 'status' | 'lidgeld' | 'bond' | 'jeugd'
+
+const SELECT_CLASS =
+  "h-8 rounded-md border border-border bg-surface px-2 text-sm text-gray-900 focus:border-mainAccent focus:outline-none focus:ring-1 focus:ring-mainAccent"
+
+function SortHeader({
+  label,
+  sortKey,
+  sort,
+  onSort,
+}: {
+  label: string
+  sortKey: SortKey
+  sort: { key: SortKey; dir: 1 | -1 }
+  onSort: (key: SortKey) => void
+}) {
+  const active = sort.key === sortKey
+  const Icon = sort.dir === 1 ? ArrowUp : ArrowDown
+  return (
+    <th className="px-2 py-1.5 font-semibold" aria-sort={active ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}>
+      <button
+        type="button"
+        onClick={() => onSort(sortKey)}
+        className={`inline-flex items-center gap-0.5 uppercase tracking-wide hover:text-gray-900 ${active ? 'text-gray-900' : ''}`}
+      >
+        {label}
+        {active && <Icon className="h-3 w-3" />}
+      </button>
+    </th>
+  )
+}
+
+/** Eén lidgeldcel: vinkje + einddatum, of een streepje. Verlopen = grijs doorstreept. */
+function FeeCell({ paid, valid, end }: { paid: boolean; valid: boolean; end?: string | null }) {
+  const endLabel = end ? format(new Date(end), 'dd/MM/yy') : null
+  if (valid) {
+    return (
+      <td className="whitespace-nowrap px-2 py-1 text-xs">
+        <span className="inline-flex items-center gap-1 text-gray-900">
+          <Check className="h-3.5 w-3.5 text-green-600" />
+          {endLabel && <span className="tabular-nums text-gray-500">t/m {endLabel}</span>}
+        </span>
+      </td>
+    )
+  }
+  if (paid && endLabel) {
+    return (
+      <td className="whitespace-nowrap px-2 py-1 text-xs text-gray-400" title="Verlopen">
+        <span className="tabular-nums line-through">t/m {endLabel}</span>
+      </td>
+    )
+  }
+  return <td className="px-2 py-1 text-xs text-gray-300">–</td>
 }
 
 function LidgeldEditModal({ user, onClose, onSave }: {
