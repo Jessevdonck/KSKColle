@@ -2,7 +2,7 @@ import { countsForElio } from '../core/ratedCompetitions';
 import { getCurrentBlitzRatings } from './blitzRatingService';
 import type { User as PrismaUser } from "@prisma/client";
 import { prisma } from "./data";
-import type { User, UserUpdateInput, PublicUser, RegisterUserRequest } from '../types/user';
+import type { User, UserUpdateInput, PublicUser, PublicListUser, RegisterUserRequest } from '../types/user';
 import { hashPassword, verifyPassword } from "../core/password";
 import ServiceError from "../core/serviceError";
 import handleDBError from "./handleDBError";
@@ -209,7 +209,7 @@ async function getRatingDifferenceFromLatestHerfstOrLente(
 const mapUsersToPublicUsersWithRating = async (
   users: PrismaUser[],
   isYouth: boolean,
-): Promise<PublicUser[]> => {
+): Promise<PublicListUser[]> => {
   const userIds = users.map((u) => u.user_id);
   const ratingDifferenceByUser =
     await getRatingDifferenceFromLatestHerfstOrLente(userIds, isYouth);
@@ -220,11 +220,21 @@ const mapUsersToPublicUsersWithRating = async (
   }));
 
   return usersWithLastRatingUpdate.map(({ user, ratingDifference }) => {
+    // Publieke lijst (zonder login): geen contactgegevens of geboortedatum meesturen
+    const {
+      email: _email,
+      guardian_email: _guardianEmail,
+      tel_nummer: _tel,
+      vast_nummer: _vast,
+      guardian_phone: _guardianPhone,
+      geboortedatum: _geboortedatum,
+      ...exposed
+    } = makeExposedUser({
+      ...user,
+      rating_difference: ratingDifference,
+    });
     return {
-      ...makeExposedUser({
-        ...user,
-        rating_difference: ratingDifference,
-      }),
+      ...exposed,
       membership_valid: isUserMember(user),
       is_youth: user.is_youth === true,
     };
@@ -244,7 +254,7 @@ async function withBlitzRatings<T extends { user_id: number }>(
   }));
 }
 
-export const getAllPublicUsers = async (): Promise<PublicUser[]> => {
+export const getAllPublicUsers = async (): Promise<PublicListUser[]> => {
   try {
     const users = await prisma.user.findMany({
       where: {
@@ -281,7 +291,7 @@ export const getProfileNames = async (): Promise<{ voornaam: string; achternaam:
 };
 
 /** Jeugdleden met clubrating (publiek, zelfde velden als publicUsers). */
-export const getPublicYouthUsers = async (): Promise<PublicUser[]> => {
+export const getPublicYouthUsers = async (): Promise<PublicListUser[]> => {
   try {
     const users = await prisma.user.findMany({
       where: { is_youth: true },

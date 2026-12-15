@@ -1,7 +1,7 @@
 import Router from '@koa/router';
 import * as userService from '../service/userService';
 import * as passwordGenerationService from '../service/passwordGenerationService';
-import type { User, GetUserByIdResponse, UpdateUserResponse, UpdateUserRequest, GetUserRequest, GetAllUserResponse, PublicUser,GetAllPublicUserResponse, GetUserByNaamResponse, LoginResponse, RegisterUserRequest, UpdatePasswordRequest, UpdatePasswordResponse } from '../types/user';
+import type { User, GetUserByIdResponse, UpdateUserResponse, UpdateUserRequest, GetUserRequest, GetAllUserResponse, PublicUser, PublicListUser, GetAllPublicUserResponse, GetUserByNaamResponse, LoginResponse, RegisterUserRequest, UpdatePasswordRequest, UpdatePasswordResponse } from '../types/user';
 
 // Type for public user information (without sensitive data)
 type PublicUserInfo = {
@@ -101,7 +101,7 @@ getPaginatedUsers.validationScheme = {
  * @apiError (400) BadRequest Invalid data provided.
  * @apiError (404) NotFound The requested resource could not be found.
  */
-const getAllPublicUsers = async (ctx: KoaContext<GetAllPublicUserResponse>): Promise<PublicUser[]> => {
+const getAllPublicUsers = async (ctx: KoaContext<GetAllPublicUserResponse>): Promise<PublicListUser[]> => {
   const cached = shortLivedCacheGet<GetAllPublicUserResponse>(SHORT_CACHE_KEY_PREFIX.publicUsers);
   if (cached) {
     ctx.body = cached;
@@ -125,7 +125,7 @@ getAllPublicUsers.validationScheme = null;
  * @apiName GetPublicYouthUsers
  * @apiGroup User
  */
-const getPublicYouthUsers = async (ctx: KoaContext<GetAllPublicUserResponse>): Promise<PublicUser[]> => {
+const getPublicYouthUsers = async (ctx: KoaContext<GetAllPublicUserResponse>): Promise<PublicListUser[]> => {
   const cached = shortLivedCacheGet<GetAllPublicUserResponse>(SHORT_CACHE_KEY_PREFIX.publicYouth);
   if (cached) {
     ctx.body = cached;

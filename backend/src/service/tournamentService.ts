@@ -487,7 +487,6 @@ export const getTournamentById = async (tournament_id: number): Promise<Tourname
                 voornaam: true,
                 achternaam: true,
                 schaakrating_elo: true,
-                email: true,
               }
             }
           }

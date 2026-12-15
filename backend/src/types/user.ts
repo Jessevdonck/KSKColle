@@ -149,7 +149,9 @@ export interface UpdateUserRequest extends Partial<Pick<RegisterUserRequest, 'vo
 }
 
 export interface GetAllUserResponse extends ListResponse<User> {}
-export interface GetAllPublicUserResponse extends ListResponse<PublicUser> {}
+/** Speler in de publieke lijsten (zonder login): zonder contactgegevens of geboortedatum. */
+export type PublicListUser = Omit<PublicUser, "email" | "guardian_email" | "tel_nummer" | "vast_nummer" | "guardian_phone" | "geboortedatum">;
+export interface GetAllPublicUserResponse extends ListResponse<PublicListUser> {}
 export interface GetUserByIdResponse extends PublicUser {}
 export interface GetUserByNaamResponse extends PublicUser {}
 export interface UpdateUserResponse extends GetUserByIdResponse {}
