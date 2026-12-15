@@ -16,7 +16,7 @@ import {
   processQuizData,
   processKonijnData,
   processMegalijstData,
-  processRankingData,
+  computeRanking,
   processRecordsData,
   EXCEL_FILES,
   splitWinners,
@@ -45,14 +45,14 @@ const createClickableName = (name: string): ReactNode => {
   }
   if (spelers.length > 1) {
     return (
-      <>
+      <span className="whitespace-normal">
         {spelers.map((speler, i) => (
           <Fragment key={speler}>
             {i > 0 && <span className="text-gray-400"> &amp; </span>}
             {createClickableName(speler)}
           </Fragment>
         ))}
-      </>
+      </span>
     )
   }
 
@@ -190,8 +190,11 @@ interface HonorTournament {
 }
 
 const honorName = (honor: HonorTournament, position: number): string => {
-  const entry = honor.podium.find((p) => p.position === position)
-  return entry ? `${entry.user.voornaam} ${entry.user.achternaam}` : ''
+  // Meerdere spelers op dezelfde plaats = gedeelde plaats ("A & B")
+  return honor.podium
+    .filter((p) => p.position === position)
+    .map((p) => `${p.user.voornaam} ${p.user.achternaam}`)
+    .join(' & ')
 }
 
 const honorsForCompetition = (honors: HonorTournament[], keywords: string[]): HonorTournament[] =>
@@ -355,7 +358,8 @@ export default function ErelijstView({ slug }: { slug: string }) {
         setRawData([]) // Clear raw data
       } else if (tournament.format === 'ranking') {
         // Process ranking format
-        const processedRankingResults = processRankingData(jsonData)
+        // Berekend uit de lente-erelijst (+ automatische podia), zodat gedeelde titels meetellen
+        const processedRankingResults = computeRanking(mergeKlasseHonors(processKlasseData(jsonData), honors, ['lente']))
         setRankingResults(processedRankingResults)
         setResults([]) // Clear simple results
         setKlasseResults([]) // Clear klasse results
@@ -428,11 +432,14 @@ export default function ErelijstView({ slug }: { slug: string }) {
 
   const spelersGesorteerd = Object.entries(prijzenPerSpeler)
     .filter(([, telling]) => (telling.goud + telling.zilver + telling.brons) >= 2)
-    .sort((a, b) => {
-      const totalA = a[1].goud + a[1].zilver + a[1].brons + a[1].ratingprijs
-      const totalB = b[1].goud + b[1].zilver + b[1].brons + b[1].ratingprijs
-      return totalB - totalA
-    })
+    // Medaillespiegel: eerst goud, dan zilver, dan brons, dan ratingprijs
+    .sort(([naamA, a], [naamB, b]) =>
+      b.goud - a.goud ||
+      b.zilver - a.zilver ||
+      b.brons - a.brons ||
+      b.ratingprijs - a.ratingprijs ||
+      naamA.localeCompare(naamB, 'nl'),
+    )
 
   // Meervoudige winnaars (alleen titels/1ste plaatsen), geteld per individuele speler
   const meervoudigeTitels: TitelRij[] =
@@ -601,7 +608,8 @@ export default function ErelijstView({ slug }: { slug: string }) {
                 keyFn={(r) => r.jaar}
               />
             ) : currentFormat === 'ranking' ? (
-              <ErelijstSectionList>
+              // Klassen naast elkaar
+              <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
                 {['Eerste Klasse', 'Tweede Klasse', 'Derde Klasse', 'Vierde Klasse', 'Vijfde Klasse'].map((klasseNaam, klasseIndex) => {
                   const klasseRows = rankingResults
                     .filter(r => r.klasses[klasseIndex].eerste > 0)
@@ -610,7 +618,8 @@ export default function ErelijstView({ slug }: { slug: string }) {
                       const bData = b.klasses[klasseIndex]
                       if (bData.eerste !== aData.eerste) return bData.eerste - aData.eerste
                       if (bData.tweede !== aData.tweede) return bData.tweede - aData.tweede
-                      return bData.derde - aData.derde
+                      if (bData.derde !== aData.derde) return bData.derde - aData.derde
+                      return a.speler.localeCompare(b.speler, 'nl')
                     })
                   return (
                     <ErelijstSection key={klasseNaam} title={klasseNaam}>
@@ -627,7 +636,7 @@ export default function ErelijstView({ slug }: { slug: string }) {
                     </ErelijstSection>
                   )
                 })}
-              </ErelijstSectionList>
+              </div>
             ) : currentFormat === 'records' ? (
               <ErelijstSectionList>
                 {recordResults.map((record, index) => (

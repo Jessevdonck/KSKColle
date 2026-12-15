@@ -13,8 +13,8 @@ export default function AboutUs() {
       <main className="space-y-3">
         <Activities />
         <ClubInfo />
-        <PresidentsTimeline />
         <Team />
+        <PresidentsTimeline />
         <History />
       </main>
     </PageShell>

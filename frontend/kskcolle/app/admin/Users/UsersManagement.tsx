@@ -128,7 +128,7 @@ export default function UsersManagement() {
 
   const handleCopyEmails = async () => {
     const emails = users
-      .filter((u) => u.email && u.lidgeld_betaald === true)
+      .filter((u) => u.email && isMember(u))
       .map((u) => u.email as string)
     if (emails.length === 0) {
       toast({ title: "Geen e-mailadressen", description: "Geen actieve leden met e-mailadres gevonden.", variant: "destructive" })

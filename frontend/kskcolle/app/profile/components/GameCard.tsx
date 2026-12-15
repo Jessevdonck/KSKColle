@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { GameWithRoundAndTournament } from "@/data/types"
 import { Card, CardContent } from "@/components/ui/card"
 import { normalizedResultForDisplay } from "@/lib/gameResultDisplay"
@@ -33,7 +34,11 @@ export function GameCard({ game, playerId, compact }: GameCardProps) {
           
           {/* Tournament and Round */}
           {game.round && (
-            <span className={`text-muted-foreground self-center truncate ${compact ? "text-[11px]" : "text-xs"}`} title={game.round.tournament?.naam || 'Onbekend'}>
+            <Link
+              href={`/toernooien/${game.round.tournament_id}`}
+              className={`text-muted-foreground self-center truncate hover:text-mainAccent hover:underline ${compact ? "text-[11px]" : "text-xs"}`}
+              title={game.round.tournament?.naam || 'Onbekend'}
+            >
               {compact
                 ? (game.round.tournament?.naam?.slice(0, 14) || 'Onbekend') +
                   (game.round.tournament?.naam &&
@@ -42,7 +47,7 @@ export function GameCard({ game, playerId, compact }: GameCardProps) {
                     : '') +
                   ` ${roundTag}`
                 : `${game.round.tournament?.naam || 'Onbekend'} ${roundTag}`}
-            </span>
+            </Link>
           )}
           
           {/* Players - wit en zwart onder elkaar */}

@@ -121,8 +121,11 @@ const YouthPlannedActivities = () => {
     }
   }
 
-  // Sorteer events op datum (dichtstbijzijnde eerst)
-  const sortedEvents = filteredEvents.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+  // Gepland: dichtstbijzijnde eerst. Archief: meest recente eerst.
+  const dateDirection = showArchive ? -1 : 1
+  const sortedEvents = [...filteredEvents].sort(
+    (a, b) => dateDirection * (new Date(a.date).getTime() - new Date(b.date).getTime()),
+  )
 
   // Group events by month for list view
   const eventsByMonth = sortedEvents.reduce((acc, event) => {
@@ -140,15 +143,11 @@ const YouthPlannedActivities = () => {
     return acc
   }, {} as Record<string, { monthName: string; events: CalendarEvent[] }>)
 
-  // Sort months chronologically (earliest first)
+  // Maanden in dezelfde richting als de activiteiten
   const monthEntries = Object.entries(eventsByMonth).sort(([a], [b]) => {
     const [yearA, monthA] = a.split('-').map(Number)
     const [yearB, monthB] = b.split('-').map(Number)
-    
-    if (yearA !== yearB) {
-      return yearA - yearB
-    }
-    return monthA - monthB
+    return dateDirection * (yearA !== yearB ? yearA - yearB : monthA - monthB)
   })
 
 

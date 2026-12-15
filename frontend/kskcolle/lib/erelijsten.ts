@@ -81,7 +81,7 @@ export const EXCEL_FILES: ErelijstFile[] = [
   { slug: 'nieuwjaarsquiz', name: 'Nieuwjaarsquiz', file: 'quiz.xlsx', format: 'quiz', description: 'Winnende ploegen van de quiz' },
   { slug: 'konijnenschaak', name: 'Konijnenschaak', file: 'konijn.xlsx', format: 'konijn', description: 'Winnaars van het konijnenschaak' },
   { slug: 'megaschaak', name: 'Megaschaak', file: 'Megalijst.xlsx', format: 'megalijst', description: 'Podium van het megaschaak' },
-  { slug: 'ranking-clubkampioenschap', name: 'Ranking Clubkampioenschap', file: 'Ranking.xlsx', format: 'ranking', description: 'Aantal podiumplaatsen per speler en klasse' },
+  { slug: 'ranking-clubkampioenschap', name: 'Ranking Clubkampioenschap', file: 'lente.xlsx', format: 'ranking', description: 'Aantal podiumplaatsen per speler en klasse' },
   { slug: 'unieke-prestaties', name: 'Unieke Prestaties', file: 'Records.xlsx', format: 'records', description: 'Bijzondere records en prestaties' },
 ]
 
@@ -209,9 +209,9 @@ export async function getHistorischPalmares(
       file: 'Megalijst.xlsx',
       extract: (rows) => {
         for (const r of processMegalijstData(rows)) {
-          if (match(r.eerste)) entries.push({ jaar: r.jaar, competitie: 'Megalijst', positie: 1, bucket: 'megalijst' })
-          if (match(r.tweede)) entries.push({ jaar: r.jaar, competitie: 'Megalijst', positie: 2, bucket: 'megalijst' })
-          if (match(r.derde)) entries.push({ jaar: r.jaar, competitie: 'Megalijst', positie: 3, bucket: 'megalijst' })
+          if (match(r.eerste)) entries.push({ jaar: r.jaar, competitie: 'Megaschaak', positie: 1, bucket: 'megalijst' })
+          if (match(r.tweede)) entries.push({ jaar: r.jaar, competitie: 'Megaschaak', positie: 2, bucket: 'megalijst' })
+          if (match(r.derde)) entries.push({ jaar: r.jaar, competitie: 'Megaschaak', positie: 3, bucket: 'megalijst' })
         }
       },
     },
@@ -230,7 +230,27 @@ export async function getHistorischPalmares(
   return entries.sort((a, b) => b.jaar - a.jaar || a.positie - b.positie)
 }
 
-/** Simple formaat (herfst): Jaar | / | 1ste | / | 2de | / | 3de | / | Ratingprijs */
+/**
+ * Podium uit (rangnummer, naam)-paren. De Excel vermeldt bij elke naam de gedeelde rang:
+ * "1 A, 1 B, 3 C" betekent een gedeelde titel. Spelers met dezelfde rang komen samen
+ * op die plaats ("A & B") en de plaatsen die daardoor wegvallen blijven leeg.
+ * Zonder bruikbaar rangnummer telt de volgorde in de Excel.
+ */
+const podiumFromRanks = (
+  entries: Array<{ rank: unknown; naam: unknown }>,
+): { eerste: string; tweede: string; derde: string } => {
+  const perPlaats: Record<1 | 2 | 3, string[]> = { 1: [], 2: [], 3: [] }
+  entries.forEach(({ rank, naam }, i) => {
+    const name = cellName(naam)
+    if (!name) return
+    const r = typeof rank === 'number' && rank >= 1 && rank <= 3 ? rank : i + 1
+    if (r === 1 || r === 2 || r === 3) perPlaats[r].push(name)
+  })
+  const join = (namen: string[]) => namen.join(' & ')
+  return { eerste: join(perPlaats[1]), tweede: join(perPlaats[2]), derde: join(perPlaats[3]) }
+}
+
+/** Simple formaat (herfst): Jaar | rang | 1ste | rang | 2de | rang | 3de | R | Ratingprijs */
 export const processSimpleData = (jsonData: any[]): Result[] => {
   const dataRows = jsonData.slice(2) // Skip first two rows (headers)
   const processedResults: Result[] = []
@@ -243,11 +263,14 @@ export const processSimpleData = (jsonData: any[]): Result[] => {
     if (typeof jaar !== 'number') {
       continue
     }
+    const podium = podiumFromRanks([
+      { rank: row[1], naam: row[2] },
+      { rank: row[3], naam: row[4] },
+      { rank: row[5], naam: row[6] },
+    ])
     processedResults.push({
       jaar: jaar,
-      eerste: cellName(row[2]),
-      tweede: cellName(row[4]),
-      derde: cellName(row[6]),
+      ...podium,
       ratingprijs: cellName(row[8])
     })
   }
@@ -290,24 +313,13 @@ export const processKlasseData = (jsonData: any[]): KlasseResult[] => {
       for (let k = 0; k < 5; k++) {
         const nameColIndex = 2 + (k * 2) // Columns 2, 4, 6, 8, 10 (the name columns)
 
-        let eerste = ''
-        let tweede = ''
-        let derde = ''
-
-        // Row 0: 1st places (names are in the name columns)
-        if (yearData[0] && yearData[0][nameColIndex]) {
-          eerste = cellName(yearData[0][nameColIndex])
-        }
-
-        // Row 1: 2nd places (names are in the name columns)
-        if (yearData[1] && yearData[1][nameColIndex]) {
-          tweede = cellName(yearData[1][nameColIndex])
-        }
-
-        // Row 2: 3rd places (names are in the name columns)
-        if (yearData[2] && yearData[2][nameColIndex]) {
-          derde = cellName(yearData[2][nameColIndex])
-        }
+        // Rij 0/1/2 = 1ste/2de/3de plaats, met het rangnummer in de kolom ervoor
+        const { eerste, tweede, derde } = podiumFromRanks(
+          [0, 1, 2].map((r) => ({
+            rank: yearData[r]?.[nameColIndex - 1],
+            naam: yearData[r]?.[nameColIndex],
+          })),
+        )
 
         // Only add klasse if it has any data
         if (eerste || tweede || derde) {
@@ -527,6 +539,57 @@ export const processMegalijstData = (jsonData: any[]): Result[] => {
   results.sort((a, b) => a.jaar - b.jaar)
 
   return results
+}
+
+const RANKING_KLASSEN = ['Eerste Klasse', 'Tweede Klasse', 'Derde Klasse', 'Vierde Klasse', 'Vijfde Klasse']
+
+/** Klasse-index 0..4 uit "1ste Klasse", "Tweede Klasse", … (anders -1) */
+const klasseIndex = (klasse: string): number => {
+  const k = klasse.toLowerCase()
+  const patronen = [/\b(1ste|eerste)\b/, /\b(2de|tweede)\b/, /\b(3de|derde)\b/, /\b(4de|vierde)\b/, /\b(5de|vijfde)\b/]
+  return patronen.findIndex((re) => re.test(k))
+}
+
+/** Naamsleutel zonder hoofdletters, accenten of dubbele spaties ("Diégo" = "Diego") */
+const nameKey = (naam: string): string =>
+  naam.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase()
+
+/**
+ * Ranking van het clubkampioenschap: aantal 1ste, 2de en 3de plaatsen per speler en klasse,
+ * berekend uit de lente-erelijst. Bij een gedeelde plaats ("A & B") telt die voor elke speler.
+ * Schrijfwijzen die enkel in hoofdletters of accenten verschillen tellen als één speler;
+ * de meest voorkomende schrijfwijze wordt getoond.
+ */
+export const computeRanking = (jaren: KlasseResult[]): RankingResult[] => {
+  const perSpeler = new Map<string, { spellingen: Map<string, number>; klasses: RankingResult['klasses'] }>()
+  const tel = (cel: string, k: number, plaats: 'eerste' | 'tweede' | 'derde') => {
+    for (const naam of splitWinners(cel)) {
+      const key = nameKey(naam)
+      let speler = perSpeler.get(key)
+      if (!speler) {
+        speler = {
+          spellingen: new Map(),
+          klasses: RANKING_KLASSEN.map((klasse) => ({ klasse, eerste: 0, tweede: 0, derde: 0 })),
+        }
+        perSpeler.set(key, speler)
+      }
+      speler.spellingen.set(naam, (speler.spellingen.get(naam) ?? 0) + 1)
+      speler.klasses[k][plaats]++
+    }
+  }
+  for (const jaar of jaren) {
+    for (const klasse of jaar.klasses) {
+      const k = klasseIndex(klasse.klasse)
+      if (k < 0) continue
+      tel(klasse.eerste, k, 'eerste')
+      tel(klasse.tweede, k, 'tweede')
+      tel(klasse.derde, k, 'derde')
+    }
+  }
+  return [...perSpeler.values()].map(({ spellingen, klasses }) => ({
+    speler: [...spellingen.entries()].sort((a, b) => b[1] - a[1])[0][0],
+    klasses,
+  }))
 }
 
 export const processRankingData = (jsonData: any[]): RankingResult[] => {

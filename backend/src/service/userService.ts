@@ -118,7 +118,7 @@ type HerfstLenteParticipation = {
 const isHerfstOrLenteCompetitie = countsForElio;
 
 /**
- * Verschil = sevilla_rating_change uit de meest recente herfst- of lentecompetitie.
+ * Verschil = sevilla_rating_change uit de meest recente afgelopen herfst- of lentecompetitie.
  * Geen deelname aan die editie → null ("-"). Blitz/overige toernooien tellen niet mee.
  */
 async function getRatingDifferenceFromLatestHerfstOrLente(
@@ -132,7 +132,8 @@ async function getRatingDifferenceFromLatestHerfstOrLente(
 
   const participations = await prisma.participation.findMany({
     where: {
-      tournament: { rating_enabled: true, is_youth: isYouth },
+      // Enkel afgelopen edities: een lopende competitie heeft nog geen definitief verschil.
+      tournament: { rating_enabled: true, is_youth: isYouth, finished: true },
     },
     select: {
       user_id: true,
