@@ -13,6 +13,8 @@ import MobilePairingList from "@/app/components/MobilePairingList"
 import { normalizedResultForDisplay } from "@/lib/gameResultDisplay"
 import GameDetailDialog, { type DetailGame } from "./GameDetailDialog"
 import { pendingWinChance } from "@/lib/elio"
+import { predictGame } from "@/lib/winChance"
+import { useVoorspelling } from "@/lib/useVoorspelling"
 import WinChanceBar from "@/app/components/WinChanceBar"
 
 interface PlayerScore {
@@ -106,8 +108,10 @@ export default function RoundPairings({ round: roundInput, tournament, allRounds
   const openDetail = (game: DetailGame, board: number) => {
     if (game.speler2) setSelected({ game, board })
   }
-  // Winstkans (verwachte score) voor partijen die nog gespeeld moeten worden
-  const winChanceFor = (game: NonNullable<RoundPairingsProps["round"]["games"]>[number]) =>
+  // Winstkans voor partijen die nog gespeeld moeten worden: zelfde model als het
+  // partijvenster (Elio, witte kleur, vorm in dit toernooi, onderlinge duels, remisekans)
+  type PairingGame = NonNullable<RoundPairingsProps["round"]["games"]>[number]
+  const eloChance = (game: PairingGame) =>
     tournament?.is_youth === true || !game.speler2
       ? null
       : pendingWinChance(
@@ -115,6 +119,31 @@ export default function RoundPairings({ round: roundInput, tournament, allRounds
           game.speler2.schaakrating_elo,
           normalizedResultForDisplay(game.result, game.uitgestelde_datum),
         )
+  const pendingPairs = (round.games ?? [])
+    .filter((g) => eloChance(g) !== null)
+    .map((g) => [g.speler1.user_id, (g.speler2 as { user_id: number }).user_id] as [number, number])
+  const voorspelling = useVoorspelling(tournament?.tournament_id, pendingPairs, round.ronde_datum)
+  const winChanceFor = (game: PairingGame): { white: number; draw: number } | null => {
+    const elo = eloChance(game)
+    if (!elo || !game.speler2) return null
+    // Zolang de gegevens laden: enkel de Elio
+    if (!voorspelling) return { white: elo.white, draw: 0 }
+    const p = predictGame({
+      whiteId: game.speler1.user_id,
+      blackId: game.speler2.user_id,
+      whiteElo: game.speler1.schaakrating_elo as number,
+      blackElo: game.speler2.schaakrating_elo as number,
+      whiteName: game.speler1.voornaam,
+      blackName: game.speler2.voornaam,
+      whiteGames: voorspelling[game.speler1.user_id] ?? [],
+      blackGames: voorspelling[game.speler2.user_id] ?? [],
+      tournamentName: tournament ? [tournament.naam, (tournament as any).class_name].filter(Boolean).join(" · ") : undefined,
+      tournamentId: tournament?.tournament_id,
+      before: round.ronde_datum ? new Date(round.ronde_datum).getTime() : undefined,
+      excludeGameId: game.game_id,
+    })
+    return { white: p.white, draw: p.draw }
+  }
 
   // Klikken op een naam of actieknop opent niet het detailvenster
   const stop = (e: { stopPropagation: () => void }) => e.stopPropagation()
@@ -279,7 +308,7 @@ export default function RoundPairings({ round: roundInput, tournament, allRounds
                     {(() => {
                       const chance = winChanceFor(game)
                       return chance ? (
-                        <WinChanceBar white={chance.white} className="w-8 mx-auto" />
+                        <WinChanceBar white={chance.white} draw={chance.draw} className="w-8 mx-auto" />
                       ) : (
                         <ChevronRight className="h-3 w-3 text-gray-400 mx-auto" />
                       )

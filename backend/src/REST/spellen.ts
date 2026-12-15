@@ -212,6 +212,36 @@ getPublicSpellenByPlayerId.validationScheme = {
   },
 };
 
+/**
+ * @api {get} /spel/voorspelling Gegevens voor de winstkans van een reeks partijen
+ * @apiQuery {Number} tournament_id Toernooi (voor de vorm)
+ * @apiQuery {String} pairs Spelersparen, bv. "12-34,56-78"
+ * @apiQuery {String} [before] Enkel partijen vóór dit moment (ISO-datum)
+ */
+const getVoorspelling = async (ctx: KoaContext<any>) => {
+  const tournamentId = Number(ctx.query.tournament_id);
+  const pairs = String(ctx.query.pairs ?? '')
+    .split(',')
+    .map((p) => p.split('-').map(Number))
+    .filter((p): p is [number, number] => p.length === 2 && p.every((x) => Number.isInteger(x) && x > 0))
+    .slice(0, 100);
+  const before = ctx.query.before ? new Date(String(ctx.query.before)) : null;
+  ctx.body = {
+    items: await spellenService.getVoorspellingData(
+      tournamentId,
+      pairs,
+      before && !isNaN(before.getTime()) ? before : null,
+    ),
+  };
+};
+getVoorspelling.validationScheme = {
+  query: {
+    tournament_id: Joi.number().integer().positive().required(),
+    pairs: Joi.string().max(2000).required(),
+    before: Joi.string().isoDate().optional(),
+  },
+};
+
 export default (parent: Router<ChessAppState, ChessAppContext>) => {
   const router = new Router({
     prefix: '/spel',
@@ -220,6 +250,7 @@ export default (parent: Router<ChessAppState, ChessAppContext>) => {
   const requireAdmin = makeRequireRole(Role.ADMIN);
 
   router.get('/', requireAuthentication, validate(getAllSpellen.validationScheme), getAllSpellen);
+  router.get('/voorspelling', validate(getVoorspelling.validationScheme), getVoorspelling);
   router.get('/:id', requireAuthentication, validate(getSpelById.validationScheme), getSpelById);
   router.get('/speler/:id', requireAuthentication, validate(getSpellenByPlayerId.validationScheme),getSpellenByPlayerId);
   router.get('/speler/:id/public', validate(getPublicSpellenByPlayerId.validationScheme), getPublicSpellenByPlayerId);

@@ -1,4 +1,3 @@
-import type { GameWithRoundAndTournament } from "@/data/types"
 import { expectedScore, whiteScoreOfPlayedGame } from "./elio"
 
 /**
@@ -13,6 +12,19 @@ import { expectedScore, whiteScoreOfPlayedGame } from "./elio"
  * De remisekans komt uit hoe vaak beide spelers remise spelen (naar een clubgemiddelde
  * getrokken bij weinig partijen) en wordt kleiner naarmate het krachtsverschil groter is.
  */
+
+/** Compacte partij zoals /spel/voorspelling ze levert */
+export interface VoorspellingPartij {
+  game_id: number
+  speler1_id: number
+  speler2_id: number
+  result: string | null
+  datum: string | null
+  tournament_id: number
+  naam: string
+  speler1_rating_at_time: number | null
+  speler2_rating_at_time: number | null
+}
 
 export interface Factor {
   label: string
@@ -42,7 +54,7 @@ const isBlitz = (naam?: string | null) => {
   const n = (naam ?? "").toLowerCase()
   return n.includes("blitz") || n.includes("snelschaak")
 }
-const timeOf = (g: GameWithRoundAndTournament) => new Date(g.round?.ronde_datum ?? 0).getTime()
+const timeOf = (g: VoorspellingPartij) => new Date(g.datum ?? 0).getTime()
 
 /** Een aan het bord gespeelde partij met de ratings van toen, vanuit `playerId` bekeken. */
 interface Played {
@@ -54,7 +66,7 @@ interface Played {
 }
 
 function playedGames(
-  games: GameWithRoundAndTournament[],
+  games: VoorspellingPartij[],
   playerId: number,
   blitz: boolean,
   before: number,
@@ -64,8 +76,8 @@ function playedGames(
   const seen = new Set<number>()
   for (const g of games) {
     if (g.game_id === excludeGameId || seen.has(g.game_id)) continue
-    if (g.speler2_id == null || g.round?.type === "MAKEUP") continue
-    if (isBlitz(g.round?.tournament?.naam) !== blitz) continue
+    if (g.speler2_id == null) continue
+    if (isBlitz(g.naam) !== blitz) continue
     const t = timeOf(g)
     if (!(t < before)) continue
     const whiteScore = whiteScoreOfPlayedGame(g.result)
@@ -76,7 +88,7 @@ function playedGames(
     const opp = isWhite ? g.speler2_rating_at_time : g.speler1_rating_at_time
     out.push({
       t,
-      tournamentId: g.round?.tournament_id,
+      tournamentId: g.tournament_id,
       opponentId: (isWhite ? g.speler2_id : g.speler1_id) as number,
       score: isWhite ? whiteScore : 1 - whiteScore,
       expected: own && opp ? expectedScore(own, opp) : null,
@@ -109,8 +121,8 @@ export function predictGame(input: {
   blackElo: number
   whiteName: string
   blackName: string
-  whiteGames: GameWithRoundAndTournament[]
-  blackGames: GameWithRoundAndTournament[]
+  whiteGames: VoorspellingPartij[]
+  blackGames: VoorspellingPartij[]
   tournamentName?: string | null
   /** Vorm = de partijen van dit toernooi */
   tournamentId?: number

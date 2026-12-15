@@ -10,6 +10,7 @@ import type { GameWithRoundAndTournament } from "@/data/types"
 import { getById } from "@/app/api/index"
 import { hasRatings } from "@/lib/elio"
 import { predictGame } from "@/lib/winChance"
+import { useVoorspelling } from "@/lib/useVoorspelling"
 import {
   normalizedResultForDisplay,
   pairingResultBadgeClass,
@@ -189,6 +190,13 @@ export default function GameDetailDialog({
       .sort((a, b) => byDateDesc(a.g, b.g))
       .slice(0, 5)
   }
+  // Zelfde gegevens als het balkje in de rondelijst (één verzoek per ronde daar, hier per partij)
+  const voorspelling = useVoorspelling(
+    tournamentId,
+    white && black ? [[white.user_id, black.user_id]] : [],
+    roundDate,
+    open,
+  )
   const whiteForm = formOf(whiteGames, white?.user_id)
   const blackForm = formOf(blackGames, black?.user_id)
 
@@ -200,7 +208,7 @@ export default function GameDetailDialog({
   const blackElo = black.schaakrating_elo
   const withRatings = showRatings && hasRatings(whiteElo, blackElo)
   // Voorspelling: Elio + witte kleur + vorm + onderlinge duels, met aparte remisekans.
-  // Zolang de partijen van de spelers laden: enkel de Elio.
+  // Zolang de gegevens laden: enkel Elio en witte kleur.
   const prediction = withRatings
     ? predictGame({
         whiteId: white.user_id,
@@ -209,8 +217,8 @@ export default function GameDetailDialog({
         blackElo: blackElo as number,
         whiteName: white.voornaam,
         blackName: black.voornaam,
-        whiteGames: whiteGames ?? [],
-        blackGames: blackGames ?? [],
+        whiteGames: voorspelling?.[white.user_id] ?? [],
+        blackGames: voorspelling?.[black.user_id] ?? [],
         tournamentName,
         tournamentId,
         before: roundDate ? new Date(roundDate).getTime() : undefined,
