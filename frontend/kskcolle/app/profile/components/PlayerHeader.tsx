@@ -84,9 +84,9 @@ export default function PlayerHeader({ player, fideRating = null }: { player: Us
 
       {/* Huidige ratings als tegels, zoals de cijfers bij de resultaten */}
       <div className={`mt-3 grid gap-2 ${GRID_COLS[1 + (player.blitz_rating ? 1 : 0) + (fideRating ? 1 : 0)]}`}>
-        <RatingTile icon={<Trophy className="h-3.5 w-3.5 text-mainAccent" />} label="Elio" value={player.schaakrating_elo} />
+        <RatingTile icon={<Trophy className="h-3.5 w-3.5 text-mainAccent" />} label="Elio" value={player.schaakrating_elo} max={player.schaakrating_max} />
         {player.blitz_rating ? (
-          <RatingTile icon={<Zap className="h-3.5 w-3.5 text-mainAccent" />} label="Blitz-Elio" value={player.blitz_rating} />
+          <RatingTile icon={<Zap className="h-3.5 w-3.5 text-mainAccent" />} label="Blitz-Elio" value={player.blitz_rating} max={player.blitz_rating_max} />
         ) : null}
         {fideRating && player.fide_id ? (
           <a
@@ -115,7 +115,18 @@ function InfoLine({ icon, children }: { icon: ReactNode; children: ReactNode }) 
   )
 }
 
-function RatingTile({ icon, label, value }: { icon: ReactNode; label: string; value: number }) {
+function RatingTile({
+  icon,
+  label,
+  value,
+  max,
+}: {
+  icon: ReactNode
+  label: string
+  value: number
+  /** Hoogste rating ooit; getoond als kleine regel onder de huidige rating */
+  max?: number | null
+}) {
   return (
     <div className="rounded border border-border/50 bg-muted/20 px-2.5 py-1.5">
       <div className="flex items-center gap-1 text-[10px] uppercase text-muted-foreground">
@@ -123,6 +134,11 @@ function RatingTile({ icon, label, value }: { icon: ReactNode; label: string; va
         {label}
       </div>
       <div className="text-xl font-bold tabular-nums text-textColor">{value}</div>
+      {max ? (
+        <div className="text-[11px] tabular-nums text-muted-foreground" title="Hoogste rating ooit">
+          max {max}
+        </div>
+      ) : null}
     </div>
   )
 }
