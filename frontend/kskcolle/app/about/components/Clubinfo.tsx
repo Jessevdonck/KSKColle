@@ -27,7 +27,7 @@ export default function ClubInfo() {
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-textColor">Waar</h3>
-                <p className="text-sm text-gray-600">Café De Graanmaat, Grote Markt, Sint-Niklaas</p>
+                <p className="text-sm text-gray-600">De Graanmaat, Grote Markt, Sint-Niklaas</p>
               </div>
             </div>
           </div>

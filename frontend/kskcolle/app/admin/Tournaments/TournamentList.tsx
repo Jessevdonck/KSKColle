@@ -397,8 +397,7 @@ export default function TournamentList({ onSelectTournament }: TournamentListPro
             Actieve Toernooien
           </h2>
           <p className="text-muted-foreground mt-1 text-sm sm:text-base">
-            {groupedTournaments.length} {groupedTournaments.length === 1 ? 'toernooi' : 'toernooien'} 
-            ({tournaments.length} totaal met klasses)
+            {groupedTournaments.length} {groupedTournaments.length === 1 ? 'toernooi' : 'toernooien'}
           </p>
         </div>
 
