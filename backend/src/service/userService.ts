@@ -40,6 +40,9 @@ const makeExposedUser = (user: any): PublicUser => {
     bondslidgeld_betaald,
     bondslidgeld_periode_start,
     bondslidgeld_periode_eind,
+    jeugd_stap,
+    overleden,
+    overlijdensjaar,
   } = user;
 
   return {
@@ -67,6 +70,10 @@ const makeExposedUser = (user: any): PublicUser => {
     bondslidgeld_betaald,
     bondslidgeld_periode_start,
     bondslidgeld_periode_eind,
+    is_youth: user.is_youth === true,
+    jeugd_stap: jeugd_stap ?? null,
+    overleden: overleden === true,
+    overlijdensjaar: overleden === true ? overlijdensjaar ?? null : null,
     // Jubileum (25/50 jaar lid): alleen uitlichten wie op dit moment effectief lid is
     jubileum_jaren: isUserMember(user) ? jubileumJaren(lid_sinds) : null,
     // Viert dit jaar exact 25/50 jaar: voor de uitlichting in de spelerslijst
@@ -452,6 +459,10 @@ export const updateUser = async (user_id: number, changes: UserUpdateInput): Pro
     }
     if (cleanedData.max_rating === '') {
       cleanedData.max_rating = null;
+    }
+    // Niet (meer) overleden: geen overlijdensjaar bewaren
+    if (cleanedData.overleden === false) {
+      cleanedData.overlijdensjaar = null;
     }
 
     const user = await prisma.user.update({

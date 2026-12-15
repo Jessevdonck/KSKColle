@@ -66,6 +66,9 @@ interface FormData {
   fide_id?: number
   schaakrating_max?: number
   is_youth?: boolean
+  jeugd_stap?: string
+  overleden?: boolean
+  overlijdensjaar?: string
   lid_sinds?: string
   roles: string[]
   adres_straat?: string;      
@@ -142,6 +145,9 @@ export default function EditForm({ user, onClose, onRefresh }: EditFormProps) {
       fide_id: user.fide_id,
       schaakrating_max: user.schaakrating_max,
       is_youth: user.is_youth || false,
+      jeugd_stap: user.jeugd_stap ? String(user.jeugd_stap) : "",
+      overleden: user.overleden === true,
+      overlijdensjaar: user.overlijdensjaar ? String(user.overlijdensjaar) : "",
       roles: user.roles || [],
 
       adres_straat: user.adres_straat ?? "",
@@ -173,6 +179,9 @@ export default function EditForm({ user, onClose, onRefresh }: EditFormProps) {
       tel_nummer: values.tel_nummer?.trim() || undefined,
       vast_nummer: values.vast_nummer?.trim() || undefined,
       is_youth: values.is_youth || false,
+      jeugd_stap: values.is_youth && values.jeugd_stap ? Number(values.jeugd_stap) : null,
+      overleden: values.overleden === true,
+      overlijdensjaar: values.overleden && values.overlijdensjaar ? Number(values.overlijdensjaar) : null,
       roles: parseRoles(values.roles),
       // Filter out empty address fields
       adres_straat: values.adres_straat?.trim() || undefined,
@@ -651,6 +660,55 @@ export default function EditForm({ user, onClose, onRefresh }: EditFormProps) {
                   Is Jeugdspeler
                 </Label>
               </div>
+              {watch("is_youth") && (
+                <div className="flex items-center gap-3 pl-7">
+                  <Label htmlFor="jeugdStap" className="text-sm font-medium text-gray-700">
+                    Stap
+                  </Label>
+                  <select
+                    id="jeugdStap"
+                    {...register("jeugd_stap")}
+                    className="h-8 rounded-md border border-neutral-300 bg-white px-2 text-sm focus:border-mainAccent focus:outline-none"
+                  >
+                    <option value="">Geen</option>
+                    {[1, 2, 3, 4, 5, 6].map((stap) => (
+                      <option key={stap} value={stap}>
+                        Stap {stap}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              <div className="flex items-center space-x-3">
+                <Checkbox
+                  id="isOverleden"
+                  checked={watch("overleden")}
+                  onCheckedChange={(checked) => {
+                    setValue("overleden", checked as boolean)
+                  }}
+                  className="data-[state=checked]:bg-mainAccent data-[state=checked]:border-mainAccent"
+                />
+                <Label htmlFor="isOverleden" className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                  <span className="w-3 text-center leading-none">†</span>
+                  Overleden
+                </Label>
+              </div>
+              {watch("overleden") && (
+                <div className="flex items-center gap-3 pl-7">
+                  <Label htmlFor="overlijdensjaar" className="text-sm font-medium text-gray-700">
+                    Jaar
+                  </Label>
+                  <input
+                    id="overlijdensjaar"
+                    type="number"
+                    min={1900}
+                    max={2100}
+                    placeholder="bv. 2024"
+                    {...register("overlijdensjaar")}
+                    className="h-8 w-28 rounded-md border border-neutral-300 bg-white px-2 text-sm focus:border-mainAccent focus:outline-none"
+                  />
+                </div>
+              )}
             </div>
             
             {/* Password Management */}

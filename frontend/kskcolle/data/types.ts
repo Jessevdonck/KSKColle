@@ -22,6 +22,10 @@ export interface User {
   blitz_rating_difference?: number | null;
   is_admin?: boolean;
   is_youth?: boolean;
+  /** Stap (Stappenmethode 1-6) van een jeugdspeler */
+  jeugd_stap?: number | null;
+  overleden?: boolean;
+  overlijdensjaar?: number | null;
   fide_id?: number;
   nationaal_id?: number;
   lid_sinds: Date;

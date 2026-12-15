@@ -9,6 +9,7 @@ export default function YouthMembersPage() {
       sortHint="Gesorteerd op Elio"
       tableTitle="Actieve jeugdleden (clubrating)"
       fullListTableTitle="Alle jeugdleden met clubrating"
+      showStapFilter
     />
   )
 }

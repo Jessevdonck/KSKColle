@@ -238,6 +238,7 @@ export default function PlayerProfile() {
                     elio: player.schaakrating_max,
                     blitz: player.blitz_rating_max,
                   }}
+                  overleden={player.overleden === true}
                   compact
                 />
               ) : (

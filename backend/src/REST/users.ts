@@ -335,6 +335,9 @@ updateUser.validationScheme = {
     fide_id: Joi.number().integer().positive().allow(null).optional(),
     schaakrating_max: Joi.number().integer().min(0).allow(null).optional(),
     is_youth: Joi.boolean().optional(),
+    jeugd_stap: Joi.number().integer().min(1).max(6).allow(null).optional(),
+    overleden: Joi.boolean().optional(),
+    overlijdensjaar: Joi.number().integer().min(1900).max(2100).allow(null).optional(),
     password: Joi.string().optional(),
     roles: Joi.array().items(Joi.string().valid('user', 'admin', 'bestuurslid', 'author', 'exlid', 'puzzlemaster')).optional(),
 

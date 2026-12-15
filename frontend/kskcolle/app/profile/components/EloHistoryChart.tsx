@@ -21,6 +21,11 @@ interface EloHistoryChartProps {
   contributions?: Partial<Record<RatingKind, Contribution[]>>
   /** Hoogste ratings ooit (ook van vóór de historiek), getoond in de kop */
   peaks?: Partial<Record<SeriesKey, number | null>>
+  /**
+   * Overleden spelers: geen vlakke lijn na hun laatste verwerking. Voor alle anderen loopt
+   * de lijn horizontaal door tot het laatste verwerkingsmoment tot nu.
+   */
+  overleden?: boolean
   compact?: boolean
 }
 
@@ -85,7 +90,27 @@ const longLabel = (t: number) => {
   return `1 ${MAANDEN_LANG[d.getMonth()]} ${d.getFullYear()}`
 }
 
-type Row = { t: number; elio?: number; blitz?: number; fide?: number }
+type Row = {
+  t: number
+  elio?: number
+  blitz?: number
+  fide?: number
+  /** Geen verwerking op dit moment: de rating is overgenomen van de vorige */
+  filled?: Partial<Record<RatingKind, boolean>>
+}
+
+/** Verwerkingsmomenten (1 januari en 1 juli) van `from` t.e.m. `to` */
+function processingGrid(from: number, to: number): number[] {
+  const out: number[] = []
+  const start = new Date(from)
+  for (let y = start.getFullYear(); ; y++) {
+    for (const m of [0, 6]) {
+      const t = new Date(y, m, 1).getTime()
+      if (t > to) return out
+      if (t >= from) out.push(t)
+    }
+  }
+}
 
 /** Bijdragen per verwerkingsmoment */
 function contributionsByMoment(list: Contribution[] = []): Map<number, Contribution[]> {
@@ -106,6 +131,7 @@ export default function EloHistoryChart({
   fideHistory = [],
   peaks = {},
   contributions = {},
+  overleden = false,
   compact,
 }: EloHistoryChartProps) {
   const seriesData: Record<SeriesKey, RatingPoint[]> = { elio: history, blitz: blitzHistory, fide: fideHistory }
@@ -121,8 +147,34 @@ export default function EloHistoryChart({
       if (!r) rows.set(t, (r = { t }))
       return r
     }
-    toMoments(history).forEach((rating, t) => (row(t).elio = rating))
-    toMoments(blitzHistory).forEach((rating, t) => (row(t).blitz = rating))
+    // Laatste verwerkingsmoment tot nu (1 januari of 1 juli)
+    const now = new Date()
+    const latestMoment = new Date(now.getFullYear(), now.getMonth() >= 6 ? 6 : 0, 1).getTime()
+    const series: [RatingKind, RatingPoint[]][] = [
+      ["elio", history],
+      ["blitz", blitzHistory],
+    ]
+    for (const [key, points] of series) {
+      const moments = toMoments(points)
+      if (moments.size === 0) continue
+      const times = [...moments.keys()].sort((a, b) => a - b)
+      const first = times[0]
+      const last = times[times.length - 1]
+      // Momenten zonder verwerking: de vorige rating aanhouden (vlakke lijn), ook na de
+      // laatste verwerking tot vandaag; voor overleden spelers stopt de lijn daar.
+      const end = overleden ? last : Math.max(last, latestMoment)
+      let current = moments.get(first)!
+      for (const t of new Set([...processingGrid(first, end), ...times].sort((a, b) => a - b))) {
+        const r = row(t)
+        if (moments.has(t)) {
+          current = moments.get(t)!
+          r[key] = current
+        } else {
+          r[key] = current
+          r.filled = { ...r.filled, [key]: true }
+        }
+      }
+    }
     for (const p of fideHistory) {
       const t = monthMoment(p.period)
       if (t !== null) row(t).fide = p.rating
@@ -142,7 +194,7 @@ export default function EloHistoryChart({
       }
     }
     return { data, ticks }
-  }, [history, blitzHistory, fideHistory])
+  }, [history, blitzHistory, fideHistory, overleden])
 
   const contributionMaps = useMemo(
     () => ({
@@ -242,6 +294,9 @@ export default function EloHistoryChart({
                               <div className="flex items-center gap-1.5">
                                 <span className="inline-block h-2 w-2 rounded-full" style={{ background: SERIES[key].color }} />
                                 {SERIES[key].label}: {row[key]}
+                                {key !== "fide" && row.filled?.[key] && (
+                                  <span className="text-muted-foreground">(geen verwerking)</span>
+                                )}
                               </div>
                               {/* Toernooien die aan deze verwerking bijdroegen */}
                               {key !== "fide" &&
@@ -275,7 +330,26 @@ export default function EloHistoryChart({
                     stroke={SERIES[key].color}
                     strokeWidth={2}
                     // FIDE heeft een punt per maand: enkel de lijn tonen
-                    dot={key === "fide" ? false : { r: compact ? 2 : 3 }}
+                    // Overgenomen ratings (geen verwerking) krijgen geen punt
+                    dot={
+                      key === "fide"
+                        ? false
+                        : (props: { cx?: number; cy?: number; payload?: Row; index?: number }) => {
+                            const { cx, cy, payload, index } = props
+                            if (cx == null || cy == null || payload?.filled?.[key]) return <g key={index} />
+                            return (
+                              <circle
+                                key={index}
+                                cx={cx}
+                                cy={cy}
+                                r={compact ? 2 : 3}
+                                fill="#fff"
+                                stroke={SERIES[key].color}
+                                strokeWidth={2}
+                              />
+                            )
+                          }
+                    }
                     connectNulls
                     name={SERIES[key].label}
                     isAnimationActive={false}

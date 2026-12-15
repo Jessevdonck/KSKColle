@@ -18,6 +18,10 @@ export type User = {
   rating_difference?: number | null;    
   is_admin?: boolean | null;            
   is_youth?: boolean | null;            
+  /** Stap (Stappenmethode 1-6) van een jeugdspeler */
+  jeugd_stap?: number | null;
+  overleden?: boolean;
+  overlijdensjaar?: number | null;
   fide_id?: number | null | undefined;                    
   lid_sinds: Date;
   password_hash: string;
@@ -38,7 +42,7 @@ export type User = {
   bondslidgeld_periode_eind?: Date | null;
 };
 
-export interface PublicUser extends Pick<User, "user_id" | "voornaam" | "achternaam" | "email" | "guardian_email" | "tel_nummer" | "vast_nummer" | "guardian_phone" | "geboortedatum" | "schaakrating_elo" | "schaakrating_max" | "max_rating" | "rating_difference" | "fide_id" | "lid_sinds" | "roles" | "avatar_url" | "lidgeld_betaald" | "lidgeld_periode_start" | "lidgeld_periode_eind" | "bondslidgeld_betaald" | "bondslidgeld_periode_start" | "bondslidgeld_periode_eind"> {
+export interface PublicUser extends Pick<User, "user_id" | "voornaam" | "achternaam" | "email" | "guardian_email" | "tel_nummer" | "vast_nummer" | "guardian_phone" | "geboortedatum" | "schaakrating_elo" | "schaakrating_max" | "max_rating" | "rating_difference" | "fide_id" | "lid_sinds" | "roles" | "avatar_url" | "lidgeld_betaald" | "lidgeld_periode_start" | "lidgeld_periode_eind" | "bondslidgeld_betaald" | "bondslidgeld_periode_start" | "bondslidgeld_periode_eind" | "jeugd_stap" | "overleden" | "overlijdensjaar"> {
   /** Geldig lidgeld, bondslidgeld of jeugdlidgeld (niet verlopen). */
   membership_valid?: boolean;
   is_youth?: boolean;
@@ -138,7 +142,11 @@ export interface UpdatePasswordResponse {
 
 export interface CreateUserRequest extends UserCreateInput {}
 
-export interface UpdateUserRequest extends Partial<Pick<RegisterUserRequest, 'voornaam' | 'achternaam' | 'email' | 'guardian_email' | 'tel_nummer' | 'vast_nummer' | 'guardian_phone' | 'schaakrating_elo' | 'max_rating' | 'rating_difference' | 'fide_id' | 'is_youth' | 'adres_straat' | 'adres_nummer' | 'adres_bus' | 'adres_postcode' | 'adres_gemeente' | 'adres_land'>> {}
+export interface UpdateUserRequest extends Partial<Pick<RegisterUserRequest, 'voornaam' | 'achternaam' | 'email' | 'guardian_email' | 'tel_nummer' | 'vast_nummer' | 'guardian_phone' | 'schaakrating_elo' | 'max_rating' | 'rating_difference' | 'fide_id' | 'is_youth' | 'adres_straat' | 'adres_nummer' | 'adres_bus' | 'adres_postcode' | 'adres_gemeente' | 'adres_land'>> {
+  jeugd_stap?: number | null;
+  overleden?: boolean;
+  overlijdensjaar?: number | null;
+}
 
 export interface GetAllUserResponse extends ListResponse<User> {}
 export interface GetAllPublicUserResponse extends ListResponse<PublicUser> {}

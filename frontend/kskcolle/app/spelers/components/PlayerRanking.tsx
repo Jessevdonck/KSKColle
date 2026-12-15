@@ -34,6 +34,8 @@ export type PlayerRankingProps = {
   inactiveTableTitle?: string;
   /** Toon schakelaar standaard vs volledige lijst (standaard aan). */
   showMembershipToggle?: boolean;
+  /** Filter op stap (Stappenmethode) tonen: voor de jeugdledenlijst. */
+  showStapFilter?: boolean;
 };
 
 export default function PlayerRanking({
@@ -45,6 +47,7 @@ export default function PlayerRanking({
   fullListTableTitle,
   inactiveTableTitle,
   showMembershipToggle = true,
+  showStapFilter = false,
 }: PlayerRankingProps = {}) {
   const resolvedFullListTitle =
     fullListTableTitle ??
@@ -60,15 +63,22 @@ export default function PlayerRanking({
   /** Uit = alleen actieve leden; aan = iedereen uit de API (ook ex-leden en spelers zonder clubrating). */
   const [showFullList, setShowFullList] = useState(false);
 
+  /** "" = alle stappen, "geen" = zonder stap, anders het stapnummer */
+  const [stap, setStap] = useState("");
+
   const displayUsers = useMemo(() => {
-    if (!showMembershipToggle) return users;
-    if (showFullList) return users;
-    return users.filter(isActiveMember);
-  }, [users, showFullList, showMembershipToggle]);
+    let list = users;
+    if (showMembershipToggle && !showFullList) list = list.filter(isActiveMember);
+    if (showStapFilter && stap) {
+      list = list.filter((u) => (stap === "geen" ? !u.jeugd_stap : u.jeugd_stap === Number(stap)));
+    }
+    return list;
+  }, [users, showFullList, showMembershipToggle, showStapFilter, stap]);
 
   const noPlayersError = users.length === 0 && !isLoading && !error;
   const noFilteredPlayers =
-    users.length > 0 && displayUsers.length === 0 && !isLoading && !error;
+    // Met een stapfilter blijft de tabel (met de filter) staan, zodat je hem kan terugzetten
+    users.length > 0 && displayUsers.length === 0 && !stap && !isLoading && !error;
 
   if (isLoading) {
     return (
@@ -171,7 +181,24 @@ export default function PlayerRanking({
               tableTitle={showFullList ? resolvedFullListTitle : tableTitle}
               membershipToggleSlot={
                 showMembershipToggle && users.length > 0 ? (
-                  <div className="flex items-center space-x-3 shrink-0">
+                  <div className="flex items-center gap-4 shrink-0">
+                  {showStapFilter && (
+                    <select
+                      value={stap}
+                      onChange={(e) => setStap(e.target.value)}
+                      aria-label="Filter op stap"
+                      className="h-8 rounded-md border border-neutral-300 bg-white px-2 text-sm font-medium text-gray-700 focus:border-mainAccent focus:outline-none"
+                    >
+                      <option value="">Alle stappen</option>
+                      {[1, 2, 3, 4, 5, 6].map((n) => (
+                        <option key={n} value={n}>
+                          Stap {n}
+                        </option>
+                      ))}
+                      <option value="geen">Geen stap</option>
+                    </select>
+                  )}
+                  <div className="flex items-center space-x-3">
                     <button
                       type="button"
                       role="switch"
@@ -189,9 +216,10 @@ export default function PlayerRanking({
                         }`}
                       />
                     </button>
-                    <span className="text-sm font-medium text-white/95 whitespace-nowrap">
+                    <span className="text-sm font-medium text-gray-700 whitespace-nowrap">
                       Alle spelers
                     </span>
+                  </div>
                   </div>
                 ) : undefined
               }

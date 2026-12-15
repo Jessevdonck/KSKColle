@@ -32,6 +32,10 @@ model User {
   schaakrating_max   Int?
   is_admin           Boolean?
   is_youth           Boolean          @default(false)
+  /// Stap (Stappenmethode 1-6) van een jeugdspeler, manueel ingesteld
+  jeugd_stap         Int?             @db.TinyInt
+  overleden          Boolean          @default(false)
+  overlijdensjaar    Int?
   fide_id            Int?            @unique
   lid_sinds          DateTime
   password_hash      String          @db.VarChar(255)
