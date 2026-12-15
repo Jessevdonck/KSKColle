@@ -12,7 +12,7 @@ import { format, isSameDay, parseISO } from "date-fns"
 import { Calendar, Trophy, Users, ChevronLeft, ChevronRight, X, UserX, Swords } from "lucide-react"
 import { useState, useEffect } from "react"
 import PostponeGameButton from './PostponeGameButton'
-import { isLentecompetitieTieBreak } from "./tieBreakLente"
+import { isBlitzkampioenschapTieBreak, isLentecompetitieTieBreak } from "./tieBreakLente"
 import { Button } from '@/components/ui/button'
 import { useAuth } from '../../contexts/auth'
 import Link from 'next/link'
@@ -90,6 +90,9 @@ export default function TournamentDetails() {
   )
 
   const isLentecompetitie = tournament ? isLentecompetitieTieBreak(tournament) : false
+  // Snelschaak (round robin, vaak dubbel): ook een kruistabel-tab, ook zonder megaschaak
+  const isBlitz = tournament ? isBlitzkampioenschapTieBreak(tournament) : false
+  const showTabs = !isLentecompetitie && (Boolean(tournament?.megaschaak_enabled) || isBlitz)
 
   // Fetch active + archived tournaments so all classes remain visible after close
   const { data: activeTournaments = [] } = useSWR<Tournament[]>(
@@ -483,7 +486,7 @@ export default function TournamentDetails() {
       {/* Desktop Tabs - Only visible on desktop */}
       {/* For lentecompetitie: hide tabs completely (kruistabel is already shown, megaschaak is in class bar) */}
       {/* For other tournaments with megaschaak: show tabs if there's more than just "rounds" */}
-      {(!isLentecompetitie && tournament.megaschaak_enabled) && (
+      {showTabs && (
         <div className="hidden xl:block bg-surface border-b border-neutral-200">
           <div className="max-w-[90rem] mx-auto px-3 sm:px-8 lg:px-12">
             <div className="flex gap-2">
@@ -513,6 +516,7 @@ export default function TournamentDetails() {
                   Kruistabel
                 </div>
               </button>
+              {tournament.megaschaak_enabled && (
               <button
                 onClick={() => setActiveTab('megaschaak')}
                 className={`px-4 py-3 text-sm font-semibold transition-colors border-b-2 ${
@@ -526,6 +530,7 @@ export default function TournamentDetails() {
                   Megaschaak
                 </div>
               </button>
+              )}
             </div>
           </div>
         </div>
@@ -534,7 +539,7 @@ export default function TournamentDetails() {
       {/* Mobile Tabs - Only visible on mobile */}
       {/* For lentecompetitie: hide tabs completely (kruistabel is already shown, megaschaak is in class bar) */}
       {/* For other tournaments with megaschaak: show tabs if there's more than just "rounds" */}
-      {(!isLentecompetitie && tournament.megaschaak_enabled) && (
+      {showTabs && (
         <div className="xl:hidden bg-surface border-b border-neutral-200 sticky top-0 z-10">
           <div className="max-w-[90rem] mx-auto px-3 sm:px-6">
             <div className="flex gap-1">
@@ -564,6 +569,7 @@ export default function TournamentDetails() {
                   Kruistabel
                 </div>
               </button>
+              {tournament.megaschaak_enabled && (
               <button
                 onClick={() => setActiveTab('megaschaak')}
                 className={`flex-1 py-3 text-sm font-semibold transition-colors border-b-2 ${
@@ -577,6 +583,7 @@ export default function TournamentDetails() {
                   Megaschaak
                 </div>
               </button>
+              )}
             </div>
           </div>
         </div>
