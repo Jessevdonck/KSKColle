@@ -60,6 +60,22 @@ const getUserFideHistory = async (ctx: any) => {
 };
 getUserFideHistory.validationScheme = getUserEloHistory.validationScheme;
 
+/**
+ * @api {get} /elo-history/user/:user_id/tournaments ELIO-bijdragen per toernooi
+ * @apiName GetUserEloContributions
+ * @apiGroup EloHistory
+ *
+ * @apiParam {Number} user_id De ID van de speler.
+ *
+ * @apiSuccess {Object[]} items Per herfst-/lentecompetitie {tournament_id, naam, class_name,
+ *   period (maand van de laatste speeldag), rating_change}.
+ */
+const getUserEloContributions = async (ctx: any) => {
+  const userId = Number(ctx.params.user_id);
+  ctx.body = { items: await eloHistoryService.getEloContributionsForUser(userId) };
+};
+getUserEloContributions.validationScheme = getUserEloHistory.validationScheme;
+
 export default (parent: Router<ChessAppState, ChessAppContext>) => {
   const router = new Router({
     prefix: '/elo-history',
@@ -68,6 +84,7 @@ export default (parent: Router<ChessAppState, ChessAppContext>) => {
   // Publiek leesbaar: profielen zijn ook publiek
   router.get('/user/:user_id', validate(getUserEloHistory.validationScheme), getUserEloHistory);
   router.get('/user/:user_id/blitz', validate(getUserBlitzHistory.validationScheme), getUserBlitzHistory);
+  router.get('/user/:user_id/tournaments', validate(getUserEloContributions.validationScheme), getUserEloContributions);
   router.get('/user/:user_id/fide', validate(getUserFideHistory.validationScheme), getUserFideHistory);
 
   parent.use(router.routes()).use(router.allowedMethods());

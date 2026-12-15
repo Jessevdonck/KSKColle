@@ -17,9 +17,19 @@ interface EloHistoryChartProps {
   blitzHistory?: RatingPoint[]
   /** FIDE-rating (standaard), maandelijks */
   fideHistory?: RatingPoint[]
+  /** Toernooien met hun ratingwijziging, getoond in de tooltip bij het verwerkingsmoment waarop ze vallen */
+  contributions?: Partial<Record<RatingKind, Contribution[]>>
   /** Hoogste ratings ooit (ook van vóór de historiek), getoond in de kop */
   peaks?: Partial<Record<SeriesKey, number | null>>
   compact?: boolean
+}
+
+/** Eén toernooi dat aan een ratingverwerking bijdroeg */
+export interface Contribution {
+  period: string // "YYYY-MM" (maand van de laatste speeldag)
+  naam: string
+  class_name?: string | null
+  rating_change: number
 }
 
 /** Lijnen in de grafiek: de clubratings en de FIDE-rating */
@@ -77,11 +87,25 @@ const longLabel = (t: number) => {
 
 type Row = { t: number; elio?: number; blitz?: number; fide?: number }
 
+/** Bijdragen per verwerkingsmoment */
+function contributionsByMoment(list: Contribution[] = []): Map<number, Contribution[]> {
+  const out = new Map<number, Contribution[]>()
+  for (const c of list) {
+    const t = processingMoment(c.period)
+    if (t === null) continue
+    out.set(t, [...(out.get(t) ?? []), c])
+  }
+  return out
+}
+
+const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`)
+
 export default function EloHistoryChart({
   history,
   blitzHistory = [],
   fideHistory = [],
   peaks = {},
+  contributions = {},
   compact,
 }: EloHistoryChartProps) {
   const seriesData: Record<SeriesKey, RatingPoint[]> = { elio: history, blitz: blitzHistory, fide: fideHistory }
@@ -119,6 +143,14 @@ export default function EloHistoryChart({
     }
     return { data, ticks }
   }, [history, blitzHistory, fideHistory])
+
+  const contributionMaps = useMemo(
+    () => ({
+      elio: contributionsByMoment(contributions.elio),
+      blitz: contributionsByMoment(contributions.blitz),
+    }),
+    [contributions.elio, contributions.blitz],
+  )
 
   const available = SERIES_ORDER.filter((k) => seriesData[k].length > 0)
   if (available.length === 0) return null
@@ -206,9 +238,28 @@ export default function EloHistoryChart({
                         <div className="font-medium">{longLabel(row.t)}</div>
                         {shown.map((key) =>
                           row[key] !== undefined ? (
-                            <div key={key} className="flex items-center gap-1.5">
-                              <span className="inline-block h-2 w-2 rounded-full" style={{ background: SERIES[key].color }} />
-                              {SERIES[key].label}: {row[key]}
+                            <div key={key}>
+                              <div className="flex items-center gap-1.5">
+                                <span className="inline-block h-2 w-2 rounded-full" style={{ background: SERIES[key].color }} />
+                                {SERIES[key].label}: {row[key]}
+                              </div>
+                              {/* Toernooien die aan deze verwerking bijdroegen */}
+                              {key !== "fide" &&
+                                (contributionMaps[key].get(row.t) ?? []).map((c, i) => (
+                                  <div key={i} className="flex justify-between gap-3 pl-3.5 text-muted-foreground">
+                                    <span>
+                                      {c.naam}
+                                      {c.class_name ? ` – ${c.class_name}` : ""}
+                                    </span>
+                                    <span
+                                      className={`tabular-nums font-medium ${
+                                        c.rating_change > 0 ? "text-green-600" : c.rating_change < 0 ? "text-red-600" : ""
+                                      }`}
+                                    >
+                                      {signed(c.rating_change)}
+                                    </span>
+                                  </div>
+                                ))}
                             </div>
                           ) : null,
                         )}

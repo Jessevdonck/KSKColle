@@ -301,6 +301,12 @@ export const getUserEloHistory = async (userId) => {
   return data.items;
 };
 
+/** Elio-ratingwijziging per herfst-/lentecompetitie (voor de tooltip in de ratinggrafiek) */
+export const getUserEloContributions = async (userId) => {
+  const { data } = await axios.get(`${baseUrl}/elo-history/user/${userId}/tournaments`);
+  return data.items;
+};
+
 /** Aparte blitzrating (los van de ELIO), één punt per blitztoernooi */
 export const getUserBlitzHistory = async (userId) => {
   const { data } = await axios.get(`${baseUrl}/elo-history/user/${userId}/blitz`);

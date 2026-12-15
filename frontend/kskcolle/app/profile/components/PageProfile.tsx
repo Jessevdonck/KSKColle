@@ -6,7 +6,7 @@ import PlayerHeader from "./PlayerHeader";
 import Palmares from "./Palmares";
 import RecentGames from "./RecentGames";
 import UpcomingGames from "./UpcomingGames";
-import EloHistoryChart from "./EloHistoryChart";
+import EloHistoryChart, { type Contribution } from "./EloHistoryChart";
 import ResultsDonut from "./ResultsDonut";
 import HeadToHead from "./HeadToHead";
 import AsyncData from "../../components/AsyncData";
@@ -15,6 +15,7 @@ import {
   getUserBlitzHistory,
   getUserFideHistory,
   getUserEloHistory,
+  getUserEloContributions,
 } from "../../api/index";
 import type { User, GameWithRoundAndTournament } from "../../../data/types";
 import { useAuth } from "../../contexts/auth";
@@ -67,11 +68,28 @@ export default function PlayerProfile() {
   );
 
   const { data: blitzHistory } = useSWR<
-    Array<{ period: string; rating: number }>
+    Array<{
+      period: string;
+      rating: number;
+      rating_change?: number;
+      tournament?: { naam: string; class_name: string | null };
+    }>
   >(
     player ? ["blitzHistory", player.user_id] : null,
     () => getUserBlitzHistory(player!.user_id),
     { revalidateOnFocus: false },
+  );
+
+  // Elio-bijdragen per toernooi, voor de tooltip in de ratinggrafiek
+  const { data: eloContributions } = useSWR<Contribution[]>(
+    player ? ["eloContributions", player.user_id] : null,
+    () => getUserEloContributions(player!.user_id),
+    { revalidateOnFocus: false, shouldRetryOnError: false },
+  );
+  const blitzContributions: Contribution[] = (blitzHistory ?? []).flatMap((p) =>
+    p.tournament && p.rating_change != null
+      ? [{ period: p.period, naam: p.tournament.naam, class_name: p.tournament.class_name, rating_change: p.rating_change }]
+      : [],
   );
 
   // FIDE-rating: enkel voor spelers met een FIDE ID; mislukt het ophalen, dan gewoon zonder
@@ -215,6 +233,7 @@ export default function PlayerProfile() {
                   history={eloHistory ?? []}
                   blitzHistory={blitzHistory ?? []}
                   fideHistory={fideHistory}
+                  contributions={{ elio: eloContributions, blitz: blitzContributions }}
                   peaks={{
                     elio: player.schaakrating_max,
                     blitz: player.blitz_rating_max,
