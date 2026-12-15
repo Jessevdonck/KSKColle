@@ -222,6 +222,49 @@ export const getSpellenByPlayerId = async (playerId: number): Promise<GameWithRo
       }
     }
 
+    // Inhaalpartijen waarvan original_game_id niet (meer) naar een bestaande partij wijst
+    // (bv. na een Sevilla-import): koppelen via hetzelfde spelerspaar in hetzelfde toernooi.
+    // Inhaaldag na ronde R heeft ronde_nummer 1000 + R: eerst de laatste ronde ≤ R, anders
+    // de eerste latere ronde (vooruit gespeelde partij).
+    const makeupByPair =
+      tournamentIds.length === 0
+        ? []
+        : await prisma.game.findMany({
+            where: {
+              OR: [{ speler1_id: playerId }, { speler2_id: playerId }],
+              speler2_id: { not: null },
+              round: { type: RoundType.MAKEUP, tournament_id: { in: tournamentIds } },
+            },
+            include: { round: { include: { tournament: true } } },
+            orderBy: { game_id: "asc" },
+          });
+    const gameIdSet = new Set(gameIds);
+    const pairKey = (a: number | null, b: number | null) =>
+      `${Math.min(a ?? 0, b ?? 0)}-${Math.max(a ?? 0, b ?? 0)}`;
+    /** Gespeeld op de inhaaldag: reguliere game_id -> inhaalpartij */
+    const playedOnMakeupDay = new Map<number, (typeof makeupByPair)[number]>();
+    for (const mg of makeupByPair) {
+      if (mg.original_game_id != null && gameIdSet.has(mg.original_game_id)) {
+        playedOnMakeupDay.set(mg.original_game_id, mg);
+        continue;
+      }
+      const after = mg.round.ronde_nummer > 1000 ? mg.round.ronde_nummer - 1000 : Infinity;
+      const samePair = games.filter(
+        (g) =>
+          g.round.tournament_id === mg.round.tournament_id &&
+          pairKey(g.speler1_id, g.speler2_id) === pairKey(mg.speler1_id, mg.speler2_id) &&
+          !playedOnMakeupDay.has(g.game_id),
+      );
+      const before = samePair
+        .filter((g) => g.round.ronde_nummer <= after)
+        .sort((a, b) => b.round.ronde_nummer - a.round.ronde_nummer)[0];
+      const later = samePair
+        .filter((g) => g.round.ronde_nummer > after)
+        .sort((a, b) => a.round.ronde_nummer - b.round.ronde_nummer)[0];
+      const original = before ?? later;
+      if (original) playedOnMakeupDay.set(original.game_id, mg);
+    }
+
     return games.map((game): GameWithRoundAndTournament => {
       const makeup = makeupByOriginalId.get(game.game_id);
       const useMakeup = makeup && shouldUseMakeupRoundForDisplay(game);
@@ -234,6 +277,8 @@ export const getSpellenByPlayerId = async (playerId: number): Promise<GameWithRo
         is_youth: game.round.tournament.is_youth,
       };
 
+      // Ingehaalde partij: één partij (ronde zoals gepland), met de datum van de inhaaldag
+      const ingehaald = playedOnMakeupDay.get(game.game_id);
       const roundDto = useMakeup && makeup
         ? {
             round_id: makeup.round.round_id,
@@ -249,8 +294,8 @@ export const getSpellenByPlayerId = async (playerId: number): Promise<GameWithRo
             round_id: game.round.round_id,
             tournament_id: game.round.tournament_id,
             ronde_nummer: game.round.ronde_nummer,
-            ronde_datum: game.round.ronde_datum,
-            startuur: game.round.startuur,
+            ronde_datum: ingehaald?.round.ronde_datum ?? game.round.ronde_datum,
+            startuur: ingehaald?.round.startuur ?? game.round.startuur,
             type: "REGULAR" as const,
             label: game.round.label ?? null,
             tournament: tournamentDto,

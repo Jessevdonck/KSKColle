@@ -163,8 +163,9 @@ const pairKey = (a?: number, b?: number) => `${Math.min(a ?? 0, b ?? 0)}-${Math.
  * Inhaaldag: sorteer de partijen op het bordnummer dat ze op hun oorspronkelijke speeldag
  * hadden (bord 1, 2, 3, ... ongeacht de ronde). Inhaalpartijen hebben zelf geen bordnummer;
  * de originele partij wordt gezocht via `original_game_id`, anders via hetzelfde spelerspaar
- * in de laatste reguliere ronde vóór de inhaaldag (inhaaldag N na ronde R heeft
- * ronde_nummer 1000 + R). Partijen zonder gevonden bord komen achteraan.
+ * in de laatste reguliere ronde vóór de inhaaldag (inhaaldag na ronde R heeft
+ * ronde_nummer 1000 + R), anders in een latere ronde (vooruit gespeelde partij).
+ * Partijen zonder gevonden bord komen achteraan.
  */
 export function sortMakeupGamesByOriginalBoard<
   T extends { game_id: number; speler1?: { user_id: number } | null; speler2?: { user_id: number } | null; original_game_id?: number | null },
@@ -182,8 +183,12 @@ export function sortMakeupGamesByOriginalBoard<
   const boardOf = (game: T): number => {
     if (game.original_game_id != null && byId.has(game.original_game_id)) return byId.get(game.original_game_id)!
     const key = pairKey(game.speler1?.user_id, game.speler2?.user_id)
-    for (const r of regular) {
-      if (r.ronde_nummer > lastRegular) continue
+    // Eerst de laatste ronde vóór de inhaaldag; anders een latere ronde (vooruit gespeeld)
+    const candidates = [
+      ...regular.filter((r) => r.ronde_nummer <= lastRegular),
+      ...regular.filter((r) => r.ronde_nummer > lastRegular).reverse(),
+    ]
+    for (const r of candidates) {
       const hit = r.games?.find((g) => pairKey(g.speler1?.user_id, g.speler2?.user_id) === key)
       if (hit) return hit.board_position ?? 999
     }
