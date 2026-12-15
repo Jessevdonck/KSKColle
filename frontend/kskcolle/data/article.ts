@@ -12,6 +12,8 @@ export interface Article {
   image_urls?: string[]
   /** Enkel in overzichtslijsten: kleine thumbnail, relatief t.o.v. de API-URL. */
   thumbnail_url?: string | null
+  /** Aantal 'vind ik leuk' (enkel in lijsten) */
+  like_count?: number
   type: ArticleType
   author_id: number
   author: {

@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { getAll } from "../api/index"
 import { Article } from "../../data/article"
-import { Calendar, User, Tag, ArrowRight } from "lucide-react"
+import { Calendar, User, Tag, ArrowRight, Heart } from "lucide-react"
 import { format } from "date-fns"
 import { nl } from "date-fns/locale"
 import PlayerLink from "@/app/components/PlayerLink"
@@ -139,6 +139,12 @@ export default function RecentArticles() {
                         }
                       </span>
                     </div>
+                    {article.like_count !== undefined && (
+                      <div className="flex items-center gap-1" title={`${article.like_count} keer 'vind ik leuk'`}>
+                        <Heart className="h-3 w-3" />
+                        <span className="tabular-nums">{article.like_count}</span>
+                      </div>
+                    )}
                   </div>
                   
                   <Link href={`/articles/${article.article_id}`}>

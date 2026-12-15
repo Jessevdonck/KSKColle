@@ -28,6 +28,8 @@ export interface ArticleWithAuthor extends Article {
 /** Artikel in een overzichtslijst: zonder foto's, met een thumbnail-URL (relatief t.o.v. de API). */
 export interface ArticleListItem extends Omit<ArticleWithAuthor, 'image_urls'> {
   thumbnail_url: string | null
+  /** Aantal 'vind ik leuk' */
+  like_count: number
 }
 
 export interface CreateArticleRequest {

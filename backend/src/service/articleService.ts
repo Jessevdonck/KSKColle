@@ -30,15 +30,17 @@ const articleListSelect = {
       voornaam: true,
       achternaam: true,
     }
-  }
+  },
+  _count: { select: { likes: true } },
 } satisfies Prisma.ArticleSelect
 
 type ArticleListRow = Prisma.ArticleGetPayload<{ select: typeof articleListSelect }>
 
 const withThumbnails = async (articles: ArticleListRow[]): Promise<ArticleListItem[]> => {
   const withImages = await getArticleIdsWithImages(articles.map((a) => a.article_id))
-  return articles.map((article) => ({
+  return articles.map(({ _count, ...article }) => ({
     ...article,
+    like_count: _count.likes,
     thumbnail_url: withImages.has(article.article_id)
       ? thumbnailPath(article.article_id, article.updated_at)
       : null,
