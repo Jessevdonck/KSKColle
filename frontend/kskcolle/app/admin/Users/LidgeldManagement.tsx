@@ -93,17 +93,26 @@ export default function LidgeldManagement({ embedded = false, onLidgeldUpdated }
 
     if (!matchesRole) return false
 
+    // Jeugdleden betalen jeugdlidgeld; sommigen betalen (ook) volwassen lidgeld.
+    // Voor hen telt dus elk van beide, voor volwassenen enkel het gewone lidgeld.
+    const paid = user.is_youth
+      ? user.jeugdlidgeld_betaald === true || user.lidgeld_betaald === true
+      : user.lidgeld_betaald === true
+    const endDates = user.is_youth
+      ? [user.jeugdlidgeld_periode_eind, user.lidgeld_periode_eind]
+      : [user.lidgeld_periode_eind]
+    const lastEnd = endDates
+      .filter((d): d is string => Boolean(d))
+      .map((d) => new Date(d))
+      .sort((a, b) => b.getTime() - a.getTime())[0]
+
     switch (filterStatus) {
       case 'paid':
-        return user.lidgeld_betaald === true
+        return paid
       case 'unpaid':
-        return user.lidgeld_betaald !== true
+        return !paid
       case 'expired':
-        return (
-          user.lidgeld_betaald !== true &&
-          Boolean(user.lidgeld_periode_eind) &&
-          new Date(user.lidgeld_periode_eind) <= new Date()
-        )
+        return !paid && Boolean(lastEnd) && lastEnd <= new Date()
       default:
         return true
     }
