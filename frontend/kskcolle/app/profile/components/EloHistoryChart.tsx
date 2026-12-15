@@ -71,14 +71,44 @@ function processingMoment(period: string): number | null {
   return new Date(year, 6, 1).getTime()
 }
 
-/** Per verwerkingsmoment één rating: de laatst geregistreerde. */
-function toMoments(points: RatingPoint[]): Map<number, number> {
-  const out = new Map<number, number>()
+/**
+ * Eén punt per ratingwijziging.
+ * - Een punt met dezelfde rating als het vorige is geen wijziging (bv. dezelfde
+ *   verwerking als december én januari in de historiek): geen apart punt.
+ * - Normaal staat een punt op zijn verwerkingsmoment (1 januari / 1 juli). Valt er al
+ *   een andere wijziging op dat moment, dan schuift de vroegere naar haar eigen maand,
+ *   zodat geen enkele wijziging wegvalt.
+ * Geeft ook per periode het tijdstip terug, zodat de tooltip de bijdragen vindt.
+ */
+function toMoments(points: RatingPoint[]): { moments: Map<number, number>; periodTime: Map<string, number> } {
+  const moments = new Map<number, number>()
+  const periodTime = new Map<string, number>()
+  const periodAt = new Map<number, string>()
+  let prev: number | undefined
   for (const p of [...points].sort((a, b) => a.period.localeCompare(b.period))) {
     const t = processingMoment(p.period)
-    if (t !== null) out.set(t, p.rating)
+    if (t === null) continue
+    if (p.rating === prev) {
+      // geen wijziging: hoort bij het vorige punt
+      const prevPeriod = [...periodTime.entries()].at(-1)
+      if (prevPeriod) periodTime.set(p.period, prevPeriod[1])
+      continue
+    }
+    prev = p.rating
+    const taken = periodAt.get(t)
+    if (taken !== undefined) {
+      const own = monthMoment(taken)
+      if (own !== null && own !== t && !moments.has(own)) {
+        moments.set(own, moments.get(t)!)
+        periodAt.set(own, taken)
+        for (const [period, time] of periodTime) if (time === t) periodTime.set(period, own)
+      }
+    }
+    moments.set(t, p.rating)
+    periodAt.set(t, p.period)
+    periodTime.set(p.period, t)
   }
-  return out
+  return { moments, periodTime }
 }
 
 const tickLabel = (t: number) => {
@@ -112,11 +142,11 @@ function processingGrid(from: number, to: number): number[] {
   }
 }
 
-/** Bijdragen per verwerkingsmoment */
-function contributionsByMoment(list: Contribution[] = []): Map<number, Contribution[]> {
+/** Bijdragen per punt in de grafiek */
+function contributionsByMoment(list: Contribution[] = [], periodTime: Map<string, number>): Map<number, Contribution[]> {
   const out = new Map<number, Contribution[]>()
   for (const c of list) {
-    const t = processingMoment(c.period)
+    const t = periodTime.get(c.period) ?? processingMoment(c.period)
     if (t === null) continue
     out.set(t, [...(out.get(t) ?? []), c])
   }
@@ -155,7 +185,7 @@ export default function EloHistoryChart({
       ["blitz", blitzHistory],
     ]
     for (const [key, points] of series) {
-      const moments = toMoments(points)
+      const { moments } = toMoments(points)
       if (moments.size === 0) continue
       const times = [...moments.keys()].sort((a, b) => a - b)
       const first = times[0]
@@ -205,10 +235,10 @@ export default function EloHistoryChart({
 
   const contributionMaps = useMemo(
     () => ({
-      elio: contributionsByMoment(contributions.elio),
-      blitz: contributionsByMoment(contributions.blitz),
+      elio: contributionsByMoment(contributions.elio, toMoments(history).periodTime),
+      blitz: contributionsByMoment(contributions.blitz, toMoments(blitzHistory).periodTime),
     }),
-    [contributions.elio, contributions.blitz],
+    [contributions.elio, contributions.blitz, history, blitzHistory],
   )
 
   const available = SERIES_ORDER.filter((k) => seriesData[k].length > 0)
