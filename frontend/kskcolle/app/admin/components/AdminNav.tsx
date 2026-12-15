@@ -73,7 +73,7 @@ export default function AdminNav({ sections, activeId, onSelect, onNavigate, aut
               const itemClass = cn(
                 "group flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm transition-colors",
                 active
-                  ? "bg-mainAccent/10 font-medium text-gray-900"
+                  ? "bg-gray-100 font-medium text-gray-900"
                   : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
               )
               const content = (

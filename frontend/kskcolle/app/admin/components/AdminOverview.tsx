@@ -158,10 +158,10 @@ export default function AdminOverview({ user, sections, onSelect }: Props) {
 function SectionCard({ section, onSelect }: { section: AdminSection; onSelect: (id: string) => void }) {
   const Icon = section.icon
   const className =
-    "group flex h-full items-start gap-3 rounded-lg border border-border/60 bg-surface p-3 text-left shadow-sm transition-colors hover:border-mainAccent/50"
+    "group flex h-full items-start gap-3 rounded-lg border border-border/60 bg-surface p-3 text-left shadow-sm transition-colors hover:border-gray-300"
   const content = (
     <>
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-mainAccent/10 text-mainAccent">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-gray-100 text-mainAccent">
         <Icon className="h-4 w-4" />
       </span>
       <span className="min-w-0 flex-1">
@@ -200,7 +200,7 @@ function StatTile({
 }) {
   const body = (
     <>
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-mainAccent/10 text-mainAccent sm:h-10 sm:w-10">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-gray-100 text-mainAccent sm:h-10 sm:w-10">
         <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
       </span>
       <span className="min-w-0">
@@ -220,7 +220,7 @@ function StatTile({
   const className =
     "flex flex-col items-start gap-2 rounded-lg border border-border/60 bg-surface p-3 text-left shadow-sm sm:flex-row sm:items-center sm:gap-3 sm:p-4"
   return onClick ? (
-    <button type="button" onClick={onClick} className={`${className} transition-colors hover:border-mainAccent/50`}>
+    <button type="button" onClick={onClick} className={`${className} transition-colors hover:border-gray-300`}>
       {body}
     </button>
   ) : (

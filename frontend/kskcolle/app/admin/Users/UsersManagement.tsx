@@ -3,13 +3,14 @@
 import { useMemo, useState } from "react"
 import useSWR from "swr"
 import useSWRMutation from "swr/mutation"
-import { ArrowDown, ArrowUp, Copy, Pencil, Search, Trash2 } from "lucide-react"
+import { Copy, Pencil, Search, Trash2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import type { User } from "@/data/types"
 import PlayerLink from "@/app/components/PlayerLink"
+import { ROW_CLASS, SELECT_CLASS, SortHeader, nextSort } from "../components/AdminTable"
 import { isMember } from "@/lib/membership"
 import { getAll, deleteById } from "../../api/index"
 import AddOrEditUser from "./components/AddOrEditUser"
@@ -55,8 +56,6 @@ const FILTERS: { key: FilterKey; label: string; test: (u: User) => boolean }[] =
 
 type SortKey = "naam" | "geboortedatum" | "elo" | "fide" | "status"
 
-const SELECT_CLASS =
-  "h-8 rounded-md border border-border bg-surface px-2 text-sm text-gray-900 focus:border-mainAccent focus:outline-none focus:ring-1 focus:ring-mainAccent"
 
 /* -------------------------------------------------------------------------- */
 /*  Component                                                                 */
@@ -113,7 +112,7 @@ export default function UsersManagement() {
   }, [users, search, filter, sort])
 
   const toggleSort = (key: SortKey) =>
-    setSort((prev) => (prev.key === key ? { key, dir: prev.dir === 1 ? -1 : 1 } : { key, dir: 1 }))
+    setSort((prev) => nextSort(prev, key))
 
   const handleDelete = async (user: User) => {
     if (!window.confirm(`${user.voornaam} ${user.achternaam} definitief verwijderen?`)) return
@@ -213,7 +212,7 @@ export default function UsersManagement() {
                 <tr
                   key={u.user_id}
                   onClick={() => setEditingUser(u)}
-                  className="cursor-pointer border-b border-border/40 last:border-0 even:bg-gray-50/50 hover:bg-mainAccent/5"
+                  className={ROW_CLASS}
                 >
                   <td className="whitespace-nowrap px-2 py-1 font-medium text-gray-900">
                     <PlayerLink voornaam={u.voornaam} achternaam={u.achternaam}>
@@ -288,34 +287,3 @@ export default function UsersManagement() {
   )
 }
 
-function SortHeader({
-  label,
-  sortKey,
-  sort,
-  onSort,
-  align,
-}: {
-  label: string
-  sortKey: SortKey
-  sort: { key: SortKey; dir: 1 | -1 }
-  onSort: (key: SortKey) => void
-  align?: "right"
-}) {
-  const active = sort.key === sortKey
-  const Icon = sort.dir === 1 ? ArrowUp : ArrowDown
-  return (
-    <th
-      className={`px-2 py-1.5 font-semibold ${align === "right" ? "text-right" : ""}`}
-      aria-sort={active ? (sort.dir === 1 ? "ascending" : "descending") : undefined}
-    >
-      <button
-        type="button"
-        onClick={() => onSort(sortKey)}
-        className={`inline-flex items-center gap-0.5 uppercase tracking-wide hover:text-gray-900 ${active ? "text-gray-900" : ""}`}
-      >
-        {label}
-        {active && <Icon className="h-3 w-3" />}
-      </button>
-    </th>
-  )
-}

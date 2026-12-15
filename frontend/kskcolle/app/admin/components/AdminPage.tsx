@@ -45,7 +45,7 @@ export default function AdminPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center px-4">
         <div className="max-w-sm rounded-lg border border-border/60 bg-surface p-6 text-center shadow-sm">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-mainAccent/10">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
             <Shield className="h-6 w-6 text-mainAccent" />
           </div>
           <h2 className="mb-1.5 text-lg font-semibold text-gray-900">Geen toegang</h2>

@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Users, Euro, Search, Check, Pencil, ArrowUp, ArrowDown } from 'lucide-react'
+import { Users, Euro, Search, Check, Pencil } from 'lucide-react'
 import { format } from 'date-fns'
 import PlayerLink from "@/app/components/PlayerLink"
+import { ROW_CLASS, SELECT_CLASS, SortHeader, nextSort } from "../components/AdminTable"
 
 export interface LidgeldUser {
   user_id: number
@@ -193,7 +194,7 @@ export default function LidgeldManagement({ embedded = false, onLidgeldUpdated }
   const memberCount = filteredUsers.filter((u: LidgeldUser) => getMembershipStatus(u).isMember).length
 
   const toggleSort = (key: SortKey) =>
-    setSort((prev) => (prev.key === key ? { key, dir: prev.dir === 1 ? -1 : 1 } : { key, dir: 1 }))
+    setSort((prev) => nextSort(prev, key))
 
   return (
     <div className={embedded ? "" : "mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-6"}>
@@ -267,7 +268,7 @@ export default function LidgeldManagement({ embedded = false, onLidgeldUpdated }
                 <tr
                   key={user.user_id}
                   onClick={() => setEditingUser(user)}
-                  className="cursor-pointer border-b border-border/40 last:border-0 even:bg-gray-50/50 hover:bg-mainAccent/5"
+                  className={ROW_CLASS}
                 >
                   <td className="whitespace-nowrap px-2 py-1 font-medium text-gray-900">
                     <PlayerLink voornaam={user.voornaam} achternaam={user.achternaam}>
@@ -345,35 +346,7 @@ export default function LidgeldManagement({ embedded = false, onLidgeldUpdated }
 
 type SortKey = 'naam' | 'status' | 'lidgeld' | 'bond' | 'jeugd'
 
-const SELECT_CLASS =
-  "h-8 rounded-md border border-border bg-surface px-2 text-sm text-gray-900 focus:border-mainAccent focus:outline-none focus:ring-1 focus:ring-mainAccent"
 
-function SortHeader({
-  label,
-  sortKey,
-  sort,
-  onSort,
-}: {
-  label: string
-  sortKey: SortKey
-  sort: { key: SortKey; dir: 1 | -1 }
-  onSort: (key: SortKey) => void
-}) {
-  const active = sort.key === sortKey
-  const Icon = sort.dir === 1 ? ArrowUp : ArrowDown
-  return (
-    <th className="px-2 py-1.5 font-semibold" aria-sort={active ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}>
-      <button
-        type="button"
-        onClick={() => onSort(sortKey)}
-        className={`inline-flex items-center gap-0.5 uppercase tracking-wide hover:text-gray-900 ${active ? 'text-gray-900' : ''}`}
-      >
-        {label}
-        {active && <Icon className="h-3 w-3" />}
-      </button>
-    </th>
-  )
-}
 
 /** Eén lidgeldcel: vinkje + einddatum, of een streepje. Verlopen = grijs doorstreept. */
 function FeeCell({ paid, valid, end }: { paid: boolean; valid: boolean; end?: string | null }) {
