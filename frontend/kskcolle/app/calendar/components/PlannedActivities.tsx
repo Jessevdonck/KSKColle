@@ -6,7 +6,8 @@ import type { CalendarEvent } from "../../../data/types"
 import { getAll } from "@/app/api"
 import { format } from "date-fns"
 import { nl } from "date-fns/locale"
-import { Calendar, Clock, Info, Search, ChevronDown, Archive, ChevronUp, AlertTriangle, X } from "lucide-react"
+import { Calendar, Clock, Info, Search, ChevronDown, Archive, ChevronUp, AlertTriangle, X, MapPin } from "lucide-react"
+import { eventLocation } from "@/lib/calendarLocation"
 import PlayerLink from "@/app/components/PlayerLink"
 
 const PlannedActivities = () => {
@@ -399,6 +400,12 @@ const PlannedActivities = () => {
                             Activiteit
                           </div>
                         </th>
+                        <th className="p-2.5 text-left font-semibold text-textColor text-xs w-1/6 border-r border-mainAccent/10">
+                          <div className="flex items-center gap-1">
+                            <MapPin className="h-3 w-3" />
+                            Locatie
+                          </div>
+                        </th>
                         <th className="p-2.5 text-left font-semibold text-textColor text-xs w-1/4 border-r border-mainAccent/10">Beschrijving</th>
                         <th className="p-2.5 text-left font-semibold text-textColor text-xs w-1/6 border-r border-mainAccent/10">Begeleider</th>
                         <th className="p-2.5 text-left font-semibold text-textColor text-xs w-1/3">Type</th>
@@ -434,6 +441,11 @@ const PlannedActivities = () => {
                             </div>
                           </td>
                           
+                          {/* Locatie */}
+                          <td className="p-2.5 border-r border-neutral-200">
+                            <span className="text-gray-600 text-xs">{eventLocation(event)}</span>
+                          </td>
+
                           {/* Beschrijving */}
                           <td className="p-2.5 border-r border-neutral-200">
                             {event.description && (
@@ -468,7 +480,7 @@ const PlannedActivities = () => {
                           {/* Type */}
                           <td className="p-2.5">
                             <span
-                              className={`px-1.5 py-0.5 rounded-full text-xs font-medium border ${getEventTypeColor(
+                              className={`whitespace-nowrap px-1.5 py-0.5 rounded-full text-xs font-medium border ${getEventTypeColor(
                                 event.type,
                               )}`}
                             >
@@ -511,6 +523,12 @@ const PlannedActivities = () => {
                         >
                           {getTypeDisplayLabel(event.type)}
                         </span>
+                      </div>
+
+                      {/* Locatie */}
+                      <div className="flex items-center gap-1 text-gray-600 mb-2">
+                        <MapPin className="h-3 w-3 flex-shrink-0" />
+                        <span className="text-xs">{eventLocation(event)}</span>
                       </div>
 
                       {/* Begeleider */}

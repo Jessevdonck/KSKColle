@@ -113,6 +113,8 @@ export interface CalendarEvent {
   category?: string | string[] // JSON array van stappen of string
   instructors?: string // JSON array van lesgever namen
   begeleider?: string // JSON array van begeleider namen
+  /** Leeg = clublokaal (Café De Graanmaat) */
+  locatie?: string | null
 }
 
 export interface CalendarEventInput {

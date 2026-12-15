@@ -12,6 +12,7 @@ export type CalendarEvent = {
   category?: string | null;
   instructors?: string | null; // JSON array van lesgever namen
   begeleider?: string | null; // JSON array van begeleider namen
+  locatie?: string | null; // Leeg = clublokaal
 };
 
 export type CalendarEventCreateInput = {
@@ -25,6 +26,7 @@ export type CalendarEventCreateInput = {
     category?: string | null;
     instructors?: string | null; // JSON array van lesgever namen
     begeleider?: string | null; // JSON array van begeleider namen
+  locatie?: string | null; // Leeg = clublokaal
 };
 
 

@@ -72,6 +72,7 @@ export const createEvent = async (event: CalendarEventCreateInput) => {
     const eventData = {
       ...event,
       date: typeof event.date === 'string' ? new Date(event.date) : event.date,
+      locatie: event.locatie?.trim() || null,
     };
     
     return await prisma.calendarEvent.create({
@@ -88,6 +89,8 @@ export const updateEvent = async (event_id: number, data: EventUpdateInput): Pro
     const updateData = {
       ...data,
       date: data.date && typeof data.date === 'string' ? new Date(data.date) : data.date,
+      // Leeg = clublokaal (null); niet meegestuurd = ongewijzigd
+      ...(data.locatie !== undefined ? { locatie: data.locatie?.trim() || null } : {}),
     };
     
     const updatedEvent = await prisma.calendarEvent.update({

@@ -4,6 +4,7 @@ import type React from "react"
 import { format } from "date-fns"
 import { nl } from "date-fns/locale"
 import { Pencil, Plus, Trash2 } from "lucide-react"
+import { eventLocation } from "@/lib/calendarLocation"
 import { KeyedMutator } from "swr"
 import { Button } from "@/components/ui/button"
 import type { CalendarEvent } from "../../../data/types"
@@ -194,6 +195,7 @@ const CalendarEventList: React.FC<CalendarEventListProps> = ({
               <th className={`${TH_CLASS} w-14`}>Uur</th>
               <th className={TH_CLASS}>Titel</th>
               <th className={TH_CLASS}>Type</th>
+              <th className={TH_CLASS}>Locatie</th>
               {showYouth ? (
                 <>
                   <th className={TH_CLASS}>Stappen</th>
@@ -227,6 +229,9 @@ const CalendarEventList: React.FC<CalendarEventListProps> = ({
                   <td className={`${TD_CLASS} font-medium ${muted || "text-gray-900"}`}>{event.title}</td>
                   <td className={`${TD_CLASS} whitespace-nowrap text-xs ${muted || "text-gray-600"}`}>
                     {typeLabel(event.type)}
+                  </td>
+                  <td className={`${TD_CLASS} text-xs ${event.locatie ? muted || "text-gray-600" : "text-gray-400"}`}>
+                    {eventLocation(event)}
                   </td>
                   {showYouth ? (
                     <>

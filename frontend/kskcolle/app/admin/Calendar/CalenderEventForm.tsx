@@ -5,7 +5,7 @@ import { useForm, Controller } from "react-hook-form"
 import { useMemo, useEffect } from "react"
 import { format } from "date-fns"
 import { nl } from "date-fns/locale"
-import { CalendarIcon, X, Plus, CalendarIcon as CalendarIconLucide, Type, FileText, Clock, Users, Tag, User } from "lucide-react"
+import { CalendarIcon, X, Plus, CalendarIcon as CalendarIconLucide, Type, FileText, Clock, Users, Tag, User, MapPin } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -15,6 +15,7 @@ import type { CalendarEvent } from "../../../data/types"
 import { save } from "@/app/api"
 import InstructorAutocomplete from "./InstructorAutocomplete"
 import StepMultiSelect from "./StepMultiSelect"
+import { DEFAULT_LOCATION } from "@/lib/calendarLocation"
 
 interface CalendarEventFormProps {
   event?: CalendarEvent
@@ -43,6 +44,7 @@ const CalendarEventForm: React.FC<CalendarEventFormProps> = ({ event, mutate, on
             : [],
           instructors: event.instructors || "",
           begeleider: event.begeleider || "",
+          locatie: event.locatie || "",
           is_youth: event.is_youth || false,
           startuur: event.startuur || "20:00",
         }
@@ -56,6 +58,7 @@ const CalendarEventForm: React.FC<CalendarEventFormProps> = ({ event, mutate, on
           category: [],
           instructors: "",
           begeleider: "",
+          locatie: "",
         },
   })
 
@@ -82,6 +85,7 @@ const CalendarEventForm: React.FC<CalendarEventFormProps> = ({ event, mutate, on
         category: Array.isArray(data.category) ? JSON.stringify(data.category) : (data.category || ""),
         instructors: data.instructors || "",
         begeleider: data.begeleider || "",
+        locatie: data.locatie?.trim() || "",
       }
       await save("calendar", { arg: payload })
       mutate()
@@ -247,6 +251,20 @@ const CalendarEventForm: React.FC<CalendarEventFormProps> = ({ event, mutate, on
                 {form.formState.errors.startuur && (
                   <p className="text-red-500 text-sm mt-1">{form.formState.errors.startuur.message}</p>
                 )}
+              </div>
+
+              <div className="md:col-span-2">
+                <Label htmlFor="locatie" className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                  <MapPin className="h-4 w-4" />
+                  Locatie
+                </Label>
+                <Input
+                  id="locatie"
+                  placeholder={`Leeg = ${DEFAULT_LOCATION}`}
+                  maxLength={191}
+                  {...form.register("locatie")}
+                  className="mt-1"
+                />
               </div>
             </div>
           </div>

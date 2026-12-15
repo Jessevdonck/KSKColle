@@ -6,7 +6,8 @@ import type { CalendarEvent } from "../../../../data/types"
 import { getAll } from "@/app/api"
 import { format } from "date-fns"
 import { nl } from "date-fns/locale"
-import { CalendarIcon, Clock, Info, Users, Tag, Archive, AlertTriangle } from "lucide-react"
+import { CalendarIcon, Clock, Info, Users, Tag, Archive, AlertTriangle, MapPin } from "lucide-react"
+import { eventLocation } from "@/lib/calendarLocation"
 import CalendarFilters from "../../../components/CalendarFilters"
 import { PageHeader } from "@/components/ui/page"
 import PlayerLink from "@/app/components/PlayerLink"
@@ -272,6 +273,7 @@ const YouthPlannedActivities = () => {
                             Activiteit
                           </div>
                         </th>
+                        <th className="px-2.5 py-2 text-left text-xs font-semibold text-textColor border-r border-mainAccent/10" style={{width: '14%'}}>Locatie</th>
                         <th className="px-2.5 py-2 text-left text-xs font-semibold text-textColor border-r border-mainAccent/10" style={{width: '16.66%'}}>Categorie</th>
                         <th className="px-2.5 py-2 text-left text-xs font-semibold text-textColor border-r border-mainAccent/10" style={{width: '16.67%'}}>Lesgevers</th>
                         <th className="px-2.5 py-2 text-left text-xs font-semibold text-textColor border-r border-mainAccent/10" style={{width: '21.67%'}}>Beschrijving</th>
@@ -308,6 +310,11 @@ const YouthPlannedActivities = () => {
                             </div>
                           </td>
                           
+                          {/* Locatie */}
+                          <td className="px-2.5 py-2 border-r border-neutral-200">
+                            <span className="text-gray-600 text-xs">{eventLocation(event)}</span>
+                          </td>
+
                           {/* Categorie */}
                           <td className="px-2.5 py-2 border-r border-neutral-200">
                             <div className="flex flex-wrap gap-1">
@@ -386,6 +393,12 @@ const YouthPlannedActivities = () => {
                           >
                             {event.type}
                           </span>
+                        </div>
+
+                        {/* Locatie */}
+                        <div className="flex items-center gap-1 text-gray-600 mb-2">
+                          <MapPin className="h-3 w-3 flex-shrink-0" />
+                          <span className="text-xs">{eventLocation(event)}</span>
                         </div>
 
                         {/* Categorie en Lesgevers */}

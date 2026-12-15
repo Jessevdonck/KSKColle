@@ -61,6 +61,7 @@ createEvent.validationScheme = {
     category: Joi.string().optional().allow(''),
     instructors: Joi.string().optional().allow(''),
     begeleider: Joi.string().optional().allow(''),
+    locatie: Joi.string().max(191).optional().allow('', null),
   },
 };
 
@@ -95,6 +96,7 @@ updateEvent.validationScheme = {
     category: Joi.string().optional().allow(''),
     instructors: Joi.string().optional().allow(''),
     begeleider: Joi.string().optional().allow(''),
+    locatie: Joi.string().max(191).optional().allow('', null),
   },
 };
 
