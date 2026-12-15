@@ -386,10 +386,17 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Jeugd werking */}
+          {/* Jeugd werking: apart gezet als eigen "afdeling" */}
+          <span aria-hidden className="mx-1.5 2xl:mx-2 h-5 w-px bg-gray-200" />
           <div className="relative group">
-            <div className={navTriggerClass(isGroupActive(["/youth"]))}>
-              <PersonStanding size={14} className="hidden 2xl:block shrink-0" />
+            <div
+              className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-sm font-semibold cursor-pointer transition-colors ${
+                isGroupActive(["/youth"])
+                  ? "border-mainAccent bg-mainAccent text-white"
+                  : "border-mainAccent/40 bg-mainAccent/10 text-mainAccent hover:bg-mainAccent/20"
+              }`}
+            >
+              <PersonStanding size={14} className="shrink-0" />
               <span>Jeugd</span>
               <ChevronDown size={12} className="group-hover:rotate-180 transition-transform duration-200" />
             </div>
@@ -751,11 +758,11 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* Mobile Youth Dropdown */}
-            <div className="space-y-2">
+            {/* Mobile Youth Dropdown: apart gezet als eigen "afdeling" */}
+            <div className="space-y-2 border-t border-gray-100 pt-4">
               <button
                 onClick={() => setIsMobileYouthOpen(!isMobileYouthOpen)}
-                className="flex items-center justify-between w-full font-medium text-gray-800 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-2.5 rounded-lg"
+                className="flex items-center justify-between w-full font-semibold text-mainAccent bg-mainAccent/10 border border-mainAccent/30 hover:bg-mainAccent/20 transition-colors px-3 py-2.5 rounded-lg"
               >
                 <div className="flex items-center space-x-2">
                   <PersonStanding size={18} />
