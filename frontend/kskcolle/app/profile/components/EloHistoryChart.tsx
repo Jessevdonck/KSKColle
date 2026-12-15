@@ -140,7 +140,7 @@ export default function EloHistoryChart({
   const [width, setWidth] = useState(600)
 
   // Beide reeksen op één tijdsas: per verwerkingsmoment een rij met (optioneel) Elio en/of Blitz-Elio
-  const { data, ticks } = useMemo(() => {
+  const allData = useMemo(() => {
     const rows = new Map<number, Row>()
     const row = (t: number) => {
       let r = rows.get(t)
@@ -179,7 +179,14 @@ export default function EloHistoryChart({
       const t = monthMoment(p.period)
       if (t !== null) row(t).fide = p.rating
     }
-    const data = [...rows.values()].sort((a, b) => a.t - b.t)
+    return [...rows.values()].sort((a, b) => a.t - b.t)
+  }, [history, blitzHistory, fideHistory, overleden])
+
+  // Tijdas enkel over de zichtbare lijnen: een uitgezette reeks (bv. FIDE vanaf 2012)
+  // rekt de as niet meer op
+  const { data, ticks } = useMemo(() => {
+    const keys = SERIES_ORDER.filter((k) => visible[k])
+    const data = allData.filter((r) => keys.some((k) => r[k] !== undefined))
 
     // Vaste maatstreepjes: 1 januari en 1 juli van elk jaar
     const ticks: number[] = []
@@ -194,7 +201,7 @@ export default function EloHistoryChart({
       }
     }
     return { data, ticks }
-  }, [history, blitzHistory, fideHistory, overleden])
+  }, [allData, visible])
 
   const contributionMaps = useMemo(
     () => ({
