@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -15,6 +15,8 @@ import { nl } from "date-fns/locale"
 import { isAdmin, isBoardMember } from "@/lib/roleUtils"
 import CommentsSection from "../../../components/CommentsSection"
 import PlayerLink from "@/app/components/PlayerLink"
+import { useProfileNames } from "@/lib/profileLinks"
+import { linkPlayerNames } from "@/lib/linkPlayerNames"
 
 export default function ArticleDetailPage() {
   const { user } = useAuth()
@@ -27,6 +29,12 @@ export default function ArticleDetailPage() {
   const [extractedImages, setExtractedImages] = useState<string[]>([])
   const [likes, setLikes] = useState<{ likes: { voornaam: string; achternaam: string }[]; count: number; user_has_liked?: boolean } | null>(null)
   const [liking, setLiking] = useState(false)
+  // Spelersnamen in de tekst linken naar hun profiel
+  const { names: profileNames } = useProfileNames()
+  const linkedContent = useMemo(
+    () => linkPlayerNames(contentWithoutImages, profileNames ?? []),
+    [contentWithoutImages, profileNames],
+  )
 
   useEffect(() => {
     const fetchArticle = async () => {
@@ -248,6 +256,13 @@ export default function ArticleDetailPage() {
           box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
           margin: 1.5rem 0 !important;
         }
+        .article-content a.player-link {
+          color: var(--main-accent) !important;
+          font-weight: 500 !important;
+        }
+        .article-content a.player-link:hover {
+          text-decoration: underline !important;
+        }
         .article-content p {
           margin: 1rem 0 !important;
           line-height: 1.6 !important;
@@ -351,7 +366,7 @@ export default function ArticleDetailPage() {
               <div 
                 className="article-content"
                 dangerouslySetInnerHTML={{ 
-                  __html: contentWithoutImages 
+                  __html: linkedContent
                 }}
               />
             </CardContent>

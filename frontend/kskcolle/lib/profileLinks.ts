@@ -101,5 +101,5 @@ export function useProfileNames() {
     [index]
   )
 
-  return { loaded: Boolean(data), isLoading, find, findByName, findBySlug }
+  return { loaded: Boolean(data), isLoading, names: data, find, findByName, findBySlug }
 }
