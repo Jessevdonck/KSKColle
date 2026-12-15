@@ -469,6 +469,10 @@ const getPublicUserByNaam = async (ctx: KoaContext<PublicUserInfo>) => {
         blitz_rating: user.blitz_rating ?? null,
         blitz_rating_max: user.blitz_rating_max ?? null,
         blitz_rating_difference: user.blitz_rating_difference ?? null,
+        is_youth: user.is_youth === true,
+        jeugd_stap: user.jeugd_stap ?? null,
+        overleden: user.overleden === true,
+        overlijdensjaar: user.overlijdensjaar ?? null,
       };
       ctx.body = publicUser;
     } else {
