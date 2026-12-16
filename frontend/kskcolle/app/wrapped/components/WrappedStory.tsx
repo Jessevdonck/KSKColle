@@ -30,6 +30,7 @@ import {
 } from "lucide-react"
 import { fmtPoints, type PersonaIcon, type Wrapped, type WrappedOpponent, type WrappedTournament } from "@/lib/wrapped"
 import { renderShareCard, shortName } from "./shareCard"
+import ChessKing, { KING_NAME, type Mood } from "./ChessKing"
 
 /* -------------------------------------------------------------------------- */
 /*  Tijdlijn per slide                                                        */
@@ -40,7 +41,8 @@ import { renderShareCard, shortName } from "./shareCard"
 /* -------------------------------------------------------------------------- */
 
 type Icon = LucideIcon
-type Slide = { key: string; bg: string; duration: number; render: (t: number) => ReactNode }
+type Host = { text: string; mood: Mood }
+type Slide = { key: string; bg: string; duration: number; render: (t: number) => ReactNode; host?: Host }
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x))
 const easeOut = (x: number) => 1 - Math.pow(1 - clamp01(x), 3)
@@ -310,6 +312,69 @@ function PersonaBadge({ t, at, icon: IconCmp }: { t: number; at: number; icon: I
       </div>
     </div>
   )
+}
+
+/* ----------------------------- Presentator -------------------------------- */
+
+/** Koning Niels schuift onderaan binnen en typt zijn commentaar in een tekstballon. */
+function Presenter({ t, host }: { t: number; host: Host }) {
+  const enter = anim(t, 150, 650)
+  const chars = Math.max(0, Math.floor((t - 750) / 26))
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-end gap-1 px-3 pb-2">
+      <style>{"@keyframes kkbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}"}</style>
+      <div className="shrink-0" style={{ transform: `translateY(${(1 - enter) * 140}px) rotate(${(1 - enter) * -12}deg)` }}>
+        <ChessKing mood={host.mood} className="w-[108px] animate-[kkbob_2.8s_ease-in-out_infinite] [&>svg]:h-auto [&>svg]:w-full" />
+      </div>
+      <div
+        className="relative mb-24 max-w-[240px] rounded-2xl rounded-bl-[4px] bg-white px-3.5 py-2.5 text-gray-900 shadow-xl transition-all duration-300"
+        style={{ opacity: anim(t, 650, 250), transform: `scale(${0.85 + 0.15 * anim(t, 650, 300)})`, transformOrigin: "bottom left" }}
+      >
+        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-violet-700">{KING_NAME}</p>
+        <p className="text-sm font-bold leading-snug">
+          {host.text.slice(0, chars)}
+          <span className="invisible">{host.text.slice(chars)}</span>
+        </p>
+      </div>
+    </div>
+  )
+}
+
+/** Wat Koning Niels zegt bij elke slide, afhankelijk van de cijfers. */
+function hostLines(w: Wrapped, firstName: string): Record<string, Host> {
+  const n = w.totals.games
+  const pct = Math.round(w.totals.pct)
+  const best = Math.min(...w.tournaments.map((t) => t.rank ?? 99))
+  const delta = w.elio.delta
+  return {
+    intro: { mood: "wink", text: `Hallo ${firstName}! Ik ben ${KING_NAME}. Ik neem je mee door je seizoen.` },
+    path: {
+      mood: "smile",
+      text: w.tournaments.length >= 3 ? "Herfst, lente, blitz, zomer: jij was overal van de partij." : "Een heel seizoen schaak. Daar gaan we!",
+    },
+    games: {
+      mood: n >= 30 ? "wow" : "smile",
+      text: n >= 30 ? `${n} partijen?! Woon jij eigenlijk in het clublokaal?` : n >= 15 ? "Mooi aantal partijen. Daar heb ik respect voor." : "Elke partij telt. Letterlijk.",
+    },
+    months: { mood: "wink", text: `In ${w.busiestMonth?.month ?? "die maand"} was je niet weg te slaan van het bord.` },
+    journey: {
+      mood: best === 1 ? "proud" : "smile",
+      text: best === 1 ? "Een eerste plaats! Ik voel concurrentie voor mijn kroon." : best <= 3 ? "Op het podium. Zo hoort het." : "Mooi parcours door het seizoen.",
+    },
+    score: {
+      mood: pct >= 60 ? "proud" : pct >= 45 ? "smile" : "wink",
+      text: pct >= 70 ? `${pct} procent. Dat is koninklijk niveau.` : pct >= 50 ? "Meer dan de helft binnengehaald. Netjes!" : "Punten zijn niet alles. Toch?",
+    },
+    bestwin: { mood: "wow", text: "Die heb je mooi te pakken gehad. Ik zag het van op mijn troon." },
+    streak: { mood: "wow", text: `${w.longestWinStreak} keer op rij. Wie hield jou nog tegen?` },
+    rivals: { mood: "wink", text: "Vriendschap stopt aan het schaakbord." },
+    rating: {
+      mood: delta == null ? "smile" : delta > 0 ? "proud" : "smile",
+      text: delta == null ? "Je rating, zwart op wit." : delta > 0 ? "Omhoog! Hoger, altijd hoger." : delta < 0 ? "Een dipje. Volgend seizoen slaan we terug." : "Rotsvast. Geen punt verloren.",
+    },
+    persona: { mood: "proud", text: "Ik zei het toch: echt koninklijk." },
+    summary: { mood: "wink", text: "Download hem en laat de hele club meegenieten!" },
+  }
 }
 
 /* ------------------------------- Slides ----------------------------------- */
@@ -909,13 +974,13 @@ export default function WrappedStory({
   seasonPicker: ReactNode
 }) {
   const firstName = name.split(" ")[0]
-  const slides = useMemo<Slide[]>(
-    () => [
+  const slides = useMemo<Slide[]>(() => {
+    const lines = hostLines(wrapped, firstName)
+    return [
       ...buildSlides(wrapped, firstName, seasonPicker),
       { key: "summary", bg: "from-indigo-950 via-violet-900 to-pink-800", duration: 2500, render: () => null },
-    ],
-    [wrapped, firstName, seasonPicker],
-  )
+    ].map((s) => ({ ...s, host: lines[s.key] }))
+  }, [wrapped, firstName, seasonPicker])
 
   const [index, setIndex] = useState(0)
   const [elapsed, setElapsed] = useState(0)
@@ -1039,9 +1104,11 @@ export default function WrappedStory({
           </Link>
         </div>
 
-        <div key={slide.key} className="absolute inset-0 overflow-y-auto px-7 pb-10 pt-16 animate-in fade-in duration-500">
+        <div key={slide.key} className={`absolute inset-0 overflow-y-auto px-7 pt-16 animate-in fade-in duration-500 ${slide.host ? "pb-44" : "pb-10"}`}>
           {isLast ? <SummarySlide t={elapsed} w={wrapped} name={name} onRestart={() => go(-slides.length)} /> : slide.render(elapsed)}
         </div>
+
+        {slide.host && <Presenter key={`host-${slide.key}`} t={elapsed} host={slide.host} />}
 
         <button
           type="button"

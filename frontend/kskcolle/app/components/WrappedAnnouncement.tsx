@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation"
 import useSWR from "swr"
 import { X } from "lucide-react"
 import { useAuth } from "../contexts/auth"
+import ChessKing, { KING_NAME } from "@/app/wrapped/components/ChessKing"
 import { seasonLabel, seasonStartYear, seasonsWithGames } from "@/lib/wrapped"
 import { fetchWrappedGames, wrappedGamesKey, wrappedSeenKey } from "@/lib/wrappedData"
 
@@ -73,17 +74,8 @@ export default function WrappedAnnouncement() {
           <X className="h-5 w-5" />
         </button>
 
-        <div className="relative mx-auto mb-5 grid h-28 w-28 grid-cols-4 overflow-hidden rounded-2xl shadow-xl ring-4 ring-white/20">
-          {Array.from({ length: 16 }, (_, i) => (
-            <div
-              key={i}
-              className={`animate-in fade-in zoom-in-50 fill-mode-both ${(Math.floor(i / 4) + i) % 2 ? "bg-white/20" : "bg-white/60"}`}
-              style={{ animationDelay: `${(Math.floor(i / 4) + (i % 4)) * 70}ms`, animationDuration: "400ms" }}
-            />
-          ))}
-          <span className="absolute inset-0 flex items-center justify-center font-serif text-6xl leading-none drop-shadow-lg animate-in fade-in slide-in-from-top-6 fill-mode-both" style={{ animationDelay: "600ms", animationDuration: "600ms" }}>
-            {"♚︎"}
-          </span>
+        <div className="relative mx-auto mb-3 w-32 animate-in fade-in slide-in-from-bottom-8 fill-mode-both" style={{ animationDelay: "200ms", animationDuration: "700ms" }}>
+          <ChessKing mood="wink" className="[&>svg]:h-auto [&>svg]:w-full" />
         </div>
 
         <p className="relative text-xs font-bold uppercase tracking-[0.22em] text-pink-200">KSK Colle Wrapped</p>
@@ -91,7 +83,7 @@ export default function WrappedAnnouncement() {
           Je seizoen {seasonLabel(season)} staat klaar
         </h2>
         <p className="relative mt-3 text-white/80">
-          {user?.voornaam ? `${user.voornaam}, b` : "B"}ekijk je partijen, je beste zege, je rivalen en je rating, stap voor stap.
+          {KING_NAME} neemt je mee door je partijen, je beste zege, je rivalen en je rating.
         </p>
         <button
           type="button"
