@@ -80,8 +80,6 @@ export type Edition = {
   end: Date | null
   sortTime: number
   finished: boolean
-  /** Winnaar (eerste klasse) als het toernooi gedaan is en er geen gelijkstand is */
-  winner: string | null
 }
 
 export const CLASS_ORDER = [
@@ -133,16 +131,6 @@ function seasonEnd(naam: string, key: SeriesKey, end: Date | null): number {
   return new Date(fallbackYear, TYPICAL_END_MONTH[key], 15).getTime()
 }
 
-function topPlayer(t: SeriesTournament): string | null {
-  const scored = t.participations.filter((p) => p.user && typeof p.score === "number")
-  if (scored.length === 0) return null
-  const sorted = [...scored].sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
-  if (!sorted[0].score) return null
-  if (sorted.length > 1 && sorted[0].score === sorted[1].score) return null
-  const u = sorted[0].user!
-  return `${u.voornaam} ${u.achternaam}`.trim()
-}
-
 /** Alle edities van een reeks, meest recente eerst. Dubbele toernooien (actief + archief) tellen één keer. */
 export function buildEditions(tournaments: SeriesTournament[], key: SeriesKey): Edition[] {
   const unique = new Map<number, SeriesTournament>()
@@ -170,7 +158,6 @@ export function buildEditions(tournaments: SeriesTournament[], key: SeriesKey): 
       const start = dates[0] ?? null
       const end = dates[dates.length - 1] ?? null
       const finished = list.every((t) => t.finished !== false)
-      const top = topPlayer(sorted[0])
       return {
         naam,
         label: editionLabel(naam),
@@ -182,7 +169,6 @@ export function buildEditions(tournaments: SeriesTournament[], key: SeriesKey): 
         end,
         sortTime: seasonEnd(naam, key, end),
         finished,
-        winner: finished ? top : null,
       }
     })
     .sort((a, b) => b.sortTime - a.sortTime || b.naam.localeCompare(a.naam, "nl"))
