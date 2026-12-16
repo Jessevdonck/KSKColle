@@ -1,8 +1,8 @@
 /* -------------------------------------------------------------------------- */
-/*  Koning Niels: de presentator van de Wrapped. Een schaakkoning (kroon met  */
-/*  kruis, voet van een schaakstuk) met een lang smal gezicht, lichtblond     */
-/*  rommelig haar dat omhoog staat, blauwe ogen, lichte stoppels, het zwarte  */
-/*  clubpolo met het witte KSK Colle-logo en een roestbruine short.           */
+/*  Koning Niels: de presentator van de Wrapped. Een echt schaakstuk (een      */
+/*  gedraaide Staunton-koning) met zijn trekken: de kop is zijn gezicht met    */
+/*  lichtblond haar, het lijf is zwart gelakt zoals het clubpolo (met logo),   */
+/*  de ring boven de voet is roestbruin zoals zijn short.                      */
 /*                                                                            */
 /*  Opgebouwd als SVG-tekst, zodat dezelfde tekening ook op de deelbare        */
 /*  afbeelding (canvas) kan.                                                  */
@@ -89,59 +89,76 @@ function clubLogo(x: number, y: number) {
 
 /** Volledige SVG als tekst. `animated` voegt knipperen toe (niet voor canvas). */
 export function kingSvg(mood: Mood = "wink", animated = true): string {
+  // Gedraaid schaakstuk (Staunton-koning): kruis, kroon, kop met zijn gezicht, gelakt lijf, ringen en voet.
+  // Glans van links, schaduw rechts, zoals bij een stuk van de draaibank.
+  const lacquer = (id: string, a: string, b: string, c: string) =>
+    `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${a}"/><stop offset="0.28" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`
   const stubble = [
-    [86, 129], [92, 134], [98, 136], [104, 136], [110, 133], [115, 128], [83, 121], [118, 120], [95, 131], [106, 131], [101, 139],
+    [86, 129], [92, 134], [98, 136], [104, 136], [110, 133], [115, 128], [95, 131], [106, 131], [101, 139],
   ]
-    .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.85" fill="${HAIR_DARK}" opacity="0.5"/>`)
+    .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.8" fill="${HAIR_DARK}" opacity="0.45"/>`)
     .join("")
-  const face = "M71 98 Q70 60 100 59 Q130 60 129 98 Q129 129 113 142 Q100 150 87 142 Q71 129 71 98 Z"
-  const torso = "M72 160 Q100 152 128 160 L141 206 L59 206 Z"
+  const shine = (x: number, y: number, h: number, w = 3) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w / 2}" fill="#fff" opacity="0.28"/>`
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 252" width="200" height="252">
   ${animated ? `<style>.kk-blink{transform-box:fill-box;transform-origin:center;animation:kkblink 4.5s infinite}@keyframes kkblink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}</style>` : ""}
   <defs>
-    <linearGradient id="kk-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="${GOLD}"/></linearGradient>
-    <linearGradient id="kk-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3428"/><stop offset="1" stop-color="#22160f"/></linearGradient>
-    <linearGradient id="kk-polo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a2c31"/><stop offset="0.5" stop-color="${POLO}"/><stop offset="1" stop-color="#121316"/></linearGradient>
+    ${lacquer("kk-gold", "#fff2b8", GOLD, GOLD_DARK)}
+    ${lacquer("kk-black", "#5b5e66", POLO, "#050506")}
+    ${lacquer("kk-rust", "#e08a62", SHORTS, "#6e2c14")}
+    ${lacquer("kk-skin", "#fde6d6", SKIN, "#d79f82")}
+    ${lacquer("kk-hair", HAIR_LIGHT, HAIR, HAIR_DARK)}
+    <radialGradient id="kk-floor" cx="50%" cy="50%"><stop offset="0" stop-color="#000" stop-opacity="0.35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
   </defs>
-  <ellipse cx="100" cy="247" rx="68" ry="5" fill="#000" opacity="0.22"/>
-  <rect x="32" y="230" width="136" height="17" rx="8.5" fill="url(#kk-base)"/>
-  <rect x="46" y="219" width="108" height="15" rx="6" fill="#3a281e"/>
-  <path d="M59 204 L141 204 L148 222 Q100 229 52 222 Z" fill="${SHORTS}"/>
-  <path d="M100 206 L100 224" stroke="#8f3f22" stroke-width="2"/>
-  <path d="${torso}" fill="url(#kk-polo)"/>
-  <path d="M59 206 L141 206" stroke="#0b0b0d" stroke-width="3"/>
-  <rect x="91" y="130" width="18" height="28" rx="6" fill="${SKIN_SHADE}"/>
-  <path d="M84 156 L100 170 L116 156 L112 150 L100 162 L88 150 Z" fill="${POLO}" stroke="${POLO_EDGE}" stroke-width="1.5" stroke-linejoin="round"/>
-  <path d="M100 162 L100 182" stroke="${POLO_EDGE}" stroke-width="1.6"/>
-  <circle cx="100" cy="171" r="1.4" fill="${POLO_EDGE}"/><circle cx="100" cy="178" r="1.4" fill="${POLO_EDGE}"/>
-  ${clubLogo(110, 170)}
-  <ellipse cx="69" cy="103" rx="7" ry="10.5" fill="${SKIN_SHADE}"/>
-  <ellipse cx="131" cy="103" rx="7" ry="10.5" fill="${SKIN_SHADE}"/>
-  <ellipse cx="69.5" cy="103" rx="3" ry="6" fill="#d9967c" opacity="0.6"/>
-  <ellipse cx="130.5" cy="103" rx="3" ry="6" fill="#d9967c" opacity="0.6"/>
-  <path d="${face}" fill="${SKIN}"/>
-  <path d="M74 112 Q78 136 100 146 Q84 140 76 126 Z" fill="${SKIN_SHADE}" opacity="0.45"/>
-  ${stubble}
-  <path d="M70 92 Q64 70 76 58 Q74 70 80 74 Z" fill="${HAIR}"/>
-  <path d="M130 92 Q137 70 124 57 Q126 70 120 74 Z" fill="${HAIR}"/>
-  <path d="M66 72 Q60 56 70 46 Q72 58 79 62 Z" fill="${HAIR_LIGHT}"/>
-  <path d="M134 72 Q141 56 131 45 Q129 58 122 62 Z" fill="${HAIR_LIGHT}"/>
-  <path d="M72 66 Q80 64 86 74 Q88 64 96 70 Q99 62 106 70 Q110 63 116 72 Q120 65 128 66 Q130 77 126 85 Q120 77 114 80 Q108 73 101 79 Q94 73 88 81 Q82 75 74 85 Q70 77 72 66 Z" fill="${HAIR}"/>
-  <path d="M84 77 Q88 71 94 73" fill="none" stroke="${HAIR_LIGHT}" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M105 75 Q110 70 117 74" fill="none" stroke="${HAIR_LIGHT}" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M90 74 Q93 80 89 85" fill="none" stroke="${HAIR_DARK}" stroke-width="1.6" stroke-linecap="round" opacity="0.6"/>
-  <path d="M111 73 Q110 79 114 83" fill="none" stroke="${HAIR_DARK}" stroke-width="1.6" stroke-linecap="round" opacity="0.6"/>
-  <path d="M72 66 L73 47 L84 57 L92 43 L100 31 L108 43 L116 57 L127 47 L128 66 Z" fill="url(#kk-gold)" stroke="${GOLD_DARK}" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="70" y="60" width="60" height="10" rx="4" fill="${GOLD}" stroke="${GOLD_DARK}" stroke-width="2"/>
-  <circle cx="86" cy="65" r="2.5" fill="#be123c"/><circle cx="100" cy="65" r="2.5" fill="#1d4ed8"/><circle cx="114" cy="65" r="2.5" fill="#be123c"/>
-  <rect x="97.5" y="13" width="5" height="20" rx="1.5" fill="${GOLD}" stroke="${GOLD_DARK}" stroke-width="1.6"/>
-  <rect x="91.5" y="18" width="17" height="5" rx="1.5" fill="${GOLD}" stroke="${GOLD_DARK}" stroke-width="1.6"/>
-  ${brows(mood)}
-  ${eyes(mood)}
-  <circle cx="82" cy="115" r="5.5" fill="#ee9f8a" opacity="0.3"/>
-  <circle cx="118" cy="115" r="5.5" fill="#ee9f8a" opacity="0.3"/>
-  <path d="M100 100 q-3.5 11 0 14 q3 1.6 5.4 -0.6" fill="none" stroke="#c98a72" stroke-width="1.9" stroke-linecap="round"/>
-  ${mouth(mood)}
+  <ellipse cx="100" cy="246" rx="80" ry="7" fill="url(#kk-floor)"/>
+
+  <!-- voet -->
+  <path d="M30 238 Q30 230 40 228 L160 228 Q170 230 170 238 L170 241 Q170 246 160 246 L40 246 Q30 246 30 241 Z" fill="url(#kk-black)"/>
+  <path d="M42 228 Q42 220 52 218 L148 218 Q158 220 158 228 Z" fill="url(#kk-black)"/>
+  <ellipse cx="100" cy="228" rx="58" ry="3" fill="#000" opacity="0.35"/>
+  <path d="M56 218 Q58 210 66 208 L134 208 Q142 210 144 218 Z" fill="url(#kk-rust)"/>
+  ${shine(46, 231, 10, 4)}${shine(55, 220, 6)}
+
+  <!-- lijf: zwart gelakt zoals het polo -->
+  <path d="M77 134 Q86 172 66 208 L134 208 Q114 172 123 134 Z" fill="url(#kk-black)"/>
+  <path d="M80 140 Q86 172 72 204" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="3" stroke-linecap="round"/>
+  ${clubLogo(104, 166)}
+
+  <!-- kraag (polokraag) -->
+  <ellipse cx="100" cy="134" rx="33" ry="7" fill="url(#kk-black)"/>
+  <path d="M84 131 L100 143 L116 131" fill="none" stroke="#6b6e76" stroke-width="1.6" stroke-linejoin="round"/>
+  <ellipse cx="100" cy="131" rx="27" ry="4" fill="#000" opacity="0.35"/>
+
+  <!-- kop: oren, gezicht, haar -->
+  <ellipse cx="71" cy="96" rx="6" ry="9" fill="url(#kk-skin)"/>
+  <ellipse cx="129" cy="96" rx="6" ry="9" fill="url(#kk-skin)"/>
+  <path d="M72 92 Q71 58 100 57 Q129 58 128 92 Q128 118 114 128 Q100 135 86 128 Q72 118 72 92 Z" fill="url(#kk-skin)"/>
+  <path d="M70 88 Q66 64 80 54 L120 54 Q134 64 130 88 Q127 76 120 72 Q112 66 104 70 Q96 64 88 70 Q78 70 73 82 Z" fill="url(#kk-hair)"/>
+  <g fill="none" stroke="${HAIR_DARK}" stroke-width="1.4" stroke-linecap="round" opacity="0.75">
+    <path d="M78 74 Q82 64 92 60"/><path d="M90 66 Q96 60 104 60"/><path d="M106 64 Q114 60 122 64"/><path d="M116 70 Q123 70 127 78"/><path d="M76 82 Q74 74 78 68"/>
+  </g>
+  <path d="M70 70 Q62 60 68 50 Q72 58 78 60 Z" fill="url(#kk-hair)"/>
+  <path d="M130 70 Q138 60 132 50 Q128 58 122 60 Z" fill="url(#kk-hair)"/>
+  <g transform="translate(100 95) scale(0.8) translate(-100 -103)">
+    ${stubble}
+    ${brows(mood)}
+    ${eyes(mood)}
+    <circle cx="82" cy="115" r="5.5" fill="#ee9f8a" opacity="0.3"/>
+    <circle cx="118" cy="115" r="5.5" fill="#ee9f8a" opacity="0.3"/>
+    <path d="M100 100 q-3.5 11 0 14 q3 1.6 5.4 -0.6" fill="none" stroke="#c98a72" stroke-width="1.9" stroke-linecap="round"/>
+    ${mouth(mood)}
+  </g>
+  <path d="M78 84 Q76 100 82 114" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- kroon van het stuk -->
+  <path d="M72 56 L66 34 Q74 40 80 36 L86 44 L93 32 L100 40 L107 32 L114 44 L120 36 Q126 40 134 34 L128 56 Z" fill="url(#kk-gold)" stroke="${GOLD_DARK}" stroke-width="1.6" stroke-linejoin="round"/>
+  <ellipse cx="100" cy="56" rx="29" ry="5" fill="url(#kk-gold)" stroke="${GOLD_DARK}" stroke-width="1.6"/>
+  <circle cx="88" cy="48" r="2.2" fill="#be123c"/><circle cx="100" cy="49" r="2.4" fill="#1d4ed8"/><circle cx="112" cy="48" r="2.2" fill="#be123c"/>
+  <ellipse cx="100" cy="33" rx="9" ry="3" fill="url(#kk-gold)" stroke="${GOLD_DARK}" stroke-width="1.4"/>
+  <circle cx="100" cy="28" r="4.5" fill="url(#kk-gold)" stroke="${GOLD_DARK}" stroke-width="1.4"/>
+  <rect x="97" y="6" width="6" height="20" rx="1.5" fill="url(#kk-gold)" stroke="${GOLD_DARK}" stroke-width="1.4"/>
+  <rect x="91" y="11" width="18" height="6" rx="1.5" fill="url(#kk-gold)" stroke="${GOLD_DARK}" stroke-width="1.4"/>
+  ${shine(98.2, 8, 14, 1.6)}
 </svg>`
 }
 
