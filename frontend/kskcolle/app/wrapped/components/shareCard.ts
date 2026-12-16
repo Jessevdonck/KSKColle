@@ -1,5 +1,4 @@
 import { fmtPoints, type Wrapped } from "@/lib/wrapped"
-import { loadKingImage } from "./ChessKing"
 
 const RESULT = { 1: "#34d399", 0.5: "#fcd34d", 0: "#fb7185" } as const
 const MEDAL: Record<number, [string, string]> = {
@@ -16,7 +15,6 @@ export async function renderShareCard(w: Wrapped, name: string): Promise<Blob> {
   canvas.width = W
   canvas.height = H
   const ctx = canvas.getContext("2d")!
-  const king = await loadKingImage("proud").catch(() => null)
   const font = (weight: number, size: number) =>
     `${weight} ${size}px ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`
   const pad = 80
@@ -61,11 +59,10 @@ export async function renderShareCard(w: Wrapped, name: string): Promise<Blob> {
   ctx.fillText(`KSK COLLE WRAPPED  ·  ${w.label}`, pad, 140)
   ctx.fillStyle = "#ffffff"
   ctx.font = font(900, 86)
-  if (king) ctx.drawImage(king, W - pad - 175, 40, 175, 220)
-  ctx.fillText(fit(ctx, name, W - pad * 2 - (king ? 185 : 0)), pad, 235)
+  ctx.fillText(fit(ctx, name, W - pad * 2), pad, 235)
   ctx.fillStyle = "#fde68a"
   ctx.font = font(800, 42)
-  ctx.fillText(fit(ctx, w.persona.title, W - pad * 2 - (king ? 185 : 0)), pad, 300)
+  ctx.fillText(fit(ctx, w.persona.title, W - pad * 2), pad, 300)
 
   // Vier kerncijfers
   const tiles: Array<[string, string]> = [
