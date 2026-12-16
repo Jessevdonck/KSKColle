@@ -62,10 +62,18 @@ export async function renderShareCard(w: Wrapped, name: string): Promise<Blob> {
   ctx.fillStyle = "#ffffff"
   ctx.font = font(900, 86)
   if (king) ctx.drawImage(king, W - pad - 175, 40, 175, 220)
-  ctx.fillText(fit(ctx, name, W - pad * 2 - (king ? 185 : 0)), pad, 235)
+  // Lange namen lopen door op een volgende regel; alles eronder schuift mee
+  const headW = W - pad * 2 - (king ? 185 : 0)
+  const nameLines = wrapLines(ctx, name, headW)
+  nameLines.forEach((l, i) => ctx.fillText(l, pad, 235 + i * 92))
+  let shift = (nameLines.length - 1) * 92
   ctx.fillStyle = "#fde68a"
   ctx.font = font(800, 42)
-  ctx.fillText(fit(ctx, w.persona.title, W - pad * 2 - (king ? 185 : 0)), pad, 300)
+  const titleLines = wrapLines(ctx, w.persona.title, headW)
+  titleLines.forEach((l, i) => ctx.fillText(l, pad, 300 + shift + i * 50))
+  shift += (titleLines.length - 1) * 50
+  ctx.save()
+  ctx.translate(0, shift)
 
   // Vier kerncijfers
   const tiles: Array<[string, string]> = [
@@ -132,12 +140,13 @@ export async function renderShareCard(w: Wrapped, name: string): Promise<Blob> {
     }
     ctx.font = font(700, 36)
     ctx.fillStyle = "#ffffff"
-    ctx.fillText(fit(ctx, shortName(t), 640), pad + 70, cy + 13)
+    const tLines = wrapLines(ctx, shortName(t), 640)
+    tLines.forEach((l, i) => ctx.fillText(l, pad + 70, cy + 13 + i * 44))
     ctx.fillStyle = "rgba(255,255,255,0.75)"
     ctx.textAlign = "right"
     ctx.fillText(`${fmtPoints(t.points)}/${t.games}`, W - pad, cy + 13)
     ctx.textAlign = "left"
-    y += 64
+    y += 64 + (tLines.length - 1) * 44
   }
 
   // Extra regels
@@ -152,12 +161,14 @@ export async function renderShareCard(w: Wrapped, name: string): Promise<Blob> {
     ctx.font = font(800, 34)
     ctx.fillStyle = "#ffffff"
     ctx.textAlign = "right"
-    ctx.fillText(fit(ctx, value, 640), W - pad, y + 22)
+    const vLines = wrapLines(ctx, value, 640)
+    vLines.forEach((l, i) => ctx.fillText(l, W - pad, y + 22 + i * 42))
     ctx.textAlign = "left"
-    y += 56
+    y += 56 + (vLines.length - 1) * 42
   }
 
-  contentBottom = y
+  ctx.restore()
+  contentBottom = y + shift
   }
 }
 
@@ -177,6 +188,30 @@ function fit(ctx: CanvasRenderingContext2D, text: string, max: number) {
   let t = text
   while (t.length > 1 && ctx.measureText(`${t}…`).width > max) t = t.slice(0, -1)
   return `${t}…`
+}
+
+/** Breekt tekst op woordgrenzen af zodat elke regel binnen `max` past; een te lang woord wordt zelf gesplitst. */
+function wrapLines(ctx: CanvasRenderingContext2D, text: string, max: number): string[] {
+  const fits = (t: string) => ctx.measureText(t).width <= max
+  const lines: string[] = []
+  let cur = ""
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const cand = cur ? `${cur} ${word}` : word
+    if (fits(cand)) {
+      cur = cand
+      continue
+    }
+    if (cur) lines.push(cur)
+    cur = word
+    while (!fits(cur) && cur.length > 1) {
+      let n = cur.length - 1
+      while (n > 1 && !fits(`${cur.slice(0, n)}-`)) n--
+      lines.push(`${cur.slice(0, n)}-`)
+      cur = cur.slice(n)
+    }
+  }
+  if (cur || !lines.length) lines.push(cur)
+  return lines
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
