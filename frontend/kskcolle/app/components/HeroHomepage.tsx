@@ -234,7 +234,7 @@ function ArticleCard({ article }: { article: Article }) {
             title={`${article.like_count} keer 'vind ik leuk'`}
             aria-label={`${article.like_count} likes`}
           >
-            <Heart className={`h-3 w-3 ${article.like_count > 0 ? "fill-rose-500 text-rose-500" : "text-white/80"}`} />
+            <Heart className={`h-3 w-3 ${article.like_count > 0 ? "fill-mainAccent text-mainAccent" : "text-white/80"}`} />
             <span className="tabular-nums">{article.like_count}</span>
           </span>
         )}
