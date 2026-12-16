@@ -79,12 +79,26 @@ const Kicker = ({ children }: { children: ReactNode }) => (
   <p className="text-[13px] font-bold uppercase tracking-[0.22em] text-white/70">{children}</p>
 )
 
-/** Schaakstukken als tekstglyph (U+FE0E: nooit als emoji tonen). */
-const Piece = ({ glyph, className = "" }: { glyph: string; className?: string }) => (
-  <span className={`font-serif leading-none ${className}`} aria-hidden>
-    {glyph}
-    {"︎"}
-  </span>
+const PAWN =
+  "M32 7a8 8 0 0 1 5 14.2c2.3.4 4 1.5 4 3.3s-1.3 2.8-3.4 3.3C38 37 41.5 43 45 47h2.5a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-31a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3H19c3.5-4 7-10 6.4-19.2-2.1-.5-3.4-1.6-3.4-3.3s1.7-2.9 4-3.3A8 8 0 0 1 32 7Z"
+const KNIGHT =
+  "M27 6l2.5 4.5C39 11 47 18 48 30c.8 8.5-1.5 13-1.5 17H49a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3h3c0-6 3-10 7.5-14.5 1.5-1.5 2-3.5 1.5-5.5-2 2.5-5 3.5-8 4l-4.5 3.5c-1.5 1.2-3.8.8-4.8-.8l-1-1.6c-.8-1.4-.6-3.1.5-4.3L22 14.5 21.5 7.5l3 3Z"
+
+/**
+ * Schaakstukken als eigen SVG: Unicode-glyphs (♟ ♙ ♞) worden op iOS/Android als
+ * emoji getoond, ook met U+FE0E, waardoor wit en zwart een andere stijl krijgen.
+ * Grootte volgt de font-size (1em), kleur volgt `currentColor`.
+ */
+const Piece = ({ kind, className = "" }: { kind: "white-pawn" | "black-pawn" | "knight"; className?: string }) => (
+  <svg viewBox="0 0 64 64" className={`inline-block h-[1em] w-[1em] shrink-0 ${className}`} aria-hidden>
+    {kind === "knight" ? (
+      <path d={KNIGHT} fill="currentColor" />
+    ) : kind === "white-pawn" ? (
+      <path d={PAWN} fill="#fff" stroke="currentColor" strokeWidth={2.5} strokeLinejoin="round" />
+    ) : (
+      <path d={PAWN} fill="#0b0b1a" stroke="currentColor" strokeWidth={2.5} strokeLinejoin="round" />
+    )}
+  </svg>
 )
 
 const CATEGORY: Record<WrappedTournament["category"], { icon: Icon; label: string }> = {
@@ -580,7 +594,7 @@ function buildSlides(w: Wrapped, firstName: string): Slide[] {
         {whitePct != null && blackPct != null && (
           <Step t={t} at={4200} className="grid grid-cols-2 gap-3">
             <div className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-indigo-950">
-              <Piece glyph="♙" className="text-5xl" />
+              <Piece kind="white-pawn" className="text-5xl" />
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-widest opacity-60">Met wit</p>
                 <p className="text-2xl font-black">
@@ -589,7 +603,7 @@ function buildSlides(w: Wrapped, firstName: string): Slide[] {
               </div>
             </div>
             <div className="flex items-center gap-3 rounded-2xl bg-black/50 px-4 py-3">
-              <Piece glyph="♟" className="text-5xl" />
+              <Piece kind="black-pawn" className="text-5xl" />
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-widest opacity-60">Met zwart</p>
                 <p className="text-2xl font-black">
@@ -620,7 +634,7 @@ function buildSlides(w: Wrapped, firstName: string): Slide[] {
             <Kicker>Je mooiste overwinning</Kicker>
           </Step>
           <div style={{ opacity: anim(t, 500, 400), transform: `translateX(${-80 * (1 - anim(t, 500, 700))}px)` }}>
-            <Piece glyph="♞" className="text-[6rem] text-white drop-shadow-[0_6px_12px_rgba(0,0,0,0.35)]" />
+            <Piece kind="knight" className="text-[6rem] text-white drop-shadow-[0_6px_12px_rgba(0,0,0,0.35)]" />
           </div>
           <Step t={t} at={1300}>
             <p className="text-lg font-semibold text-white/80">Je klopte</p>
