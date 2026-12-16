@@ -8,8 +8,10 @@ export const metadata = {
 
 export default function WrappedPage() {
   return (
-    <Suspense fallback={null}>
-      <WrappedPlayer />
-    </Suspense>
+    <div className="keep-light">
+      <Suspense fallback={null}>
+        <WrappedPlayer />
+      </Suspense>
+    </div>
   )
 }

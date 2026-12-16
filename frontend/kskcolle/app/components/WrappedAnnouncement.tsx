@@ -58,7 +58,7 @@ export default function WrappedAnnouncement() {
   if (!shouldCheck || !hasWrapped) return null
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-300" role="dialog" aria-modal="true" aria-labelledby="wrapped-announce-title">
+    <div className="keep-light fixed inset-0 z-[90] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-300" role="dialog" aria-modal="true" aria-labelledby="wrapped-announce-title">
       <div className="relative w-full max-w-sm overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-950 via-violet-900 to-fuchsia-800 p-7 text-center text-white shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-4 duration-500">
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.06]"
