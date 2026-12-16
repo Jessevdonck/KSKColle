@@ -2,12 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { useRouter, useSearchParams } from "next/navigation"
 import useSWR from "swr"
 import { getById, getUserBlitzHistory, getUserEloHistory } from "@/app/api/index"
 import { useAuth } from "@/app/contexts/auth"
 import { fetchWrappedGames, wrappedGamesKey } from "@/lib/wrappedData"
-import { computeWrapped, defaultSeason, parseSeason, seasonLabel, seasonsWithGames, type Placement } from "@/lib/wrapped"
+import { computeWrapped, seasonLabel, seasonStartYear, seasonsWithGames, type Placement } from "@/lib/wrapped"
 import WrappedStory from "./WrappedStory"
 
 const SWR_OPTS = { revalidateOnFocus: false, shouldRetryOnError: false } as const
@@ -23,8 +22,6 @@ function FullScreenMessage({ children }: { children: React.ReactNode }) {
 /** De Wrapped van de ingelogde speler. Andermans Wrapped bekijken kan niet. */
 export default function WrappedPlayer() {
   const { user, ready } = useAuth()
-  const search = useSearchParams()
-  const router = useRouter()
   const id: number | undefined = user?.user_id
   // Het token staat enkel in de browser: pas na het laden beslissen (geen hydratatieverschil met de server)
   const [mounted, setMounted] = useState(false)
@@ -39,33 +36,14 @@ export default function WrappedPlayer() {
   const { data: eloHistory } = useSWR(id ? ["wrapped-elo", id] : null, () => getUserEloHistory(id!).catch(() => []), SWR_OPTS)
   const { data: blitzHistory } = useSWR(id ? ["wrapped-blitz", id] : null, () => getUserBlitzHistory(id!).catch(() => []), SWR_OPTS)
 
-  const seasons = useMemo(() => (games ? seasonsWithGames(games) : []), [games])
-  const requested = parseSeason(search.get("seizoen"))
-  const season = requested != null && seasons.includes(requested) ? requested : defaultSeason(seasons)
+  // Enkel het laatste volledige seizoen (1 september – 31 augustus). Een nieuwe Wrapped komt op 1 september.
+  const season = seasonStartYear(new Date()) - 1
+  const hasSeason = useMemo(() => (games ? seasonsWithGames(games).includes(season) : false), [games, season])
 
   const wrapped = useMemo(() => {
-    if (!games || !id || season == null || !placements || !eloHistory || !blitzHistory) return null
+    if (!games || !id || !hasSeason || !placements || !eloHistory || !blitzHistory) return null
     return computeWrapped(games, id, season, { placements: placements.items, eloHistory, blitzHistory })
-  }, [games, id, season, placements, eloHistory, blitzHistory])
-
-  const seasonPicker = useMemo(
-    () =>
-      seasons.length > 1 ? (
-        <select
-          value={season ?? ""}
-          onChange={(e) => router.replace(`/wrapped?seizoen=${seasonLabel(Number(e.target.value))}`)}
-          className="rounded-full border border-white/40 bg-white/10 px-4 py-2 text-sm font-bold text-white backdrop-blur focus:outline-none focus:ring-2 focus:ring-white/70"
-          aria-label="Seizoen"
-        >
-          {seasons.map((s) => (
-            <option key={s} value={s} className="text-gray-900">
-              Seizoen {seasonLabel(s)}
-            </option>
-          ))}
-        </select>
-      ) : null,
-    [seasons, season, router],
-  )
+  }, [games, id, season, hasSeason, placements, eloHistory, blitzHistory])
 
   if (mounted && ready && !user) {
     return (
@@ -93,7 +71,7 @@ export default function WrappedPlayer() {
       <FullScreenMessage>
         <p className="text-3xl font-black">Nog geen Wrapped</p>
         <p className="max-w-sm text-white/80">
-          Je speelde {season != null ? `in seizoen ${seasonLabel(season)} ` : ""}nog geen partijen met een uitslag.
+          Je speelde in seizoen {seasonLabel(season)} geen partijen met een uitslag. Een nieuwe Wrapped verschijnt op 1 september.
         </p>
         <Link href="/" className="rounded-full bg-white px-5 py-2 font-bold text-violet-900">
           Terug
@@ -102,5 +80,5 @@ export default function WrappedPlayer() {
     )
   }
 
-  return <WrappedStory wrapped={wrapped} name={`${user.voornaam} ${user.achternaam}`} closeHref="/" seasonPicker={seasonPicker} />
+  return <WrappedStory wrapped={wrapped} name={`${user.voornaam} ${user.achternaam}`} closeHref="/" />
 }

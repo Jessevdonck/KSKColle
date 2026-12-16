@@ -42,6 +42,11 @@ import ChessKing, { KING_NAME, type Mood } from "./ChessKing"
 
 type Icon = LucideIcon
 type Host = { text: string; mood: Mood }
+/** Extra tijd na de laatste animatie van een slide, om rustig te lezen voor hij vanzelf verdergaat */
+const READ_TIME = 12000
+/** Hoe lang een slide in totaal blijft staan */
+const stayOf = (s: { duration: number }) => s.duration + READ_TIME
+
 type Slide = { key: string; bg: string; duration: number; render: (t: number) => ReactNode; host?: Host }
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x))
@@ -379,7 +384,7 @@ function hostLines(w: Wrapped, firstName: string): Record<string, Host> {
 
 /* ------------------------------- Slides ----------------------------------- */
 
-function buildSlides(w: Wrapped, firstName: string, seasonPicker: ReactNode): Slide[] {
+function buildSlides(w: Wrapped, firstName: string): Slide[] {
   const slides: Slide[] = []
 
   slides.push({
@@ -402,7 +407,6 @@ function buildSlides(w: Wrapped, firstName: string, seasonPicker: ReactNode): Sl
             </p>
           </Step>
         </div>
-        <Step t={t} at={3400}>{seasonPicker}</Step>
       </div>
     ),
   })
@@ -966,21 +970,19 @@ export default function WrappedStory({
   wrapped,
   name,
   closeHref,
-  seasonPicker,
 }: {
   wrapped: Wrapped
   name: string
   closeHref: string
-  seasonPicker: ReactNode
 }) {
   const firstName = name.split(" ")[0]
   const slides = useMemo<Slide[]>(() => {
     const lines = hostLines(wrapped, firstName)
     return [
-      ...buildSlides(wrapped, firstName, seasonPicker),
+      ...buildSlides(wrapped, firstName),
       { key: "summary", bg: "from-indigo-950 via-violet-900 to-pink-800", duration: 2500, render: () => null },
     ].map((s) => ({ ...s, host: lines[s.key] }))
-  }, [wrapped, firstName, seasonPicker])
+  }, [wrapped, firstName])
 
   const [index, setIndex] = useState(0)
   const [elapsed, setElapsed] = useState(0)
@@ -988,7 +990,7 @@ export default function WrappedStory({
   const [held, setHeld] = useState(false)
   const pressStart = useRef(0)
   const isLast = index === slides.length - 1
-  const duration = slides[index].duration
+  const duration = stayOf(slides[index])
 
   useEffect(() => {
     setIndex(0)
@@ -1083,7 +1085,7 @@ export default function WrappedStory({
             <div key={s.key} className="h-1 flex-1 overflow-hidden rounded-full bg-white/30">
               <div
                 className="h-full rounded-full bg-white"
-                style={{ width: i < index ? "100%" : i === index ? `${Math.min(1, elapsed / s.duration) * 100}%` : "0%" }}
+                style={{ width: i < index ? "100%" : i === index ? `${Math.min(1, elapsed / stayOf(s)) * 100}%` : "0%" }}
               />
             </div>
           ))}
@@ -1114,7 +1116,7 @@ export default function WrappedStory({
           type="button"
           onClick={() => go(-1)}
           disabled={index === 0}
-          className="absolute left-1 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-black/20 p-1.5 text-white/80 hover:bg-black/40 disabled:opacity-0 sm:block"
+          className="absolute left-1 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/20 p-1.5 text-white/80 hover:bg-black/40 disabled:opacity-0"
           aria-label="Vorige"
         >
           <ChevronLeft className="h-5 w-5" />
@@ -1123,7 +1125,7 @@ export default function WrappedStory({
           type="button"
           onClick={() => go(1)}
           disabled={isLast}
-          className="absolute right-1 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-black/20 p-1.5 text-white/80 hover:bg-black/40 disabled:opacity-0 sm:block"
+          className="absolute right-1 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/20 p-1.5 text-white/80 hover:bg-black/40 disabled:opacity-0"
           aria-label="Volgende"
         >
           <ChevronRight className="h-5 w-5" />

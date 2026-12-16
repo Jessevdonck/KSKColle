@@ -89,7 +89,7 @@ export default function WrappedAnnouncement() {
           type="button"
           onClick={() => {
             dismiss()
-            router.push(`/wrapped?seizoen=${seasonLabel(season)}`)
+            router.push("/wrapped")
           }}
           className="relative mt-6 w-full rounded-full bg-white py-3 text-lg font-black text-violet-900 shadow-lg transition hover:scale-[1.02]"
         >
