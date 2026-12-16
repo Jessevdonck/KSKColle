@@ -10,12 +10,8 @@ export type SeriesInfo = {
   /** URL-segment: /toernooien/<slug> */
   slug: string
   name: string
-  tagline: string
   /** Slug van de erelijst (/erelijsten/<slug>) */
   erelijst: string
-  erelijstLabel: string
-  /** Tab op de reglementenpagina (/toernooien/reglement?tab=<tab>) */
-  reglement: string
 }
 
 export const SERIES: SeriesInfo[] = [
@@ -23,37 +19,25 @@ export const SERIES: SeriesInfo[] = [
     key: "herfst",
     slug: "herfstcompetitie",
     name: "Herfstcompetitie",
-    tagline: "Zwitsers toernooi in het najaar",
     erelijst: "herfsttoernooi",
-    erelijstLabel: "Erelijst Herfsttoernooi",
-    reglement: "herfst",
   },
   {
     key: "lente",
     slug: "lentecompetitie",
     name: "Lentecompetitie",
-    tagline: "Het clubkampioenschap, gespeeld in klassen",
     erelijst: "clubkampioenschap",
-    erelijstLabel: "Erelijst Clubkampioenschap",
-    reglement: "lente",
   },
   {
     key: "blitz",
     slug: "snelschaakkampioenschap",
     name: "Snelschaakkampioenschap",
-    tagline: "Eén avond snelschaak, per klasse",
     erelijst: "snelschaakkampioenschap",
-    erelijstLabel: "Erelijst Snelschaak",
-    reglement: "blitz",
   },
   {
     key: "zomer",
     slug: "zomertoernooi",
     name: "Zomertoernooi",
-    tagline: "Zwitsers toernooi tijdens de zomermaanden",
     erelijst: "zomertoernooi",
-    erelijstLabel: "Erelijst Zomertoernooi",
-    reglement: "zomer",
   },
 ]
 
@@ -98,8 +82,6 @@ export type Edition = {
   finished: boolean
   /** Winnaar (eerste klasse) als het toernooi gedaan is en er geen gelijkstand is */
   winner: string | null
-  /** Leider van een lopend toernooi (zonder gelijkstand) */
-  leader: string | null
 }
 
 export const CLASS_ORDER = [
@@ -201,21 +183,7 @@ export function buildEditions(tournaments: SeriesTournament[], key: SeriesKey): 
         sortTime: seasonEnd(naam, key, end),
         finished,
         winner: finished ? top : null,
-        leader: finished ? null : top,
       }
     })
     .sort((a, b) => b.sortTime - a.sortTime || b.naam.localeCompare(a.naam, "nl"))
-}
-
-const monthYear = (d: Date) => d.toLocaleDateString("nl-BE", { month: "short", year: "numeric" })
-
-export function periodLabel(start: Date | null, end: Date | null): string | null {
-  if (!start || !end) return null
-  if (start.toDateString() === end.toDateString()) {
-    return start.toLocaleDateString("nl-BE", { day: "numeric", month: "short", year: "numeric" })
-  }
-  if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) return monthYear(end)
-  return start.getFullYear() === end.getFullYear()
-    ? `${start.toLocaleDateString("nl-BE", { month: "short" })} – ${monthYear(end)}`
-    : `${monthYear(start)} – ${monthYear(end)}`
 }

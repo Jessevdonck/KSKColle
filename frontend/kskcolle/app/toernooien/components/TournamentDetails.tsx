@@ -19,7 +19,7 @@ import Link from 'next/link'
 import { tournamentDetailKey, tournamentRoundsKey } from "@/lib/swrTournamentKeys"
 import { DEFAULT_SWR_OPTIONS } from "@/lib/swrConfig"
 import { buildEditions, seriesOf } from "@/lib/tournamentSeries"
-import { SeriesBar, SeriesEditions } from "./SeriesNav"
+import { EditionPicker } from "./SeriesNav"
 
 type Game = {
   game_id: number
@@ -398,8 +398,6 @@ export default function TournamentDetails({ tournamentId: tournamentIdProp }: { 
 
   return (
     <div className="min-h-screen">
-      {showSeries && <SeriesBar series={series!} editions={editions} currentNaam={tournament.naam} />}
-
       {/* Header */}
       <div className="">
         <div className="max-w-[90rem] mx-auto px-3 sm:px-8 lg:px-12 py-3">
@@ -410,7 +408,13 @@ export default function TournamentDetails({ tournamentId: tournamentIdProp }: { 
               </div>
               <div>
                 <h1 className="text-xl font-semibold text-gray-900 md:text-2xl">
-                  {tournament.naam}
+                  {showSeries ? (
+                    <EditionPicker series={series!} editions={editions} currentNaam={tournament.naam}>
+                      {tournament.naam}
+                    </EditionPicker>
+                  ) : (
+                    tournament.naam
+                  )}
                   {tournament.class_name && (
                     <span className="ml-2 text-base font-medium text-mainAccent">
                       ({tournament.class_name})
@@ -429,6 +433,15 @@ export default function TournamentDetails({ tournamentId: tournamentIdProp }: { 
                   <div className="px-1.5 py-0.5 bg-mainAccent/10 text-mainAccent rounded-full text-xs font-medium">
                     {tournament.naam.toLowerCase().includes('lentecompetitie') ? 'Round Robin' : tournament.type}
                   </div>
+                  {series && !tournament.is_youth && (
+                    <Link
+                      href={`/erelijsten/${series.erelijst}`}
+                      className="inline-flex items-center gap-1 rounded-full border border-mainAccent/30 px-1.5 py-0.5 font-medium text-mainAccent transition-colors hover:bg-mainAccent hover:text-white"
+                    >
+                      <Trophy className="h-3 w-3" />
+                      Erelijst
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>
@@ -849,8 +862,6 @@ export default function TournamentDetails({ tournamentId: tournamentIdProp }: { 
           </div>
         )}
       </div>
-
-      {showSeries && <SeriesEditions series={series!} editions={editions} currentNaam={tournament.naam} />}
     </div>
   )
 }
