@@ -316,7 +316,7 @@ function PersonaBadge({ t, at, icon: IconCmp }: { t: number; at: number; icon: I
 
 /* ----------------------------- Presentator -------------------------------- */
 
-/** Koning Niels schuift onderaan binnen en typt zijn commentaar in een tekstballon. */
+/** Voorzitter Niels schuift onderaan binnen en typt zijn commentaar in een tekstballon. */
 function Presenter({ t, host }: { t: number; host: Host }) {
   const enter = anim(t, 150, 650)
   const chars = Math.max(0, Math.floor((t - 750) / 26))
@@ -340,7 +340,7 @@ function Presenter({ t, host }: { t: number; host: Host }) {
   )
 }
 
-/** Wat Koning Niels zegt bij elke slide, afhankelijk van de cijfers. */
+/** Wat Voorzitter Niels zegt bij elke slide, afhankelijk van de cijfers. */
 function hostLines(w: Wrapped, firstName: string): Record<string, Host> {
   const n = w.totals.games
   const pct = Math.round(w.totals.pct)
@@ -359,13 +359,13 @@ function hostLines(w: Wrapped, firstName: string): Record<string, Host> {
     months: { mood: "wink", text: `In ${w.busiestMonth?.month ?? "die maand"} was je niet weg te slaan van het bord.` },
     journey: {
       mood: best === 1 ? "proud" : "smile",
-      text: best === 1 ? "Een eerste plaats! Ik voel concurrentie voor mijn kroon." : best <= 3 ? "Op het podium. Zo hoort het." : "Mooi parcours door het seizoen.",
+      text: best === 1 ? "Een eerste plaats! Dat noteer ik in het clubverslag." : best <= 3 ? "Op het podium. Zo hoort het." : "Mooi parcours door het seizoen.",
     },
     score: {
       mood: pct >= 60 ? "proud" : pct >= 45 ? "smile" : "wink",
       text: pct >= 70 ? `${pct} procent. Dat is koninklijk niveau.` : pct >= 50 ? "Meer dan de helft binnengehaald. Netjes!" : "Punten zijn niet alles. Toch?",
     },
-    bestwin: { mood: "wow", text: "Die heb je mooi te pakken gehad. Ik zag het van op mijn troon." },
+    bestwin: { mood: "wow", text: "Die heb je mooi te pakken gehad. Ik zag het van op de voorzittersstoel." },
     streak: { mood: "wow", text: `${w.longestWinStreak} keer op rij. Wie hield jou nog tegen?` },
     rivals: { mood: "wink", text: "Vriendschap stopt aan het schaakbord." },
     rating: {
