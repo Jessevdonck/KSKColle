@@ -9,3 +9,12 @@ export function countsForElio(naam: string, className?: string | null): boolean 
   if (n.includes("lente") && (className ?? "").trim().length > 0) return true
   return false
 }
+
+/**
+ * Blitz-/snelschaakkampioenschap: telt voor de aparte blitzrating (bij het afsluiten
+ * automatisch herberekend), nooit voor de Elio. Zelfde regel als in de backend.
+ */
+export function countsForBlitz(naam: string): boolean {
+  const n = naam.toLowerCase()
+  return n.includes("blitz") || n.includes("snelschaak")
+}

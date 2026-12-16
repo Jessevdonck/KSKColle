@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
-import { AlertCircle, TrendingUp, TrendingDown } from "lucide-react"
+import { AlertCircle, TrendingUp, TrendingDown, Zap } from "lucide-react"
 
 interface CloseTournamentDialogProps {
   open: boolean
@@ -21,6 +21,8 @@ interface CloseTournamentDialogProps {
   onConfirm: (updateRatings: boolean) => Promise<void>
   isLoading?: boolean
   ratingEnabled?: boolean
+  /** Blitz-/snelschaaktoernooi: de aparte blitzrating wordt bij het afsluiten herberekend */
+  isBlitz?: boolean
 }
 
 export default function CloseTournamentDialog({
@@ -30,6 +32,7 @@ export default function CloseTournamentDialog({
   onConfirm,
   isLoading = false,
   ratingEnabled = true,
+  isBlitz = false,
 }: CloseTournamentDialogProps) {
   const [updateRatings, setUpdateRatings] = useState<"yes" | "no">("yes")
 
@@ -91,6 +94,20 @@ export default function CloseTournamentDialog({
                 </div>
               </div>
             </RadioGroup>
+          </div>
+        ) : isBlitz ? (
+          <div className="py-4">
+            <div className="flex items-start gap-3 p-3 rounded-lg border border-green-200 bg-green-50/50">
+              <Zap className="h-4 w-4 mt-0.5 shrink-0 text-green-700" />
+              <div className="text-sm text-gray-700 space-y-1">
+                <p className="font-medium text-green-700">Blitzrating wordt automatisch bijgewerkt</p>
+                <p>
+                  Bij het afsluiten wordt de aparte blitzrating van alle spelers herberekend op basis van
+                  dit toernooi. De gewone Elio blijft ongewijzigd: enkel de herfst- en lentecompetitie
+                  tellen daarvoor.
+                </p>
+              </div>
+            </div>
           </div>
         ) : (
           <div className="py-4">

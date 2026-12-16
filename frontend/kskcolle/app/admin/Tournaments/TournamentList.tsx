@@ -12,7 +12,7 @@ import type { Toernooi, MegaschaakTeam } from "@/data/types"
 import { Trophy, Users, Trash2, Eye, Calendar, CheckCircle, Swords, Clock, Settings, User, X, Calculator, Plus, AlertTriangle } from "lucide-react"
 import MegaschaakConfigForm from "./components/MegaschaakConfigForm"
 import CloseTournamentDialog from "./components/CloseTournamentDialog"
-import { countsForElio } from "@/lib/ratedCompetitions"
+import { countsForBlitz, countsForElio } from "@/lib/ratedCompetitions"
 import AdminCreateTeamDialog from "./components/AdminCreateTeamDialog"
 import TournamentDayExport from "./components/TournamentDayExport"
 import { axios } from "../../api/index"
@@ -352,6 +352,7 @@ export default function TournamentList({ onSelectTournament }: TournamentListPro
         onConfirm={handleConfirmClose}
         isLoading={isClosing}
         ratingEnabled={selectedTournamentForClose?.ratingEnabled ?? true}
+        isBlitz={countsForBlitz(selectedTournamentForClose?.name ?? "")}
       />
 
       {/* Deadline Dialog */}
