@@ -1,7 +1,9 @@
 import Image from 'next/image'
+import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { User } from '../../../data/types'
-import { Mail, Phone, Smartphone, Lock, Award, Trophy, Zap, Globe } from 'lucide-react'
+import { Mail, Phone, Smartphone, Lock, Award, Trophy, Zap, Globe, MessageCircle } from 'lucide-react'
+import { INTERVIEW_BY_USER } from '../../../data/interviewLinks'
 import AvatarUpload from '../../components/AvatarUpload'
 import { useAuth } from '../../contexts/auth'
 import { canViewSensitiveInfo, canViewUserSensitiveInfo } from '../../../lib/roleUtils'
@@ -21,6 +23,7 @@ export default function PlayerHeader({ player, fideRating = null }: { player: Us
   // die ooit 25 jaar haalde, wekt de indruk dat zij dit jaar hun jubileum vieren.
   const jubileum = player.jubileum_dit_jaar ? player.jubileum_jaren ?? null : null
   const showContact = canViewUserSensitiveInfo(currentUser, player)
+  const interviewId = INTERVIEW_BY_USER[player.user_id]
   const orUnknown = (v?: string | null) => (v && String(v).trim() !== '' ? String(v).trim() : 'Onbekend')
 
   return (
@@ -67,10 +70,19 @@ export default function PlayerHeader({ player, fideRating = null }: { player: Us
             </div>
           ) : null}
           {jubileum && (
-            <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-[#F7E6BF] px-2.5 py-0.5 text-xs font-semibold text-[#5c4813]">
+            <div className="mt-1.5 mr-1.5 inline-flex items-center gap-1.5 rounded-full bg-[#F7E6BF] px-2.5 py-0.5 text-xs font-semibold text-[#5c4813]">
               <Award className="h-3.5 w-3.5" />
               Viert dit jaar {jubileum} jaar lidmaatschap
             </div>
+          )}
+          {interviewId && (
+            <Link
+              href={`/interviews/${interviewId}`}
+              className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-mainAccent/10 px-2.5 py-0.5 text-xs font-semibold text-mainAccent transition-colors hover:bg-mainAccent hover:text-white"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              Lees het interview
+            </Link>
           )}
         </div>
       </div>

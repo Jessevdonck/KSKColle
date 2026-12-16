@@ -8,6 +8,7 @@ export interface Interview {
   author: string
 }
 
+/** Nieuw interview? Koppel het ook aan de speler in data/interviewLinks.ts (link op het profiel). */
 export const interviews: Interview[] = [
   {
     id: "dirk-lutz",
