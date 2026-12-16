@@ -30,6 +30,7 @@ import {
 } from "lucide-react"
 import { fmtPoints, type PersonaIcon, type Wrapped, type WrappedOpponent, type WrappedTournament } from "@/lib/wrapped"
 import { renderShareCard, shortName } from "./shareCard"
+import ChessKing, { KING_NAME, type Mood } from "./ChessKing"
 
 /* -------------------------------------------------------------------------- */
 /*  Tijdlijn per slide                                                        */
@@ -40,12 +41,13 @@ import { renderShareCard, shortName } from "./shareCard"
 /* -------------------------------------------------------------------------- */
 
 type Icon = LucideIcon
+type Host = { text: string; mood: Mood }
 /** Extra tijd na de laatste animatie van een slide, om rustig te lezen voor hij vanzelf verdergaat */
 const READ_TIME = 12000
 /** Hoe lang een slide in totaal blijft staan */
 const stayOf = (s: { duration: number }) => s.duration + READ_TIME
 
-type Slide = { key: string; bg: string; duration: number; render: (t: number) => ReactNode }
+type Slide = { key: string; bg: string; duration: number; render: (t: number) => ReactNode; host?: Host }
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x))
 const easeOut = (x: number) => 1 - Math.pow(1 - clamp01(x), 3)
@@ -110,39 +112,16 @@ const RESULT_COLOR = { 1: "#34d399", 0.5: "#fcd34d", 0: "#fb7185" } as const
 
 /* ------------------------------ Graphics ---------------------------------- */
 
-/** Schaakbord dat vakje per vakje (diagonaal) verschijnt, met een koning die erop landt. */
-function BuildingBoard({ t }: { t: number }) {
-  const size = 8
+/** Clublogo dat zacht inzoomt op het startscherm */
+function ClubLogo({ t }: { t: number }) {
+  const p = anim(t, 150, 900)
   return (
-    <div className="relative mx-auto aspect-square w-52">
-      <svg viewBox="0 0 80 80" className="h-full w-full drop-shadow-2xl">
-        {Array.from({ length: size * size }, (_, i) => {
-          const r = Math.floor(i / size)
-          const c = i % size
-          const p = anim(t, (r + c) * 45, 350)
-          const dark = (r + c) % 2 === 1
-          return (
-            <rect
-              key={i}
-              x={c * 10 + 5 * (1 - p)}
-              y={r * 10 + 5 * (1 - p)}
-              width={10 * p}
-              height={10 * p}
-              rx={1.2 * (1 - p)}
-              fill={dark ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.55)"}
-            />
-          )
-        })}
-      </svg>
-      <div
-        className="absolute inset-0 flex items-center justify-center"
-        style={{
-          opacity: anim(t, 900, 300),
-          transform: `translateY(${-60 * (1 - anim(t, 900, 600))}px) scale(${0.6 + 0.4 * anim(t, 900, 600)})`,
-        }}
-      >
-        <Piece glyph="♚" className="text-[7.5rem] text-white drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]" />
-      </div>
+    <div
+      className="flex h-40 w-40 items-center justify-center rounded-full bg-white shadow-2xl ring-8 ring-white/15"
+      style={{ opacity: p, transform: `scale(${0.6 + 0.4 * p}) rotate(${(1 - p) * -10}deg)` }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/images/logo.png" alt="KSK Colle" width={128} height={128} className="h-32 w-32 object-contain" draggable={false} />
     </div>
   )
 }
@@ -317,6 +296,69 @@ function PersonaBadge({ t, at, icon: IconCmp }: { t: number; at: number; icon: I
   )
 }
 
+/* ----------------------------- Presentator -------------------------------- */
+
+/** Voorzitter Niels schuift onderaan binnen en typt zijn commentaar in een tekstballon. */
+function Presenter({ t, host }: { t: number; host: Host }) {
+  const enter = anim(t, 150, 650)
+  const chars = Math.max(0, Math.floor((t - 750) / 26))
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-end gap-1 px-3 pb-2">
+      <style>{"@keyframes kkbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}"}</style>
+      <div className="shrink-0" style={{ transform: `translateY(${(1 - enter) * 140}px) rotate(${(1 - enter) * -12}deg)` }}>
+        <ChessKing mood={host.mood} className="w-[108px] animate-[kkbob_2.8s_ease-in-out_infinite] [&>svg]:h-auto [&>svg]:w-full" />
+      </div>
+      <div
+        className="relative mb-24 max-w-[240px] rounded-2xl rounded-bl-[4px] bg-white px-3.5 py-2.5 text-gray-900 shadow-xl transition-all duration-300"
+        style={{ opacity: anim(t, 650, 250), transform: `scale(${0.85 + 0.15 * anim(t, 650, 300)})`, transformOrigin: "bottom left" }}
+      >
+        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-violet-700">{KING_NAME}</p>
+        <p className="text-sm font-bold leading-snug">
+          {host.text.slice(0, chars)}
+          <span className="invisible">{host.text.slice(chars)}</span>
+        </p>
+      </div>
+    </div>
+  )
+}
+
+/** Wat Voorzitter Niels zegt bij elke slide, afhankelijk van de cijfers. */
+function hostLines(w: Wrapped, firstName: string): Record<string, Host> {
+  const n = w.totals.games
+  const pct = Math.round(w.totals.pct)
+  const best = Math.min(...w.tournaments.map((t) => t.rank ?? 99))
+  const delta = w.elio.delta
+  return {
+    intro: { mood: "wink", text: `Hallo ${firstName}! Ik ben ${KING_NAME}. Ik neem je mee door je seizoen.` },
+    path: {
+      mood: "smile",
+      text: w.tournaments.length >= 3 ? "Herfst, lente, blitz, zomer: jij was overal van de partij." : "Een heel seizoen schaak. Daar gaan we!",
+    },
+    games: {
+      mood: n >= 30 ? "wow" : "smile",
+      text: n >= 30 ? `${n} partijen?! Woon jij eigenlijk in het clublokaal?` : n >= 15 ? "Mooi aantal partijen. Daar heb ik respect voor." : "Elke partij telt. Letterlijk.",
+    },
+    months: { mood: "wink", text: `In ${w.busiestMonth?.month ?? "die maand"} was je niet weg te slaan van het bord.` },
+    journey: {
+      mood: best === 1 ? "proud" : "smile",
+      text: best === 1 ? "Een eerste plaats! Dat noteer ik in het clubverslag." : best <= 3 ? "Op het podium. Zo hoort het." : "Mooi parcours door het seizoen.",
+    },
+    score: {
+      mood: pct >= 60 ? "proud" : pct >= 45 ? "smile" : "wink",
+      text: pct >= 70 ? `${pct} procent. Dat is koninklijk niveau.` : pct >= 50 ? "Meer dan de helft binnengehaald. Netjes!" : "Punten zijn niet alles. Toch?",
+    },
+    bestwin: { mood: "wow", text: "Die heb je mooi te pakken gehad. Ik zag het van op de voorzittersstoel." },
+    streak: { mood: "wow", text: `${w.longestWinStreak} keer op rij. Wie hield jou nog tegen?` },
+    rivals: { mood: "wink", text: "Vriendschap stopt aan het schaakbord." },
+    rating: {
+      mood: delta == null ? "smile" : delta > 0 ? "proud" : "smile",
+      text: delta == null ? "Je rating, zwart op wit." : delta > 0 ? "Omhoog! Hoger, altijd hoger." : delta < 0 ? "Een dipje. Volgend seizoen slaan we terug." : "Rotsvast. Geen punt verloren.",
+    },
+    persona: { mood: "proud", text: "Ik zei het toch: echt koninklijk." },
+    summary: { mood: "wink", text: "Download hem en laat de hele club meegenieten!" },
+  }
+}
+
 /* ------------------------------- Slides ----------------------------------- */
 
 function buildSlides(w: Wrapped, firstName: string): Slide[] {
@@ -328,7 +370,7 @@ function buildSlides(w: Wrapped, firstName: string): Slide[] {
     duration: 6000,
     render: (t) => (
       <div className="flex h-full flex-col items-center justify-center gap-7 text-center">
-        <BuildingBoard t={t} />
+        <ClubLogo t={t} />
         <div className="space-y-2">
           <Step t={t} at={1500}>
             <Kicker>KSK Colle Wrapped</Kicker>
@@ -912,10 +954,11 @@ export default function WrappedStory({
 }) {
   const firstName = name.split(" ")[0]
   const slides = useMemo<Slide[]>(() => {
+    const lines = hostLines(wrapped, firstName)
     return [
       ...buildSlides(wrapped, firstName),
       { key: "summary", bg: "from-indigo-950 via-violet-900 to-pink-800", duration: 2500, render: () => null },
-    ]
+    ].map((s) => ({ ...s, host: lines[s.key] }))
   }, [wrapped, firstName])
 
   const [index, setIndex] = useState(0)
@@ -1040,9 +1083,11 @@ export default function WrappedStory({
           </Link>
         </div>
 
-        <div key={slide.key} className={`absolute inset-0 overflow-y-auto px-7 pt-16 animate-in fade-in duration-500 pb-10`}>
+        <div key={slide.key} className={`absolute inset-0 overflow-y-auto px-7 pt-16 animate-in fade-in duration-500 ${slide.host ? "pb-44" : "pb-10"}`}>
           {isLast ? <SummarySlide t={elapsed} w={wrapped} name={name} onRestart={() => go(-slides.length)} /> : slide.render(elapsed)}
         </div>
+
+        {slide.host && <Presenter key={`host-${slide.key}`} t={elapsed} host={slide.host} />}
 
         <button
           type="button"
