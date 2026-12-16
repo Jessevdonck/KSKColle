@@ -6,6 +6,7 @@ import { AuthProvider } from "./contexts/Auth.context";
 import { SWRProvider } from "./components/SWRProvider";
 import { PerformanceMonitor } from "./components/PerformanceMonitor";
 import Navbar from "./components/Navbar";
+import WrappedAnnouncement from "./components/WrappedAnnouncement";
 import Footer from "./components/Footer";
 import { themeInitScript } from "@/hooks/useTheme";
 
@@ -48,6 +49,7 @@ export default function RootLayout({
         <AuthProvider>
           <SWRProvider>
             <Navbar />
+            <WrappedAnnouncement />
             {children}
             <Footer />
             <Toaster />

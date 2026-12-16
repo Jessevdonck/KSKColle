@@ -71,7 +71,8 @@ export type WrappedOpponent = {
   losses: number
 }
 
-export type Persona = { title: string; emoji: string; description: string }
+export type PersonaIcon = "swords" | "gauge" | "flame" | "handshake" | "moon" | "layers" | "shield" | "wall" | "crown"
+export type Persona = { title: string; icon: PersonaIcon; description: string }
 
 export type Wrapped = {
   season: number
@@ -93,6 +94,8 @@ export type Wrapped = {
   elio: { start: number | null; end: number | null; delta: number | null; peak: number | null; history: Array<{ period: string; rating: number }> }
   blitz: { start: number | null; end: number | null; delta: number | null }
   busiestMonth: { month: string; games: number } | null
+  /** Partijen per maand, september t.e.m. augustus */
+  months: Array<{ label: string; games: number }>
   podiums: WrappedTournament[]
   persona: Persona
 }
@@ -140,22 +143,22 @@ function persona(w: Omit<Wrapped, "persona">): Persona {
   const whitePct = w.white.games ? w.white.points / w.white.games : 0
   const blackPct = w.black.games ? w.black.points / w.black.games : 0
   if (w.upsets >= 2)
-    return { emoji: "🗡️", title: "De Reuzendoder", description: `${w.upsets} keer won je van iemand die minstens 100 punten hoger stond. Niemand is veilig.` }
+    return { icon: "swords", title: "De Reuzendoder", description: `${w.upsets} keer won je van iemand die minstens 100 punten hoger stond. Niemand is veilig.` }
   if (t.games >= 8 && t.pct >= 75)
-    return { emoji: "🚂", title: "De Stoomwals", description: `${Math.round(t.pct)}% score. Je walste over de tegenstand heen.` }
+    return { icon: "gauge", title: "De Stoomwals", description: `${Math.round(t.pct)}% score. Je walste over de tegenstand heen.` }
   if (w.longestWinStreak >= 5)
-    return { emoji: "🔥", title: "On Fire", description: `${w.longestWinStreak} zeges op rij. Heet, heter, heetst.` }
+    return { icon: "flame", title: "Niet te Stoppen", description: `${w.longestWinStreak} zeges op rij. Heet, heter, heetst.` }
   if (t.games >= 6 && drawRate >= 0.35)
-    return { emoji: "🕊️", title: "De Vredestichter", description: `${t.draws} remises. Waarom winnen als je samen kan delen?` }
+    return { icon: "handshake", title: "De Vredestichter", description: `${t.draws} remises. Waarom winnen als je samen kan delen?` }
   if (w.black.games >= 4 && blackPct > whitePct + 0.15)
-    return { emoji: "🐆", title: "De Zwarte Panter", description: "Met zwart scoorde je beter dan met wit. Gevaarlijk in de tegenaanval." }
+    return { icon: "moon", title: "De Zwarte Panter", description: "Met zwart scoorde je beter dan met wit. Gevaarlijk in de tegenaanval." }
   if (w.tournaments.length >= 4)
-    return { emoji: "🍽️", title: "De Alleseter", description: `${w.tournaments.length} toernooien. Herfst, lente, blitz, zomer: jij stond er altijd.` }
+    return { icon: "layers", title: "De Alleseter", description: `${w.tournaments.length} toernooien. Herfst, lente, blitz, zomer: jij stond er altijd.` }
   if (t.games >= 25)
-    return { emoji: "🛡️", title: "De IJzeren Man", description: `${t.games} partijen. Elke speelavond paraat.` }
+    return { icon: "shield", title: "De IJzeren Man", description: `${t.games} partijen. Elke speelavond paraat.` }
   if (w.longestUnbeatenStreak >= 6)
-    return { emoji: "🧱", title: "De Muur", description: `${w.longestUnbeatenStreak} partijen op rij ongeslagen. Er raakte niemand door.` }
-  return { emoji: "♟️", title: "De Strijder", description: "Elke partij een gevecht, elk punt verdiend." }
+    return { icon: "wall", title: "De Muur", description: `${w.longestUnbeatenStreak} partijen op rij ongeslagen. Er raakte niemand door.` }
+  return { icon: "crown", title: "De Strijder", description: "Elke partij een gevecht, elk punt verdiend." }
 }
 
 export function computeWrapped(
@@ -337,6 +340,14 @@ export function computeWrapped(
     months.set(m, (months.get(m) ?? 0) + 1)
   }
   const busiest = [...months.entries()].sort((a, b) => b[1] - a[1])[0]
+  const perMonth = Array.from({ length: 12 }, (_, i) => ({
+    label: ["sep", "okt", "nov", "dec", "jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug"][i],
+    games: 0,
+  }))
+  for (const g of games) {
+    const m = Number(new Intl.DateTimeFormat("en-CA", { month: "2-digit", timeZone: "Europe/Brussels" }).format(new Date(g.date)))
+    perMonth[(m + 3) % 12].games++
+  }
 
   const base: Omit<Wrapped, "persona"> = {
     season,
@@ -358,6 +369,7 @@ export function computeWrapped(
     elio,
     blitz: { start: blitzSpan.start, end: blitzSpan.end, delta: blitzSpan.delta },
     busiestMonth: busiest ? { month: busiest[0], games: busiest[1] } : null,
+    months: perMonth,
     podiums: tournaments.filter((t) => t.rank != null && t.rank <= 3),
   }
   return { ...base, persona: persona(base) }

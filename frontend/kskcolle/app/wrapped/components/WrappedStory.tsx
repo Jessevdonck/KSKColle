@@ -2,44 +2,64 @@
 
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
-import { ChevronLeft, ChevronRight, Download, Pause, Play, RotateCcw, Share2, X } from "lucide-react"
-import { fmtPoints, type Wrapped, type WrappedOpponent, type WrappedTournament } from "@/lib/wrapped"
+import {
+  BrickWall,
+  ChevronLeft,
+  ChevronRight,
+  Crown,
+  Download,
+  Flame,
+  Flower2,
+  Gauge,
+  GraduationCap,
+  Handshake,
+  Layers,
+  Leaf,
+  Moon,
+  Pause,
+  Play,
+  RotateCcw,
+  Shield,
+  Sun,
+  Swords,
+  Target,
+  Trophy,
+  X,
+  Zap,
+  type LucideIcon,
+} from "lucide-react"
+import { fmtPoints, type PersonaIcon, type Wrapped, type WrappedOpponent, type WrappedTournament } from "@/lib/wrapped"
 import { renderShareCard, shortName } from "./shareCard"
 
-type Slide = { key: string; bg: string; duration: number; render: (active: boolean) => ReactNode }
+/* -------------------------------------------------------------------------- */
+/*  Tijdlijn per slide                                                        */
+/*                                                                            */
+/*  Elke slide krijgt `t`: het aantal milliseconden dat ze al in beeld is      */
+/*  (pauzeren bevriest t). Onderdelen verschijnen op vaste momenten, zodat de  */
+/*  informatie stukje voor stukje binnenkomt in plaats van alles tegelijk.     */
+/* -------------------------------------------------------------------------- */
 
-const CATEGORY_EMOJI: Record<WrappedTournament["category"], string> = {
-  herfst: "🍂",
-  lente: "🌷",
-  blitz: "⚡",
-  zomer: "☀️",
-  jeugd: "🧒",
-  overige: "♟️",
+type Icon = LucideIcon
+type Slide = { key: string; bg: string; duration: number; render: (t: number) => ReactNode }
+
+const clamp01 = (x: number) => Math.max(0, Math.min(1, x))
+const easeOut = (x: number) => 1 - Math.pow(1 - clamp01(x), 3)
+/** Voortgang 0→1 van een animatie die op `at` start en `ms` duurt */
+const anim = (t: number, at: number, ms: number) => easeOut((t - at) / ms)
+
+/** Verschijnt (omhoog schuiven + infaden) zodra t het tijdstip `at` bereikt. */
+function Step({ t, at, children, className = "" }: { t: number; at: number; children: ReactNode; className?: string }) {
+  const shown = t >= at
+  return (
+    <div className={`transition-all duration-700 ease-out ${shown ? "translate-y-0 opacity-100 blur-0" : "translate-y-5 opacity-0 blur-[2px]"} ${className}`}>
+      {children}
+    </div>
+  )
 }
 
-/** Telt op van 0 naar `target` zodra de slide actief wordt. */
-function useCountUp(target: number, active: boolean, ms = 1200) {
-  const [value, setValue] = useState(0)
-  useEffect(() => {
-    if (!active) {
-      setValue(0)
-      return
-    }
-    let raf = 0
-    const start = performance.now()
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / ms)
-      setValue(target * (1 - Math.pow(1 - t, 3)))
-      if (t < 1) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [target, active, ms])
-  return value
-}
-
-function CountUp({ to, active, decimals = 0, suffix = "" }: { to: number; active: boolean; decimals?: number; suffix?: string }) {
-  const v = useCountUp(to, active)
+/** Getal dat optelt vanaf tijdstip `at`. */
+function Count({ t, at, to, ms = 1200, decimals = 0, suffix = "" }: { t: number; at: number; to: number; ms?: number; decimals?: number; suffix?: string }) {
+  const v = to * anim(t, at, ms)
   return (
     <span className="tabular-nums">
       {decimals ? v.toFixed(decimals).replace(".", ",") : Math.round(v)}
@@ -48,209 +68,491 @@ function CountUp({ to, active, decimals = 0, suffix = "" }: { to: number; active
   )
 }
 
-/** Laat een element binnenschuiven met een vertraging (in ms) zodra de slide actief is. */
-function Reveal({ active, delay = 0, children, className = "" }: { active: boolean; delay?: number; children: ReactNode; className?: string }) {
+const Kicker = ({ children }: { children: ReactNode }) => (
+  <p className="text-[13px] font-bold uppercase tracking-[0.22em] text-white/70">{children}</p>
+)
+
+/** Schaakstukken als tekstglyph (U+FE0E: nooit als emoji tonen). */
+const Piece = ({ glyph, className = "" }: { glyph: string; className?: string }) => (
+  <span className={`font-serif leading-none ${className}`} aria-hidden>
+    {glyph}
+    {"︎"}
+  </span>
+)
+
+const CATEGORY: Record<WrappedTournament["category"], { icon: Icon; label: string }> = {
+  herfst: { icon: Leaf, label: "Herfst" },
+  lente: { icon: Flower2, label: "Lente" },
+  blitz: { icon: Zap, label: "Blitz" },
+  zomer: { icon: Sun, label: "Zomer" },
+  jeugd: { icon: GraduationCap, label: "Jeugd" },
+  overige: { icon: Trophy, label: "Toernooi" },
+}
+
+const PERSONA_ICON: Record<PersonaIcon, Icon> = {
+  swords: Swords,
+  gauge: Gauge,
+  flame: Flame,
+  handshake: Handshake,
+  moon: Moon,
+  layers: Layers,
+  shield: Shield,
+  wall: BrickWall,
+  crown: Crown,
+}
+
+const RESULT_COLOR = { 1: "#34d399", 0.5: "#fcd34d", 0: "#fb7185" } as const
+
+/* ------------------------------ Graphics ---------------------------------- */
+
+/** Schaakbord dat vakje per vakje (diagonaal) verschijnt, met een koning die erop landt. */
+function BuildingBoard({ t }: { t: number }) {
+  const size = 8
   return (
-    <div
-      className={`transition-all duration-700 ease-out ${active ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"} ${className}`}
-      style={{ transitionDelay: active ? `${delay}ms` : "0ms" }}
-    >
-      {children}
+    <div className="relative mx-auto aspect-square w-52">
+      <svg viewBox="0 0 80 80" className="h-full w-full drop-shadow-2xl">
+        {Array.from({ length: size * size }, (_, i) => {
+          const r = Math.floor(i / size)
+          const c = i % size
+          const p = anim(t, (r + c) * 45, 350)
+          const dark = (r + c) % 2 === 1
+          return (
+            <rect
+              key={i}
+              x={c * 10 + 5 * (1 - p)}
+              y={r * 10 + 5 * (1 - p)}
+              width={10 * p}
+              height={10 * p}
+              rx={1.2 * (1 - p)}
+              fill={dark ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.55)"}
+            />
+          )
+        })}
+      </svg>
+      <div
+        className="absolute inset-0 flex items-center justify-center"
+        style={{
+          opacity: anim(t, 900, 300),
+          transform: `translateY(${-60 * (1 - anim(t, 900, 600))}px) scale(${0.6 + 0.4 * anim(t, 900, 600)})`,
+        }}
+      >
+        <Piece glyph="♚" className="text-[7.5rem] text-white drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]" />
+      </div>
     </div>
   )
 }
 
-const Kicker = ({ children }: { children: ReactNode }) => (
-  <p className="text-sm font-bold uppercase tracking-[0.2em] text-white/70">{children}</p>
-)
-
-const rankText = (t: WrappedTournament) =>
-  t.rank == null ? (t.finished ? "" : "nog niet afgesloten") : `${t.shared ? "gedeeld " : ""}${t.rank}e${t.players ? ` van ${t.players}` : ""}`
-
-const medal = (rank: number | null) => (rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : null)
-
-function Sparkline({ points, active }: { points: number[]; active: boolean }) {
-  if (points.length < 2) return null
-  const min = Math.min(...points)
-  const max = Math.max(...points)
-  const span = max - min || 1
-  const d = points
-    .map((p, i) => `${i === 0 ? "M" : "L"}${(i / (points.length - 1)) * 300},${90 - ((p - min) / span) * 80}`)
-    .join(" ")
+/** Eén vakje per partij, chronologisch ingekleurd: groen = winst, geel = remise, rood = verlies. */
+function GameGrid({ t, at, scores }: { t: number; at: number; scores: number[] }) {
+  const step = Math.min(70, 2600 / Math.max(scores.length, 1))
+  const cols = scores.length > 60 ? 12 : scores.length > 30 ? 10 : 8
   return (
-    <svg viewBox="-6 0 312 100" className="h-24 w-full max-w-xs overflow-visible">
-      <path
-        d={d}
-        fill="none"
-        stroke="white"
-        strokeWidth={5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        pathLength={1}
-        strokeDasharray={1}
-        strokeDashoffset={active ? 0 : 1}
-        style={{ transition: "stroke-dashoffset 1.6s ease-out 0.4s" }}
-      />
+    <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+      {scores.map((s, i) => {
+        const p = anim(t, at + i * step, 300)
+        return (
+          <div
+            key={i}
+            className="aspect-square rounded-[4px]"
+            style={{
+              background: RESULT_COLOR[s as 1 | 0.5 | 0],
+              opacity: p,
+              transform: `scale(${0.3 + 0.7 * p})`,
+            }}
+          />
+        )
+      })}
+    </div>
+  )
+}
+
+/** Staafjes per maand (september → augustus); de drukste maand licht op. */
+function MonthBars({ t, at, months }: { t: number; at: number; months: Wrapped["months"] }) {
+  const max = Math.max(...months.map((m) => m.games), 1)
+  const top = months.findIndex((m) => m.games === max)
+  return (
+    <div className="flex h-44 items-end gap-1.5">
+      {months.map((m, i) => {
+        const p = anim(t, at + i * 110, 600)
+        return (
+          <div key={m.label} className="flex flex-1 flex-col items-center gap-1.5">
+            <span className="text-[11px] font-black tabular-nums" style={{ opacity: m.games ? p : 0 }}>
+              {m.games || ""}
+            </span>
+            <div className="flex h-32 w-full items-end">
+              <div
+                className={`w-full rounded-t-md ${i === top ? "bg-amber-300" : "bg-white/70"}`}
+                style={{ height: `${(m.games / max) * 100 * p}%`, minHeight: m.games ? 3 : 0 }}
+              />
+            </div>
+            <span className={`text-[10px] font-bold uppercase ${i === top ? "text-amber-200" : "text-white/60"}`}>{m.label}</span>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Medaille met plaats erin (goud/zilver/brons), anders een neutrale badge. */
+function RankBadge({ rank, shared }: { rank: number; shared: boolean }) {
+  const colors: Record<number, [string, string]> = {
+    1: ["#fde68a", "#d97706"],
+    2: ["#f1f5f9", "#94a3b8"],
+    3: ["#fed7aa", "#c2410c"],
+  }
+  const [light, dark] = colors[rank] ?? ["rgba(255,255,255,0.25)", "rgba(255,255,255,0.1)"]
+  return (
+    <div className="relative flex h-12 w-12 shrink-0 items-center justify-center" title={shared ? "Gedeelde plaats" : undefined}>
+      <svg viewBox="0 0 48 48" className="absolute inset-0">
+        <defs>
+          <radialGradient id={`medal-${rank}`} cx="35%" cy="30%">
+            <stop offset="0%" stopColor={light} />
+            <stop offset="100%" stopColor={dark} />
+          </radialGradient>
+        </defs>
+        <circle cx="24" cy="24" r="21" fill={`url(#medal-${rank})`} stroke="rgba(255,255,255,0.6)" strokeWidth="2" />
+        <circle cx="24" cy="24" r="16" fill="none" stroke="rgba(0,0,0,0.12)" strokeWidth="1.5" />
+      </svg>
+      <span className={`relative text-lg font-black ${rank <= 3 ? "text-black/75" : "text-white"}`}>{rank}</span>
+    </div>
+  )
+}
+
+/** Donut met winst/remise/verlies die segment per segment tekent. */
+function ResultDonut({ t, at, wins, draws, losses, children }: { t: number; at: number; wins: number; draws: number; losses: number; children: ReactNode }) {
+  const total = wins + draws + losses || 1
+  const C = 2 * Math.PI * 42
+  const segs = [
+    { n: wins, color: RESULT_COLOR[1], start: 0 },
+    { n: draws, color: RESULT_COLOR[0.5], start: wins },
+    { n: losses, color: RESULT_COLOR[0], start: wins + draws },
+  ]
+  return (
+    <div className="relative mx-auto aspect-square w-56">
+      <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
+        <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="12" />
+        {segs.map((s, i) => {
+          const p = anim(t, at + i * 650, 700)
+          const len = (s.n / total) * C * p
+          return (
+            <circle
+              key={i}
+              cx="50"
+              cy="50"
+              r="42"
+              fill="none"
+              stroke={s.color}
+              strokeWidth="12"
+              strokeDasharray={`${len} ${C}`}
+              strokeDashoffset={-(s.start / total) * C}
+            />
+          )
+        })}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>
+    </div>
+  )
+}
+
+/** ELIO-verloop als lijn met vlak eronder, getekend van links naar rechts. */
+function RatingChart({ t, at, points }: { t: number; at: number; points: number[] }) {
+  if (points.length < 2) return null
+  const W = 300
+  const H = 120
+  const min = Math.min(...points) - 10
+  const max = Math.max(...points) + 10
+  const xy = points.map((p, i) => [(i / (points.length - 1)) * W, H - ((p - min) / (max - min)) * H] as const)
+  const line = xy.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ")
+  const p = anim(t, at, 1600)
+  return (
+    <svg viewBox={`-8 -12 ${W + 16} ${H + 24}`} className="w-full overflow-visible">
+      <defs>
+        <linearGradient id="rating-fill" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor="white" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="white" stopOpacity="0" />
+        </linearGradient>
+        <clipPath id="rating-clip">
+          <rect x="-8" y="-12" width={(W + 16) * p} height={H + 24} />
+        </clipPath>
+      </defs>
+      <g clipPath="url(#rating-clip)">
+        <path d={`${line} L${W},${H} L0,${H} Z`} fill="url(#rating-fill)" />
+        <path d={line} fill="none" stroke="white" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <circle cx={xy[0][0]} cy={xy[0][1]} r="6" fill="white" opacity={anim(t, at, 200)} />
+      <circle cx={xy.at(-1)![0]} cy={xy.at(-1)![1]} r="8" fill="white" stroke="rgba(0,0,0,0.2)" strokeWidth="3" opacity={anim(t, at + 1500, 300)} />
     </svg>
   )
 }
 
-function OpponentCard({ label, emoji, o, line, active, delay }: { label: string; emoji: string; o: WrappedOpponent; line: string; active: boolean; delay: number }) {
+/** Badge voor de persona: ring met stralen en het icoon in het midden. */
+function PersonaBadge({ t, at, icon: IconCmp }: { t: number; at: number; icon: Icon }) {
+  const p = anim(t, at, 900)
   return (
-    <Reveal active={active} delay={delay}>
-      <div className="flex items-center gap-4 rounded-2xl bg-white/10 p-4 backdrop-blur">
-        <span className="text-4xl">{emoji}</span>
-        <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-widest text-white/60">{label}</p>
-          <p className="truncate text-xl font-black">{o.name}</p>
-          <p className="text-sm text-white/80">{line}</p>
-        </div>
+    <div className="relative mx-auto h-56 w-56" style={{ transform: `scale(${0.4 + 0.6 * p}) rotate(${-25 * (1 - p)}deg)`, opacity: p }}>
+      <svg viewBox="0 0 200 200" className="absolute inset-0 animate-[spin_30s_linear_infinite]">
+        {Array.from({ length: 24 }, (_, i) => (
+          <rect key={i} x="98" y="2" width="4" height="22" rx="2" fill="white" opacity={i % 2 ? 0.25 : 0.55} transform={`rotate(${i * 15} 100 100)`} />
+        ))}
+      </svg>
+      <svg viewBox="0 0 200 200" className="absolute inset-0">
+        <defs>
+          <linearGradient id="badge" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#fde68a" />
+            <stop offset="100%" stopColor="#f59e0b" />
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="68" fill="url(#badge)" />
+        <circle cx="100" cy="100" r="58" fill="none" stroke="rgba(0,0,0,0.15)" strokeWidth="3" strokeDasharray="4 6" />
+      </svg>
+      <div className="absolute inset-0 flex items-center justify-center">
+        <IconCmp className="h-20 w-20 text-amber-950" strokeWidth={1.75} />
       </div>
-    </Reveal>
+    </div>
   )
 }
 
-function buildSlides(w: Wrapped, name: string, avatarUrl: string | null, seasonPicker: ReactNode): Slide[] {
-  const firstName = name.split(" ")[0]
+/* ------------------------------- Slides ----------------------------------- */
+
+function buildSlides(w: Wrapped, firstName: string, seasonPicker: ReactNode): Slide[] {
   const slides: Slide[] = []
 
   slides.push({
     key: "intro",
-    bg: "from-indigo-950 via-violet-900 to-fuchsia-700",
-    duration: 5000,
-    render: (a) => (
-      <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
-        <Reveal active={a}>
-          <p className="text-6xl">♟️</p>
-        </Reveal>
-        <Reveal active={a} delay={200}>
-          <Kicker>KSK Colle Wrapped</Kicker>
-          <h1 className="mt-3 text-5xl font-black leading-none sm:text-6xl">{w.label}</h1>
-        </Reveal>
-        <Reveal active={a} delay={500} className="flex flex-col items-center gap-3">
-          {avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={avatarUrl} alt="" className="h-24 w-24 rounded-full border-4 border-white/80 object-cover shadow-xl" />
-          ) : null}
-          <p className="text-2xl font-bold">{name}</p>
-          <p className="max-w-xs text-white/80">
-            {w.ongoing ? "Je seizoen tot nu toe" : "Herfst, lente, blitz, zomer: dit was jouw seizoen"}
-          </p>
-        </Reveal>
-        <Reveal active={a} delay={800}>{seasonPicker}</Reveal>
+    bg: "from-indigo-950 via-violet-900 to-fuchsia-800",
+    duration: 6000,
+    render: (t) => (
+      <div className="flex h-full flex-col items-center justify-center gap-7 text-center">
+        <BuildingBoard t={t} />
+        <div className="space-y-2">
+          <Step t={t} at={1500}>
+            <Kicker>KSK Colle Wrapped</Kicker>
+          </Step>
+          <Step t={t} at={1900}>
+            <h1 className="text-6xl font-black leading-none tracking-tight">{w.label}</h1>
+          </Step>
+          <Step t={t} at={2700}>
+            <p className="pt-2 text-xl font-bold">
+              {w.ongoing ? `${firstName}, zo ver staat je seizoen.` : `${firstName}, dit was jouw seizoen.`}
+            </p>
+          </Step>
+        </div>
+        <Step t={t} at={3400}>{seasonPicker}</Step>
+      </div>
+    ),
+  })
+
+  const played = new Set(w.tournaments.map((x) => x.category))
+  const path: WrappedTournament["category"][] = ["herfst", "lente", "blitz", "zomer"]
+  slides.push({
+    key: "path",
+    bg: "from-violet-900 via-purple-800 to-indigo-900",
+    duration: 5500,
+    render: (t) => (
+      <div className="flex h-full flex-col justify-center gap-10">
+        <Step t={t} at={0}>
+          <p className="text-3xl font-black leading-tight">Van de eerste zet in september…</p>
+        </Step>
+        <div className="relative flex items-center justify-between px-2">
+          <div className="absolute left-8 right-8 top-7 h-1 rounded-full bg-white/15" />
+          <div className="absolute left-8 top-7 h-1 rounded-full bg-white" style={{ width: `calc((100% - 4rem) * ${anim(t, 700, 2200)})` }} />
+          {path.map((c, i) => {
+            const { icon: I, label } = CATEGORY[c]
+            const on = played.has(c)
+            const p = anim(t, 700 + i * 650, 400)
+            return (
+              <div key={c} className="relative flex flex-col items-center gap-2" style={{ opacity: 0.25 + 0.75 * p, transform: `scale(${0.7 + 0.3 * p})` }}>
+                <div className={`flex h-14 w-14 items-center justify-center rounded-full ${on ? "bg-white text-violet-900" : "border-2 border-dashed border-white/40 bg-violet-900 text-white/50"}`}>
+                  <I className="h-7 w-7" />
+                </div>
+                <span className={`text-xs font-bold uppercase tracking-widest ${on ? "" : "text-white/50"}`}>{label}</span>
+              </div>
+            )
+          })}
+        </div>
+        <Step t={t} at={3300}>
+          <p className="text-right text-3xl font-black leading-tight">…tot de laatste in augustus.</p>
+        </Step>
       </div>
     ),
   })
 
   slides.push({
     key: "games",
-    bg: "from-fuchsia-700 via-rose-600 to-orange-500",
-    duration: 6000,
-    render: (a) => (
-      <div className="flex h-full flex-col justify-center gap-6">
-        <Reveal active={a}>
-          <Kicker>Dit seizoen speelde je</Kicker>
-        </Reveal>
-        <Reveal active={a} delay={150}>
-          <p className="text-[7rem] font-black leading-none sm:text-[9rem]">
-            <CountUp to={w.totals.games} active={a} />
+    bg: "from-fuchsia-800 via-rose-700 to-orange-600",
+    duration: 8500,
+    render: (t) => (
+      <div className="flex h-full flex-col justify-center gap-5">
+        <Step t={t} at={0}>
+          <Kicker>Je zat aan het bord voor</Kicker>
+        </Step>
+        <Step t={t} at={500}>
+          <p className="text-[6.5rem] font-black leading-[0.85]">
+            <Count t={t} at={500} to={w.totals.games} />
           </p>
           <p className="text-3xl font-black">partijen</p>
-        </Reveal>
-        <Reveal active={a} delay={900} className="space-y-2 text-lg font-semibold text-white/90">
-          <p>op <b>{w.evenings}</b> verschillende speeldagen</p>
-          <p>tegen <b>{w.opponents.unique}</b> verschillende tegenstanders</p>
-          {w.busiestMonth && w.busiestMonth.games > 1 && (
-            <p>
-              In <b>{w.busiestMonth.month}</b> ging je los: <b>{w.busiestMonth.games}</b> partijen
-            </p>
-          )}
-        </Reveal>
+        </Step>
+        <Step t={t} at={1900}>
+          <p className="mb-2 text-sm font-semibold text-white/80">Elk vakje is één partij, in volgorde gespeeld:</p>
+          <GameGrid t={t} at={2100} scores={w.games.map((g) => g.score)} />
+          <div className="mt-3 flex gap-4 text-xs font-bold text-white/85" style={{ opacity: anim(t, 4600, 500) }}>
+            {[
+              [RESULT_COLOR[1], "winst"],
+              [RESULT_COLOR[0.5], "remise"],
+              [RESULT_COLOR[0], "verlies"],
+            ].map(([c, l]) => (
+              <span key={l} className="inline-flex items-center gap-1.5">
+                <span className="h-3 w-3 rounded-sm" style={{ background: c }} /> {l}
+              </span>
+            ))}
+          </div>
+        </Step>
+        <Step t={t} at={5600}>
+          <p className="text-lg font-semibold">
+            op <b>{w.evenings}</b> speeldagen, tegen <b>{w.opponents.unique}</b> verschillende tegenstanders.
+          </p>
+        </Step>
       </div>
     ),
   })
 
+  if (w.busiestMonth && w.months.filter((m) => m.games > 0).length >= 2) {
+    slides.push({
+      key: "months",
+      bg: "from-orange-600 via-amber-600 to-rose-700",
+      duration: 6000,
+      render: (t) => (
+        <div className="flex h-full flex-col justify-center gap-6">
+          <Step t={t} at={0}>
+            <Kicker>Je seizoen per maand</Kicker>
+          </Step>
+          <Step t={t} at={300}>
+            <MonthBars t={t} at={400} months={w.months} />
+          </Step>
+          <Step t={t} at={2400}>
+            <p className="text-3xl font-black leading-tight">In {w.busiestMonth!.month} ging je helemaal los:</p>
+          </Step>
+          <Step t={t} at={3200}>
+            <p className="text-5xl font-black text-amber-200">
+              <Count t={t} at={3200} to={w.busiestMonth!.games} ms={800} /> partijen
+            </p>
+          </Step>
+        </div>
+      ),
+    })
+  }
+
+  const tourStart = 900
+  const tourStep = 1300
   slides.push({
     key: "journey",
-    bg: "from-emerald-800 via-teal-700 to-cyan-600",
-    duration: 4000 + w.tournaments.length * 900,
-    render: (a) => (
-      <div className="flex h-full flex-col justify-center gap-5">
-        <Reveal active={a}>
-          <Kicker>Jouw seizoen, toernooi per toernooi</Kicker>
-          <h2 className="mt-2 text-4xl font-black">
-            {w.tournaments.length === 1 ? "1 toernooi" : `${w.tournaments.length} toernooien`}
+    bg: "from-emerald-900 via-teal-800 to-cyan-700",
+    duration: tourStart + w.tournaments.length * tourStep + 2500,
+    render: (t) => (
+      <div className="flex h-full flex-col justify-center gap-6">
+        <Step t={t} at={0}>
+          <Kicker>Je toernooien</Kicker>
+          <h2 className="mt-1 text-4xl font-black">
+            {w.tournaments.length === 1 ? "Eén toernooi" : `${w.tournaments.length} toernooien`}
           </h2>
-        </Reveal>
-        <div className="space-y-3">
-          {w.tournaments.map((t, i) => (
-            <Reveal key={t.tournamentId} active={a} delay={400 + i * 450}>
-              <div className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 backdrop-blur">
-                <span className="text-3xl">{CATEGORY_EMOJI[t.category]}</span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-black">{shortName(t)}</p>
-                  <p className="text-sm text-white/80">
-                    {fmtPoints(t.points)}/{t.games} punten
-                    {rankText(t) && <> · {rankText(t)}</>}
-                  </p>
+        </Step>
+        <div className="relative pl-9">
+          <div
+            className="absolute bottom-6 left-[13px] top-6 w-0.5 origin-top bg-white/30"
+            style={{ transform: `scaleY(${anim(t, tourStart - 300, w.tournaments.length * tourStep)})` }}
+          />
+          <div className="space-y-4">
+            {w.tournaments.map((tour, i) => {
+              const at = tourStart + i * tourStep
+              const { icon: I } = CATEGORY[tour.category]
+              return (
+                <div key={tour.tournamentId} className="relative">
+                  <div
+                    className="absolute -left-9 top-1/2 flex h-7 w-7 items-center justify-center rounded-full bg-white text-teal-900"
+                    style={{ transform: `translateY(-50%) scale(${anim(t, at, 400)})` }}
+                  >
+                    <I className="h-4 w-4" />
+                  </div>
+                  <Step t={t} at={at + 150}>
+                    <div className="flex items-center gap-3 rounded-2xl bg-white/10 py-2.5 pl-4 pr-2.5 backdrop-blur">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-lg font-black">{shortName(tour)}</p>
+                        <p className="text-sm text-white/80">
+                          {fmtPoints(tour.points)} op {tour.games}
+                          {tour.rank == null && !tour.finished && " · nog niet afgesloten"}
+                          {tour.rank != null && tour.players ? ` · ${tour.players} deelnemers` : ""}
+                        </p>
+                      </div>
+                      {tour.rank != null && (
+                        <div style={{ opacity: anim(t, at + 650, 300), transform: `scale(${0.3 + 0.7 * anim(t, at + 650, 450)})` }}>
+                          <RankBadge rank={tour.rank} shared={tour.shared} />
+                        </div>
+                      )}
+                    </div>
+                  </Step>
                 </div>
-                {medal(t.rank) && <span className="text-3xl">{medal(t.rank)}</span>}
-              </div>
-            </Reveal>
-          ))}
+              )
+            })}
+          </div>
         </div>
       </div>
     ),
   })
 
-  const whitePct = w.white.games ? Math.round((w.white.points / w.white.games) * 100) : null
-  const blackPct = w.black.games ? Math.round((w.black.points / w.black.games) * 100) : null
+  const whitePct = w.white.games ? (w.white.points / w.white.games) * 100 : null
+  const blackPct = w.black.games ? (w.black.points / w.black.games) * 100 : null
   slides.push({
     key: "score",
-    bg: "from-sky-800 via-blue-700 to-indigo-700",
-    duration: 6500,
-    render: (a) => (
+    bg: "from-sky-900 via-blue-800 to-indigo-800",
+    duration: 8000,
+    render: (t) => (
       <div className="flex h-full flex-col justify-center gap-6">
-        <Reveal active={a}>
-          <Kicker>Je scoorde</Kicker>
-          <p className="text-[6.5rem] font-black leading-none sm:text-[8rem]">
-            <CountUp to={w.totals.pct} active={a} suffix="%" />
+        <Step t={t} at={0}>
+          <Kicker>Je score over het hele seizoen</Kicker>
+        </Step>
+        <ResultDonut t={t} at={500} wins={w.totals.wins} draws={w.totals.draws} losses={w.totals.losses}>
+          <p className="text-5xl font-black">
+            <Count t={t} at={500} to={w.totals.pct} ms={2000} suffix="%" />
           </p>
-          <p className="text-xl font-semibold text-white/85">{fmtPoints(w.totals.points)} punten uit {w.totals.games} partijen</p>
-        </Reveal>
-        <div className="space-y-3">
-          {[
-            { label: "Winst", n: w.totals.wins, color: "bg-emerald-400" },
-            { label: "Remise", n: w.totals.draws, color: "bg-amber-300" },
-            { label: "Verlies", n: w.totals.losses, color: "bg-rose-400" },
-          ].map((row, i) => (
-            <Reveal key={row.label} active={a} delay={500 + i * 200}>
-              <div className="flex items-center gap-3">
-                <span className="w-20 font-bold">{row.label}</span>
-                <div className="h-7 flex-1 overflow-hidden rounded-full bg-white/15">
-                  <div
-                    className={`h-full rounded-full ${row.color} transition-all duration-1000 ease-out`}
-                    style={{ width: a ? `${(row.n / w.totals.games) * 100}%` : "0%", transitionDelay: `${700 + i * 200}ms` }}
-                  />
-                </div>
-                <span className="w-10 text-right text-xl font-black tabular-nums">{row.n}</span>
-              </div>
-            </Reveal>
+          <p className="text-sm font-bold text-white/75">{fmtPoints(w.totals.points)} punten</p>
+        </ResultDonut>
+        <Step t={t} at={2600} className="grid grid-cols-3 text-center">
+          {(
+            [
+              [w.totals.wins, "winst", RESULT_COLOR[1]],
+              [w.totals.draws, "remise", RESULT_COLOR[0.5]],
+              [w.totals.losses, "verlies", RESULT_COLOR[0]],
+            ] as const
+          ).map(([n, l, c]) => (
+            <div key={l}>
+              <p className="text-3xl font-black" style={{ color: c }}>
+                {n}
+              </p>
+              <p className="text-xs font-bold uppercase tracking-widest text-white/70">{l}</p>
+            </div>
           ))}
-        </div>
+        </Step>
         {whitePct != null && blackPct != null && (
-          <Reveal active={a} delay={1400}>
-            <div className="flex gap-3">
-              <div className="flex-1 rounded-2xl bg-white p-3 text-indigo-950">
-                <p className="text-xs font-bold uppercase tracking-widest opacity-60">Met wit</p>
-                <p className="text-3xl font-black">{whitePct}%</p>
-              </div>
-              <div className="flex-1 rounded-2xl bg-black/60 p-3">
-                <p className="text-xs font-bold uppercase tracking-widest opacity-60">Met zwart</p>
-                <p className="text-3xl font-black">{blackPct}%</p>
+          <Step t={t} at={4200} className="grid grid-cols-2 gap-3">
+            <div className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-indigo-950">
+              <Piece glyph="♙" className="text-5xl" />
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-widest opacity-60">Met wit</p>
+                <p className="text-2xl font-black">
+                  <Count t={t} at={4400} to={whitePct} ms={900} suffix="%" />
+                </p>
               </div>
             </div>
-          </Reveal>
+            <div className="flex items-center gap-3 rounded-2xl bg-black/50 px-4 py-3">
+              <Piece glyph="♟" className="text-5xl" />
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-widest opacity-60">Met zwart</p>
+                <p className="text-2xl font-black">
+                  <Count t={t} at={4400} to={blackPct} ms={900} suffix="%" />
+                </p>
+              </div>
+            </div>
+          </Step>
         )}
       </div>
     ),
@@ -258,59 +560,94 @@ function buildSlides(w: Wrapped, name: string, avatarUrl: string | null, seasonP
 
   if (w.bestWin) {
     const b = w.bestWin
+    const mine = b.myRating ?? 0
+    const theirs = b.opponentRating ?? 0
+    const top = Math.max(mine, theirs, 1)
+    const floor = Math.min(mine, theirs) * 0.8
+    const bar = (v: number) => ((v - floor) / (top - floor || 1)) * 100
     slides.push({
       key: "bestwin",
-      bg: "from-amber-600 via-orange-600 to-red-700",
-      duration: 6000,
-      render: (a) => (
+      bg: "from-amber-700 via-orange-700 to-red-800",
+      duration: 7500,
+      render: (t) => (
         <div className="flex h-full flex-col justify-center gap-6">
-          <Reveal active={a}>
-            <Kicker>Je mooiste scalp</Kicker>
-          </Reveal>
-          <Reveal active={a} delay={300}>
-            <p className="text-6xl">🗡️</p>
-            <p className="mt-3 text-5xl font-black leading-tight">{b.opponentName}</p>
-            {b.opponentRating && <p className="mt-2 text-2xl font-bold text-white/85">rating {b.opponentRating}</p>}
-          </Reveal>
-          <Reveal active={a} delay={900} className="space-y-2 text-lg font-semibold text-white/90">
-            {b.diff != null && b.diff > 0 && (
-              <p>
-                Dat is <b>{b.diff}</b> punten hoger dan jij. Respect.
-              </p>
-            )}
-            <p>
+          <Step t={t} at={0}>
+            <Kicker>Je mooiste overwinning</Kicker>
+          </Step>
+          <div style={{ opacity: anim(t, 500, 400), transform: `translateX(${-80 * (1 - anim(t, 500, 700))}px)` }}>
+            <Piece glyph="♞" className="text-[6rem] text-white drop-shadow-[0_6px_12px_rgba(0,0,0,0.35)]" />
+          </div>
+          <Step t={t} at={1300}>
+            <p className="text-lg font-semibold text-white/80">Je klopte</p>
+            <p className="text-5xl font-black leading-tight">{b.opponentName}</p>
+          </Step>
+          {mine > 0 && theirs > 0 && (
+            <Step t={t} at={2600} className="space-y-2">
+              {(
+                [
+                  ["Jij", mine, "bg-white/60"],
+                  [b.opponentName.split(" ")[0], theirs, "bg-white"],
+                ] as const
+              ).map(([l, v, c], i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <span className="w-20 truncate text-sm font-bold">{l}</span>
+                  <div className="h-6 flex-1 rounded-full bg-black/20">
+                    <div className={`h-full rounded-full ${c}`} style={{ width: `${bar(v) * anim(t, 2800 + i * 300, 900)}%` }} />
+                  </div>
+                  <span className="w-12 text-right font-black tabular-nums">{v}</span>
+                </div>
+              ))}
+            </Step>
+          )}
+          <Step t={t} at={4300}>
+            <p className="text-xl font-bold">
+              {b.diff != null && b.diff > 0 ? `${b.diff} punten sterker op papier. En toch won jij.` : "Een zege om in te kaderen."}
+            </p>
+            <p className="mt-1 text-sm font-semibold text-white/75">
               {shortName({ name: b.tournamentName, className: b.className })} · met {b.isWhite ? "wit" : "zwart"}
             </p>
-            {w.upsets > 1 && <p>En je deed dat nog {w.upsets - 1} keer tegen een veel sterkere speler.</p>}
-          </Reveal>
+          </Step>
         </div>
       ),
     })
   }
 
-  if (w.longestWinStreak >= 2 || w.longestUnbeatenStreak >= 3) {
+  if (w.longestWinStreak >= 2) {
+    const n = w.longestWinStreak
+    const shown = Math.min(n, 16)
     slides.push({
       key: "streak",
-      bg: "from-red-700 via-rose-700 to-pink-600",
-      duration: 5500,
-      render: (a) => (
+      bg: "from-rose-800 via-red-700 to-orange-600",
+      duration: 3000 + shown * 180 + 2000,
+      render: (t) => (
         <div className="flex h-full flex-col justify-center gap-6">
-          <Reveal active={a}>
-            <Kicker>Langste winstreeks</Kicker>
-          </Reveal>
-          <Reveal active={a} delay={200}>
-            <p className="text-[8rem] font-black leading-none">
-              <CountUp to={w.longestWinStreak} active={a} />
+          <Step t={t} at={0}>
+            <Kicker>Je langste winstreeks</Kicker>
+          </Step>
+          <div className="flex flex-wrap gap-2">
+            {Array.from({ length: shown }, (_, i) => {
+              const p = anim(t, 600 + i * 180, 300)
+              return (
+                <div
+                  key={i}
+                  className="h-9 w-9 rounded-md border-2 border-white/60"
+                  style={{ background: `rgba(52,211,153,${p})`, transform: `scale(${0.6 + 0.4 * p})` }}
+                />
+              )
+            })}
+          </div>
+          <Step t={t} at={700}>
+            <p className="text-[7rem] font-black leading-[0.85]">
+              <Count t={t} at={600} to={n} ms={shown * 180} />
             </p>
-            <p className="text-3xl leading-none">{"🔥".repeat(Math.min(w.longestWinStreak, 8))}</p>
-            <p className="mt-2 text-2xl font-black">{w.longestWinStreak === 1 ? "zege" : "zeges op rij"}</p>
-          </Reveal>
-          {w.longestUnbeatenStreak > w.longestWinStreak && (
-            <Reveal active={a} delay={1000}>
-              <p className="text-lg font-semibold text-white/90">
-                En <b>{w.longestUnbeatenStreak}</b> partijen op rij ongeslagen 🧱
+            <p className="text-3xl font-black">zeges op rij</p>
+          </Step>
+          {w.longestUnbeatenStreak > n && (
+            <Step t={t} at={1200 + shown * 180}>
+              <p className="text-lg font-semibold">
+                En <b>{w.longestUnbeatenStreak}</b> partijen op rij zonder verlies.
               </p>
-            </Reveal>
+            </Step>
           )}
         </div>
       ),
@@ -318,33 +655,46 @@ function buildSlides(w: Wrapped, name: string, avatarUrl: string | null, seasonP
   }
 
   const { mostPlayed, victim, nemesis } = w.opponents
-  if (mostPlayed || victim || nemesis) {
+  const rivals: Array<{ icon: Icon; label: string; o: WrappedOpponent; line: string }> = []
+  if (mostPlayed)
+    rivals.push({
+      icon: Handshake,
+      label: "Vaste sparringpartner",
+      o: mostPlayed,
+      line: `${mostPlayed.games} keer tegenover elkaar, ${fmtPoints(mostPlayed.points)}–${fmtPoints(mostPlayed.games - mostPlayed.points)}`,
+    })
+  if (victim && victim.id !== mostPlayed?.id) rivals.push({ icon: Target, label: "Favoriete slachtoffer", o: victim, line: `${victim.wins} keer van gewonnen` })
+  if (nemesis) rivals.push({ icon: Swords, label: "Aartsvijand", o: nemesis, line: `${nemesis.losses} keer van verloren. Revanche volgend seizoen?` })
+  if (rivals.length) {
     slides.push({
       key: "rivals",
-      bg: "from-slate-900 via-purple-900 to-violet-700",
-      duration: 7000,
-      render: (a) => (
+      bg: "from-slate-900 via-purple-900 to-violet-800",
+      duration: 1500 + rivals.length * 2300,
+      render: (t) => (
         <div className="flex h-full flex-col justify-center gap-4">
-          <Reveal active={a}>
-            <Kicker>Je tegenstanders</Kicker>
-            <h2 className="mt-2 text-4xl font-black">Vrienden & vijanden</h2>
-          </Reveal>
-          {mostPlayed && (
-            <OpponentCard
-              label="Vaste sparringpartner"
-              emoji="🤝"
-              o={mostPlayed}
-              line={`${mostPlayed.games} keer tegenover elkaar · ${fmtPoints(mostPlayed.points)}–${fmtPoints(mostPlayed.games - mostPlayed.points)}`}
-              active={a}
-              delay={400}
-            />
-          )}
-          {victim && victim.id !== mostPlayed?.id && (
-            <OpponentCard label="Favoriete slachtoffer" emoji="🎯" o={victim} line={`${victim.wins} keer van gewonnen`} active={a} delay={900} />
-          )}
-          {nemesis && (
-            <OpponentCard label="Aartsvijand" emoji="😈" o={nemesis} line={`${nemesis.losses} keer van verloren. Wraak volgend seizoen?`} active={a} delay={1400} />
-          )}
+          <Step t={t} at={0}>
+            <Kicker>Vrienden en vijanden</Kicker>
+          </Step>
+          {rivals.map((r, i) => {
+            const at = 700 + i * 2300
+            const I = r.icon
+            return (
+              <Step key={r.label} t={t} at={at}>
+                <div className="flex items-center gap-4 rounded-2xl bg-white/10 p-4 backdrop-blur">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-violet-900">
+                    <I className="h-6 w-6" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-white/60">{r.label}</p>
+                    <p className="truncate text-xl font-black">{r.o.name}</p>
+                    <p className="text-sm text-white/80" style={{ opacity: anim(t, at + 700, 400) }}>
+                      {r.line}
+                    </p>
+                  </div>
+                </div>
+              </Step>
+            )
+          })}
         </div>
       ),
     })
@@ -354,50 +704,60 @@ function buildSlides(w: Wrapped, name: string, avatarUrl: string | null, seasonP
     const up = (w.elio.delta ?? 0) >= 0
     slides.push({
       key: "rating",
-      bg: up ? "from-emerald-700 via-green-600 to-lime-500" : "from-blue-900 via-indigo-800 to-slate-700",
-      duration: 6500,
-      render: (a) => (
-        <div className="flex h-full flex-col justify-center gap-6">
-          <Reveal active={a}>
+      bg: up ? "from-emerald-800 via-green-700 to-teal-600" : "from-blue-950 via-indigo-900 to-slate-700",
+      duration: 8000,
+      render: (t) => (
+        <div className="flex h-full flex-col justify-center gap-5">
+          <Step t={t} at={0}>
             <Kicker>Je rating</Kicker>
-          </Reveal>
-          {w.elio.delta != null && (
-            <Reveal active={a} delay={200}>
-              <p className="text-[6rem] font-black leading-none">
-                {w.elio.delta > 0 ? "+" : w.elio.delta < 0 ? "−" : "±"}
-                <CountUp to={Math.abs(w.elio.delta)} active={a} />
-              </p>
-              <p className="text-2xl font-bold">
-                ELIO {w.elio.start} → {w.elio.end}
-              </p>
-              <Sparkline points={w.elio.history.map((p) => p.rating)} active={a} />
-            </Reveal>
-          )}
-          {w.elio.delta == null && w.elio.end != null && (
-            <Reveal active={a} delay={200}>
-              <p className="text-2xl font-bold text-white/85">Je ELIO</p>
-              <p className="text-[6rem] font-black leading-none">
-                <CountUp to={w.elio.end} active={a} />
-              </p>
-            </Reveal>
-          )}
-          <Reveal active={a} delay={1100} className="flex flex-wrap gap-3">
-            {w.blitz.delta != null && (
-              <div className="rounded-2xl bg-white/15 px-4 py-3">
-                <p className="text-xs font-bold uppercase tracking-widest text-white/70">Blitz-ELIO</p>
-                <p className="text-2xl font-black">
-                  {w.blitz.delta > 0 ? "+" : ""}
-                  {w.blitz.delta} <span className="text-base font-bold text-white/75">→ {w.blitz.end}</span>
+          </Step>
+          {w.elio.delta != null ? (
+            <>
+              <Step t={t} at={400}>
+                <p className="text-lg font-bold text-white/80">ELIO {w.elio.start} bij de start</p>
+              </Step>
+              <Step t={t} at={800}>
+                <RatingChart t={t} at={900} points={w.elio.history.map((p) => p.rating)} />
+              </Step>
+              <Step t={t} at={2600}>
+                <p className="text-[5.5rem] font-black leading-none">
+                  {w.elio.delta > 0 ? "+" : w.elio.delta < 0 ? "−" : "±"}
+                  <Count t={t} at={2600} to={Math.abs(w.elio.delta)} ms={900} />
                 </p>
-              </div>
+                <p className="text-xl font-bold">en je eindigde op {w.elio.end}</p>
+              </Step>
+            </>
+          ) : (
+            w.elio.end != null && (
+              <Step t={t} at={400}>
+                <p className="text-lg font-bold text-white/80">Je ELIO</p>
+                <p className="text-[6rem] font-black leading-none">
+                  <Count t={t} at={500} to={w.elio.end} ms={1500} />
+                </p>
+              </Step>
+            )
+          )}
+          <div className="flex flex-wrap gap-3">
+            {w.blitz.delta != null && (
+              <Step t={t} at={4300}>
+                <div className="rounded-2xl bg-white/15 px-4 py-3">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-white/70">Blitz-ELIO</p>
+                  <p className="text-2xl font-black">
+                    {w.blitz.delta > 0 ? "+" : ""}
+                    {w.blitz.delta} <span className="text-base font-bold text-white/75">naar {w.blitz.end}</span>
+                  </p>
+                </div>
+              </Step>
             )}
             {w.performance != null && (
-              <div className="rounded-2xl bg-white/15 px-4 py-3">
-                <p className="text-xs font-bold uppercase tracking-widest text-white/70">Prestatierating</p>
-                <p className="text-2xl font-black">{w.performance}</p>
-              </div>
+              <Step t={t} at={5000}>
+                <div className="rounded-2xl bg-white/15 px-4 py-3">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-white/70">Prestatierating</p>
+                  <p className="text-2xl font-black">{w.performance}</p>
+                </div>
+              </Step>
             )}
-          </Reveal>
+          </div>
         </div>
       ),
     })
@@ -405,23 +765,20 @@ function buildSlides(w: Wrapped, name: string, avatarUrl: string | null, seasonP
 
   slides.push({
     key: "persona",
-    bg: "from-fuchsia-800 via-purple-700 to-indigo-800",
-    duration: 6000,
-    render: (a) => (
+    bg: "from-fuchsia-900 via-purple-800 to-indigo-900",
+    duration: 6500,
+    render: (t) => (
       <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
-        <Reveal active={a}>
-          <Kicker>{firstName}, jij bent…</Kicker>
-        </Reveal>
-        <div
-          className={`text-[8rem] leading-none transition-all duration-700 ${a ? "scale-100 rotate-0 opacity-100" : "scale-50 -rotate-12 opacity-0"}`}
-          style={{ transitionDelay: a ? "600ms" : "0ms" }}
-        >
-          {w.persona.emoji}
-        </div>
-        <Reveal active={a} delay={1100}>
+        <Step t={t} at={0}>
+          <Kicker>{firstName}, dit seizoen was jij</Kicker>
+        </Step>
+        <PersonaBadge t={t} at={1000} icon={PERSONA_ICON[w.persona.icon]} />
+        <Step t={t} at={2200}>
           <h2 className="text-5xl font-black">{w.persona.title}</h2>
-          <p className="mx-auto mt-3 max-w-sm text-lg font-semibold text-white/85">{w.persona.description}</p>
-        </Reveal>
+        </Step>
+        <Step t={t} at={3000}>
+          <p className="mx-auto max-w-sm text-lg font-semibold text-white/85">{w.persona.description}</p>
+        </Step>
       </div>
     ),
   })
@@ -429,29 +786,28 @@ function buildSlides(w: Wrapped, name: string, avatarUrl: string | null, seasonP
   return slides
 }
 
-function SummarySlide({ w, name, profileHref, active, onRestart }: { w: Wrapped; name: string; profileHref: string; active: boolean; onRestart: () => void }) {
+/** Laatste slide: de samenvatting, met een knop om ze als afbeelding te downloaden. */
+function SummarySlide({ t, w, name, onRestart }: { t: number; w: Wrapped; name: string; onRestart: () => void }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
+  const PersonaI = PERSONA_ICON[w.persona.icon]
 
-  const share = async (download: boolean) => {
+  const download = async () => {
     setBusy(true)
     setMessage(null)
     try {
       const blob = await renderShareCard(w, name)
-      const file = new File([blob], `kskcolle-wrapped-${w.label}.png`, { type: "image/png" })
-      if (!download && typeof navigator !== "undefined" && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: `Mijn KSK Colle Wrapped ${w.label}` })
-      } else {
-        const url = URL.createObjectURL(blob)
-        const a = document.createElement("a")
-        a.href = url
-        a.download = file.name
-        a.click()
-        setTimeout(() => URL.revokeObjectURL(url), 1000)
-        setMessage("Afbeelding gedownload")
-      }
-    } catch (e) {
-      if ((e as Error)?.name !== "AbortError") setMessage("Delen lukte niet, probeer downloaden")
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = url
+      a.download = `kskcolle-wrapped-${w.label}.png`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 2000)
+      setMessage("Gedownload. Deel hem gerust!")
+    } catch {
+      setMessage("Downloaden lukte niet, probeer opnieuw.")
     } finally {
       setBusy(false)
     }
@@ -459,158 +815,154 @@ function SummarySlide({ w, name, profileHref, active, onRestart }: { w: Wrapped;
 
   return (
     <div className="flex h-full flex-col justify-center gap-4">
-      <Reveal active={active}>
-        <Kicker>KSK Colle Wrapped · {w.label}</Kicker>
-        <h2 className="mt-1 text-3xl font-black">{name}</h2>
-        <p className="text-lg font-bold text-amber-200">
-          {w.persona.emoji} {w.persona.title}
-        </p>
-      </Reveal>
-      <Reveal active={active} delay={200} className="grid grid-cols-2 gap-2">
-        {[
-          [String(w.totals.games), "partijen"],
-          [`${Math.round(w.totals.pct)}%`, "score"],
-          [`${w.totals.wins}/${w.totals.draws}/${w.totals.losses}`, "W / R / V"],
-          [String(w.longestWinStreak), "zeges op rij"],
-        ].map(([v, l]) => (
-          <div key={l} className="rounded-2xl bg-white/10 p-3">
-            <p className="text-3xl font-black tabular-nums">{v}</p>
-            <p className="text-xs font-bold uppercase tracking-widest text-white/70">{l}</p>
+      <Step t={t} at={0}>
+        <Kicker>Jouw seizoen in één beeld</Kicker>
+      </Step>
+      <Step t={t} at={300}>
+        <div className="rounded-3xl bg-white/10 p-5 ring-1 ring-white/20 backdrop-blur">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-pink-200">KSK Colle Wrapped · {w.label}</p>
+          <p className="mt-1 text-2xl font-black">{name}</p>
+          <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-bold text-amber-200">
+            <PersonaI className="h-4 w-4" /> {w.persona.title}
+          </p>
+          <div className="mt-4 grid grid-cols-4 gap-2 text-center">
+            {[
+              [String(w.totals.games), "partijen"],
+              [`${Math.round(w.totals.pct)}%`, "score"],
+              [String(w.totals.wins), "zeges"],
+              [String(w.longestWinStreak), "op rij"],
+            ].map(([v, l]) => (
+              <div key={l} className="rounded-xl bg-white/10 py-2">
+                <p className="text-xl font-black tabular-nums">{v}</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-white/65">{l}</p>
+              </div>
+            ))}
           </div>
-        ))}
-      </Reveal>
-      <Reveal active={active} delay={400} className="space-y-1 text-sm font-semibold text-white/90">
-        {w.bestWin && <p>🗡️ Beste zege: {w.bestWin.opponentName}{w.bestWin.opponentRating ? ` (${w.bestWin.opponentRating})` : ""}</p>}
-        {w.elio.delta != null && w.elio.delta !== 0 && (
-          <p>
-            📈 ELIO {w.elio.delta > 0 ? "+" : ""}
-            {w.elio.delta} → {w.elio.end}
-          </p>
-        )}
-        {w.tournaments.map((t) => (
-          <p key={t.tournamentId}>
-            {medal(t.rank) ?? CATEGORY_EMOJI[t.category]} {shortName(t)}: {fmtPoints(t.points)}/{t.games}
-            {t.rank != null && ` · ${t.shared ? "gedeeld " : ""}${t.rank}e`}
-          </p>
-        ))}
-      </Reveal>
-      <Reveal active={active} delay={600} className="flex flex-wrap gap-2 pt-2">
+          <div className="mt-3 flex flex-wrap gap-[3px]">
+            {w.games.map((g, i) => (
+              <span key={i} className="h-2.5 w-2.5 rounded-[2px]" style={{ background: RESULT_COLOR[g.score as 1 | 0.5 | 0] }} />
+            ))}
+          </div>
+          <div className="mt-3 space-y-1 text-sm font-semibold text-white/90">
+            {w.tournaments.map((tour) => (
+              <p key={tour.tournamentId} className="flex justify-between gap-2">
+                <span className="truncate">{shortName(tour)}</span>
+                <span className="shrink-0 tabular-nums text-white/75">
+                  {fmtPoints(tour.points)}/{tour.games}
+                  {tour.rank != null && ` · ${tour.rank}e`}
+                </span>
+              </p>
+            ))}
+            {w.bestWin && (
+              <p className="flex justify-between gap-2 pt-1">
+                <span className="truncate">Beste zege: {w.bestWin.opponentName}</span>
+                <span className="shrink-0 tabular-nums text-white/75">{w.bestWin.opponentRating ?? ""}</span>
+              </p>
+            )}
+            {w.elio.delta != null && w.elio.delta !== 0 && (
+              <p className="flex justify-between gap-2">
+                <span>ELIO</span>
+                <span className="tabular-nums text-white/75">
+                  {w.elio.delta > 0 ? "+" : ""}
+                  {w.elio.delta} → {w.elio.end}
+                </span>
+              </p>
+            )}
+          </div>
+        </div>
+      </Step>
+      <Step t={t} at={900} className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           disabled={busy}
-          onClick={(e) => {
-            e.stopPropagation()
-            share(false)
-          }}
-          className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 font-black text-violet-900 shadow-lg transition hover:scale-105 disabled:opacity-60"
+          onClick={download}
+          className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-black text-violet-900 shadow-lg transition hover:scale-105 disabled:opacity-60"
         >
-          <Share2 className="h-4 w-4" /> Delen
+          <Download className="h-4 w-4" /> {busy ? "Bezig…" : "Deel je Wrapped"}
         </button>
         <button
           type="button"
-          disabled={busy}
-          onClick={(e) => {
-            e.stopPropagation()
-            share(true)
-          }}
-          className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2.5 font-bold transition hover:bg-white/25 disabled:opacity-60"
-        >
-          <Download className="h-4 w-4" /> Afbeelding
-        </button>
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation()
-            onRestart()
-          }}
-          className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2.5 font-bold transition hover:bg-white/25"
+          onClick={onRestart}
+          className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-3 font-bold transition hover:bg-white/25"
         >
           <RotateCcw className="h-4 w-4" /> Opnieuw
         </button>
-      </Reveal>
-      {message && <p className="text-sm font-semibold text-white/80">{message}</p>}
-      <Reveal active={active} delay={700}>
-        <Link href={profileHref} onClick={(e) => e.stopPropagation()} className="text-sm font-semibold text-white/75 underline underline-offset-4 hover:text-white">
-          Naar het profiel
-        </Link>
-      </Reveal>
+      </Step>
+      {message && <p className="text-sm font-semibold text-white/85">{message}</p>}
     </div>
   )
 }
 
 /**
- * Wrapped als "story" (zoals Spotify Wrapped): schermvullende slides met voortgangsbalkjes.
- * Tik rechts = volgende, links = vorige, ingedrukt houden = pauze. Pijltjestoetsen en spatie werken ook.
+ * Wrapped als story: schermvullende slides met voortgangsbalkjes. Rechts tikken = verder,
+ * links = terug, ingedrukt houden = pauze. Pijltjestoetsen, spatie en Escape werken ook.
  */
 export default function WrappedStory({
   wrapped,
   name,
-  avatarUrl,
-  profileHref,
+  closeHref,
   seasonPicker,
 }: {
   wrapped: Wrapped
   name: string
-  avatarUrl: string | null
-  profileHref: string
+  closeHref: string
   seasonPicker: ReactNode
 }) {
-  const slides = useMemo(() => {
-    const base = buildSlides(wrapped, name, avatarUrl, seasonPicker)
-    return [
-      ...base,
-      {
-        key: "summary",
-        bg: "from-indigo-950 via-violet-900 to-pink-700",
-        duration: 0,
-        render: () => null,
-      },
-    ]
-  }, [wrapped, name, avatarUrl, seasonPicker])
+  const firstName = name.split(" ")[0]
+  const slides = useMemo<Slide[]>(
+    () => [
+      ...buildSlides(wrapped, firstName, seasonPicker),
+      { key: "summary", bg: "from-indigo-950 via-violet-900 to-pink-800", duration: 2500, render: () => null },
+    ],
+    [wrapped, firstName, seasonPicker],
+  )
 
   const [index, setIndex] = useState(0)
-  const [progress, setProgress] = useState(0)
+  const [elapsed, setElapsed] = useState(0)
   const [paused, setPaused] = useState(false)
   const [held, setHeld] = useState(false)
   const pressStart = useRef(0)
   const isLast = index === slides.length - 1
+  const duration = slides[index].duration
 
-  // Nieuw seizoen gekozen: terug naar het begin
   useEffect(() => {
     setIndex(0)
-    setProgress(0)
+    setElapsed(0)
   }, [wrapped.season])
 
   const go = useCallback(
     (delta: number) => {
       setIndex((i) => Math.max(0, Math.min(slides.length - 1, i + delta)))
-      setProgress(0)
+      setElapsed(0)
     },
     [slides.length],
   )
 
-  // Automatisch verder na de duur van de slide (pauzeren behoudt de voortgang)
-  const progressRef = useRef(0)
-  progressRef.current = progress
+  // Klok van de huidige slide; op het einde naar de volgende (de samenvatting blijft staan)
+  const elapsedRef = useRef(0)
+  elapsedRef.current = elapsed
   useEffect(() => {
-    if (isLast || paused || held) return
-    const duration = slides[index].duration
-    let elapsed = progressRef.current * duration
-    let raf = 0
+    if (paused || held) return
+    let e = elapsedRef.current
     let last = performance.now()
+    let raf = 0
     const tick = (now: number) => {
-      elapsed += now - last
+      e += now - last
       last = now
-      if (elapsed >= duration) {
+      if (e >= duration) {
+        if (isLast) {
+          setElapsed(duration)
+          return
+        }
         go(1)
         return
       }
-      setProgress(elapsed / duration)
+      setElapsed(e)
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [index, isLast, paused, held, slides, go])
+  }, [index, duration, isLast, paused, held, go])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -619,13 +971,12 @@ export default function WrappedStory({
       else if (e.key === " ") {
         e.preventDefault()
         setPaused((p) => !p)
-      }
+      } else if (e.key === "Escape") window.location.assign(closeHref)
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [go])
+  }, [go, closeHref])
 
-  // Achterliggende pagina niet laten scrollen
   useEffect(() => {
     const prev = document.body.style.overflow
     document.body.style.overflow = "hidden"
@@ -635,47 +986,44 @@ export default function WrappedStory({
   }, [])
 
   const slide = slides[index]
+  const isInteractive = (el: EventTarget) => !!(el as HTMLElement).closest("button, a, select")
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black text-white">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-neutral-950 text-white">
       <div
-        className={`relative h-full w-full select-none overflow-hidden bg-gradient-to-br ${slide.bg} transition-[background] duration-700 sm:h-[min(92vh,860px)] sm:w-[min(92vw,480px)] sm:rounded-3xl sm:shadow-2xl`}
+        className={`relative h-full w-full touch-manipulation select-none overflow-hidden bg-gradient-to-br ${slide.bg} sm:h-[min(92vh,860px)] sm:w-[min(92vw,480px)] sm:rounded-3xl sm:shadow-2xl`}
         onPointerDown={(e) => {
-          if ((e.target as HTMLElement).closest("button, a, select")) return
+          if (isInteractive(e.target)) return
           pressStart.current = Date.now()
           setHeld(true)
         }}
         onPointerUp={(e) => {
           setHeld(false)
-          if ((e.target as HTMLElement).closest("button, a, select")) return
-          if (Date.now() - pressStart.current > 300) return // ingedrukt gehouden = pauze, geen tik
+          if (isInteractive(e.target) || isLast) return
+          if (Date.now() - pressStart.current > 300) return
           const rect = e.currentTarget.getBoundingClientRect()
           go(e.clientX - rect.left < rect.width / 3 ? -1 : 1)
         }}
         onPointerLeave={() => setHeld(false)}
       >
-        {/* Schaakbordpatroon op de achtergrond */}
         <div
-          className="pointer-events-none absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage:
-              "conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0)",
-            backgroundSize: "64px 64px",
-          }}
+          className="pointer-events-none absolute inset-0 opacity-[0.05]"
+          style={{ backgroundImage: "conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0)", backgroundSize: "56px 56px" }}
         />
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-black/20 blur-3xl" />
 
-        {/* Voortgangsbalkjes */}
         <div className="absolute inset-x-0 top-0 z-10 flex gap-1 px-3 pt-3">
           {slides.map((s, i) => (
             <div key={s.key} className="h-1 flex-1 overflow-hidden rounded-full bg-white/30">
               <div
                 className="h-full rounded-full bg-white"
-                style={{ width: i < index ? "100%" : i === index ? `${isLast ? 100 : progress * 100}%` : "0%" }}
+                style={{ width: i < index ? "100%" : i === index ? `${Math.min(1, elapsed / s.duration) * 100}%` : "0%" }}
               />
             </div>
           ))}
         </div>
-        <div className="absolute right-2 top-6 z-10 flex gap-1">
+        <div className="absolute right-2 top-5 z-10 flex gap-1">
           {!isLast && (
             <button
               type="button"
@@ -686,27 +1034,15 @@ export default function WrappedStory({
               {paused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
             </button>
           )}
-          <Link href={profileHref} className="rounded-full p-2 text-white/80 hover:bg-white/10 hover:text-white" aria-label="Sluiten">
+          <Link href={closeHref} className="rounded-full p-2 text-white/80 hover:bg-white/10 hover:text-white" aria-label="Sluiten">
             <X className="h-5 w-5" />
           </Link>
         </div>
 
-        {/* Slides: allemaal gerenderd zodat de in-animaties opnieuw spelen bij terugkeren */}
-        {slides.map((s, i) => (
-          <div
-            key={s.key}
-            className={`absolute inset-0 overflow-y-auto px-7 pb-10 pt-16 transition-opacity duration-500 ${i === index ? "opacity-100" : "pointer-events-none opacity-0"}`}
-            aria-hidden={i !== index}
-          >
-            {s.key === "summary" ? (
-              <SummarySlide w={wrapped} name={name} profileHref={profileHref} active={i === index} onRestart={() => go(-slides.length)} />
-            ) : (
-              s.render(i === index)
-            )}
-          </div>
-        ))}
+        <div key={slide.key} className="absolute inset-0 overflow-y-auto px-7 pb-10 pt-16 animate-in fade-in duration-500">
+          {isLast ? <SummarySlide t={elapsed} w={wrapped} name={name} onRestart={() => go(-slides.length)} /> : slide.render(elapsed)}
+        </div>
 
-        {/* Pijlen voor desktop */}
         <button
           type="button"
           onClick={() => go(-1)}

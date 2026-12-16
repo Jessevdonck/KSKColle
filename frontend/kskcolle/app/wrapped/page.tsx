@@ -1,10 +1,15 @@
-import WrappedLanding from "./components/WrappedLanding"
+import { Suspense } from "react"
+import WrappedPlayer from "./components/WrappedPlayer"
 
 export const metadata = {
-  title: "KSK Colle Wrapped",
-  description: "Jouw schaakseizoen bij KSK Colle in één story: partijen, score, beste zege, rivalen en rating.",
+  title: "Jouw Wrapped | KSK Colle",
+  description: "Jouw schaakseizoen bij KSK Colle in één story.",
 }
 
 export default function WrappedPage() {
-  return <WrappedLanding />
+  return (
+    <Suspense fallback={null}>
+      <WrappedPlayer />
+    </Suspense>
+  )
 }
