@@ -5,7 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { format } from "date-fns"
 import { nl } from "date-fns/locale"
-import { ArrowRight, Calendar, ChevronLeft, ChevronRight, Puzzle, User } from "lucide-react"
+import { ArrowRight, Calendar, ChevronLeft, ChevronRight, Heart, Puzzle, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { getRecentArticles } from "../api/index"
 import { Article, articleThumbnailUrl } from "../../data/article"
@@ -227,6 +227,16 @@ function ArticleCard({ article }: { article: Article }) {
           />
         ) : (
           <Image src="/images/logo.png" alt="" fill className="object-contain p-8 opacity-40" sizes="300px" unoptimized />
+        )}
+        {typeof article.like_count === "number" && (
+          <span
+            className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-xs font-semibold text-white backdrop-blur-sm"
+            title={`${article.like_count} keer 'vind ik leuk'`}
+            aria-label={`${article.like_count} likes`}
+          >
+            <Heart className={`h-3 w-3 ${article.like_count > 0 ? "fill-rose-500 text-rose-500" : "text-white/80"}`} />
+            <span className="tabular-nums">{article.like_count}</span>
+          </span>
         )}
       </div>
       <div className="flex flex-1 flex-col p-3.5">
