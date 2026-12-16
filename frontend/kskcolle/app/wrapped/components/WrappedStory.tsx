@@ -1116,7 +1116,7 @@ export default function WrappedStory({
           type="button"
           onClick={() => go(-1)}
           disabled={index === 0}
-          className="absolute left-1 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/20 p-1.5 text-white/80 hover:bg-black/40 disabled:opacity-0"
+          className="absolute left-1 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-black/20 p-1.5 text-white/80 hover:bg-black/40 disabled:opacity-0 sm:block"
           aria-label="Vorige"
         >
           <ChevronLeft className="h-5 w-5" />
@@ -1125,7 +1125,7 @@ export default function WrappedStory({
           type="button"
           onClick={() => go(1)}
           disabled={isLast}
-          className="absolute right-1 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/20 p-1.5 text-white/80 hover:bg-black/40 disabled:opacity-0"
+          className="absolute right-1 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-black/20 p-1.5 text-white/80 hover:bg-black/40 disabled:opacity-0 sm:block"
           aria-label="Volgende"
         >
           <ChevronRight className="h-5 w-5" />
