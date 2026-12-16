@@ -171,6 +171,8 @@ export default function TournamentDetails({ tournamentId: tournamentIdProp }: { 
     () => (series ? buildEditions(allTournamentsForClasses, series.key) : []),
     [series, allTournamentsForClasses],
   )
+  // Zelfde breedte als de inhoud (rondes, stand, kruistabel), zodat kop en tabs mooi uitlijnen
+  const contentWidth = isLentecompetitie ? "max-w-4xl mx-auto px-2" : "max-w-7xl mx-auto px-0 sm:px-2"
   const showSeries = Boolean(series && tournament && !tournament.is_youth && editions.length > 0)
 
   // Reset state when switching classes
@@ -401,7 +403,7 @@ export default function TournamentDetails({ tournamentId: tournamentIdProp }: { 
       {/* Header */}
       <div className="">
         <div className="max-w-[90rem] mx-auto px-3 sm:px-8 lg:px-12 py-3">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className={`flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 ${contentWidth}`}>
             <div className="flex items-center gap-2">
               <div className="shrink-0">
                 <Trophy className="h-5 w-5 text-mainAccent" />
@@ -474,8 +476,8 @@ export default function TournamentDetails({ tournamentId: tournamentIdProp }: { 
       {/* Class Tabs - Only show if tournament has multiple classes */}
       {hasMultipleClasses && (
         <div className="bg-surface border-b border-neutral-200">
-          <div className={isLentecompetitie ? "max-w-4xl mx-auto px-2" : "max-w-[90rem] mx-auto px-3 sm:px-8 lg:px-12"}>
-            <div className="flex gap-2 overflow-x-auto py-2">
+          <div className="max-w-[90rem] mx-auto px-3 sm:px-8 lg:px-12">
+            <div className={`flex gap-2 overflow-x-auto py-2 ${contentWidth}`}>
               {tournamentClasses.map((tournamentClass, index) => (
                 <React.Fragment key={tournamentClass.tournament_id}>
                   <button
@@ -514,7 +516,7 @@ export default function TournamentDetails({ tournamentId: tournamentIdProp }: { 
       {showTabs && (
         <div className="hidden xl:block bg-surface border-b border-neutral-200">
           <div className="max-w-[90rem] mx-auto px-3 sm:px-8 lg:px-12">
-            <div className="flex gap-2">
+            <div className={`flex gap-2 ${contentWidth}`}>
               <button
                 onClick={() => setActiveTab('rounds')}
                 className={`px-4 py-3 text-sm font-semibold transition-colors border-b-2 ${
