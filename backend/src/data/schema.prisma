@@ -36,6 +36,8 @@ model User {
   jeugd_stap         Int?             @db.TinyInt
   overleden          Boolean          @default(false)
   overlijdensjaar    Int?
+  /// Startjaar van het laatste seizoen waarvan de speler de Wrapped-melding zag of wegklikte
+  wrapped_gezien     Int?
   fide_id            Int?            @unique
   lid_sinds          DateTime
   password_hash      String          @db.VarChar(255)

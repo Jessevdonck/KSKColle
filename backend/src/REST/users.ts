@@ -514,6 +514,28 @@ removeUser.validationScheme = {
   },
 };
 
+/** Laatste seizoen (startjaar) waarvan de ingelogde speler de Wrapped-melding zag */
+const getWrappedSeen = async (ctx: KoaContext<{ season: number | null }>) => {
+  const rows = await prisma.$queryRaw<Array<{ wrapped_gezien: number | null }>>`
+    SELECT wrapped_gezien FROM \`User\` WHERE user_id = ${ctx.state.session.userId}`;
+  ctx.body = { season: rows[0]?.wrapped_gezien != null ? Number(rows[0].wrapped_gezien) : null };
+};
+getWrappedSeen.validationScheme = null;
+
+/** Markeer de Wrapped-melding van een seizoen als gezien (nooit terug naar een ouder seizoen) */
+const setWrappedSeen = async (ctx: KoaContext<{ season: number }, unknown, { season: number }>) => {
+  const { season } = ctx.request.body;
+  await prisma.$executeRaw`
+    UPDATE \`User\` SET wrapped_gezien = ${season}
+    WHERE user_id = ${ctx.state.session.userId} AND (wrapped_gezien IS NULL OR wrapped_gezien < ${season})`;
+  ctx.body = { season };
+};
+setWrappedSeen.validationScheme = {
+  body: {
+    season: Joi.number().integer().min(2000).max(2100).required(),
+  },
+};
+
 const checkUserId = (ctx: KoaContext<unknown, GetUserRequest>, next: Next) => {
   if (!ctx.state.session) {
     return ctx.throw(401, 'You need to be authenticated', { code: 'UNAUTHORIZED' });
@@ -550,6 +572,8 @@ export default (parent: Router<ChessAppState, ChessAppContext>) => {
   router.post('/', requireAuthentication, makeRequireRole('admin'), authDelay, validate(registerUser.validationScheme), registerUser);
   router.get('/by-name', requireAuthentication, validate(getUserByNaam.validationScheme), getUserByNaam);
   router.get('/by-name/public', validate(getPublicUserByNaam.validationScheme), getPublicUserByNaam);
+  router.get('/me/wrapped', requireAuthentication, validate(getWrappedSeen.validationScheme), getWrappedSeen);
+  router.put('/me/wrapped', requireAuthentication, validate(setWrappedSeen.validationScheme), setWrappedSeen);
   router.get('/:id', requireAuthentication, validate(getUserById.validationScheme), checkUserId, getUserById);
   router.put('/:id', requireAuthentication, makeRequireRole('admin'), validate(updateUser.validationScheme), checkUserIdAdmin, updateUser);
   router.put('/:id/password', requireAuthentication, validate(updatePassword.validationScheme), checkUserId, updatePassword);

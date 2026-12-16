@@ -13,6 +13,7 @@ const KOLOMMEN: Array<{ tabel: string; kolom: string; definitie: string }> = [
   { tabel: 'User', kolom: 'overlijdensjaar', definitie: 'INT NULL' },
   { tabel: 'User', kolom: 'jeugd_stap', definitie: 'TINYINT NULL' },
   { tabel: 'Notification', kolom: 'link', definitie: 'VARCHAR(255) NULL' },
+  { tabel: 'User', kolom: 'wrapped_gezien', definitie: 'INT NULL' },
 ];
 
 export async function ensureColumns(prisma: PrismaClient): Promise<void> {

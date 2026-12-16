@@ -7,11 +7,12 @@ import { X } from "lucide-react"
 import { useAuth } from "../contexts/auth"
 import ChessKing, { KING_NAME } from "@/app/wrapped/components/ChessKing"
 import { seasonLabel, seasonStartYear, seasonsWithGames } from "@/lib/wrapped"
-import { fetchWrappedGames, wrappedGamesKey, wrappedSeenKey } from "@/lib/wrappedData"
+import { fetchWrappedGames, fetchWrappedSeenSeason, markWrappedSeen, wrappedGamesKey, wrappedSeenKey } from "@/lib/wrappedData"
 
 /**
  * Eenmalige melding voor ingelogde leden: hun Wrapped van het afgelopen seizoen staat klaar.
  * Verschijnt enkel als ze in dat seizoen partijen speelden, en nooit meer na "Bekijken" of het kruisje.
+ * Dat "gezien" staat op de server (per account, op elk toestel); localStorage is enkel een snelle extra.
  */
 export default function WrappedAnnouncement() {
   const { user } = useAuth()
@@ -23,10 +24,29 @@ export default function WrappedAnnouncement() {
 
   useEffect(() => {
     if (!userId) return
+    let cancelled = false
+    let local = false
     try {
-      setSeen(localStorage.getItem(wrappedSeenKey(userId, season)) === "1")
+      local = localStorage.getItem(wrappedSeenKey(userId, season)) === "1"
     } catch {
+      /* geen localStorage: enkel de server beslist */
+    }
+    if (local) {
+      // Al gezien op dit toestel; zorg dat de server het ook weet (bv. van voor deze functie bestond)
       setSeen(true)
+      markWrappedSeen(season)
+      return
+    }
+    fetchWrappedSeenSeason()
+      .then((seenSeason) => {
+        if (!cancelled) setSeen(seenSeason != null && seenSeason >= season)
+      })
+      .catch(() => {
+        // Server onbereikbaar: liever geen melding dan er telkens een
+        if (!cancelled) setSeen(true)
+      })
+    return () => {
+      cancelled = true
     }
   }, [userId, season])
 
@@ -42,8 +62,9 @@ export default function WrappedAnnouncement() {
       try {
         localStorage.setItem(wrappedSeenKey(userId, season), "1")
       } catch {
-        /* privémodus: dan zie je hem gewoon opnieuw */
+        /* privémodus: de server onthoudt het wel */
       }
+      markWrappedSeen(season)
     }
     setSeen(true)
   }
