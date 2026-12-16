@@ -146,9 +146,102 @@ function ErelijstSection({ title, children }: { title: ReactNode; children: Reac
   )
 }
 
-/** Lijst van gegroepeerde secties, met consistente verticale spacing. */
-function ErelijstSectionList({ children }: { children: ReactNode }) {
-  return <div className="space-y-2">{children}</div>
+// ---------------------------------------------------------------------------
+// Clubkampioenschap (klasses): één tabel met alle jaren en klassen
+// ---------------------------------------------------------------------------
+
+const KLASSE_LABELS = ['1ste Klasse', '2de Klasse', '3de Klasse', '4de Klasse', '5de Klasse']
+
+/** Vaste sleutel per klasse ("Eerste Klasse" = "1ste Klasse"), zodat Excel en automatische podia samenvallen */
+const klasseKey = (klasse: string): string => {
+  const i = klasseIndex(klasse)
+  return i >= 0 ? KLASSE_LABELS[i] : klasse
+}
+
+/** "1ste Klasse" → op gsm enkel "1ste", vanaf sm volledig */
+const KlasseLabel = ({ klasse }: { klasse: string }) => {
+  const label = klasseKey(klasse)
+  const m = label.match(/^(.*) Klasse$/)
+  return m ? (
+    <>
+      {m[1]}
+      <span className="hidden sm:inline"> Klasse</span>
+    </>
+  ) : (
+    <>{label}</>
+  )
+}
+
+type KlasseRij = KlasseResult['klasses'][number]
+
+/**
+ * Alle jaren in één tabel: het jaartal staat één keer per jaar (rowspan) en een lijn scheidt
+ * de jaren. Met `klasse` ingevuld enkel die klasse, zonder klassekolom. Namen lopen door op een
+ * volgende regel in plaats van afgekapt te worden (belangrijk op gsm).
+ */
+function KlasseTable({
+  years,
+  klasse,
+  yearCell,
+  klasseCell,
+}: {
+  years: KlasseResult[]
+  klasse: string | null
+  yearCell: (jaar: number) => ReactNode
+  klasseCell: (jaar: number, k: KlasseRij) => ReactNode
+}) {
+  const groups = years
+    .map((y) => ({
+      jaar: y.jaar,
+      rows: klasse ? y.klasses.filter((k) => klasseKey(k.klasse) === klasse) : y.klasses,
+    }))
+    .filter((g) => g.rows.length > 0)
+
+  if (groups.length === 0) {
+    return <div className="px-2 py-3 text-xs text-gray-500 text-center">Geen data gevonden</div>
+  }
+
+  const name = (v?: string) => createClickableName(v || '-')
+  const cell = 'px-2 py-1.5 align-top text-gray-700 break-words'
+  return (
+    <div className="overflow-auto">
+      <table className="w-full table-fixed text-xs">
+        <colgroup>
+          <col style={{ width: '52px' }} />
+          {!klasse && <col className="w-[44px] sm:w-[96px]" />}
+          <col />
+          <col />
+          <col />
+        </colgroup>
+        <thead className="sticky top-0 z-10 bg-gray-50">
+          <tr>
+            <th className="px-2 py-1.5 text-left font-semibold text-gray-600 border-b border-gray-200">Jaar</th>
+            {!klasse && <th className="px-2 py-1.5 text-left font-semibold text-gray-600 border-b border-gray-200"><span className="sm:hidden">Kl.</span><span className="hidden sm:inline">Klasse</span></th>}
+            <th className="px-2 py-1.5 text-left font-semibold text-gray-600 border-b border-gray-200">🥇</th>
+            <th className="px-2 py-1.5 text-left font-semibold text-gray-600 border-b border-gray-200">🥈</th>
+            <th className="px-2 py-1.5 text-left font-semibold text-gray-600 border-b border-gray-200">🥉</th>
+          </tr>
+        </thead>
+        {groups.map((g, gi) => (
+          <tbody key={g.jaar} className={gi % 2 === 0 ? 'bg-surface' : 'bg-gray-50/70'}>
+            {g.rows.map((k, i) => (
+              <tr key={k.klasse} className={i === 0 ? 'border-t border-gray-200' : ''}>
+                {i === 0 && (
+                  <td rowSpan={g.rows.length} className="px-2 py-1.5 align-top font-semibold text-gray-900">
+                    {yearCell(g.jaar)}
+                  </td>
+                )}
+                {!klasse && <td className={`${cell} font-medium text-gray-900`}>{klasseCell(g.jaar, k)}</td>}
+                <td className={`${cell} ${i === 0 && !klasse ? 'font-medium text-gray-900' : ''}`}>{name(k.eerste)}</td>
+                <td className={cell}>{name(k.tweede)}</td>
+                <td className={cell}>{name(k.derde)}</td>
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+    </div>
+  )
 }
 
 const colYear: ErelijstColumn<{ jaar: number }> = {
@@ -352,6 +445,8 @@ export default function ErelijstView({ slug }: { slug: string }) {
   const [rawData, setRawData] = useState<any[]>([])
   const [loading, setLoading] = useState(false)
   const [currentFormat, setCurrentFormat] = useState<ErelijstFormat>(tournament?.format ?? 'simple')
+  /** Klassefilter bij het clubkampioenschap: null = alle klassen */
+  const [klasseFilter, setKlasseFilter] = useState<string | null>(null)
 
   // Automatisch vastgelegde podia van afgesloten toernooien
   // (geen `= []` default: een nieuwe array per render zou de effect-dependency
@@ -532,6 +627,21 @@ export default function ErelijstView({ slug }: { slug: string }) {
       rijen: meervoudigeWinnaars(klasseResults.map((y) => snelschaakWinnaar(y, klasse))),
     }))
     .filter(({ rijen }) => rijen.length > 0)
+
+  // Clubkampioenschap: welke klassen bestaan er, en wie won de gekozen klasse (alle klassen: 1ste) meermaals
+  const klassenAanwezig =
+    currentFormat === 'klasses'
+      ? [...new Set(klasseResults.flatMap((y) => y.klasses.map((k) => klasseKey(k.klasse))))].sort(
+          (a, b) => klasseRang(a) - klasseRang(b),
+        )
+      : []
+  const titelKlasse = klasseFilter ?? KLASSE_LABELS[0]
+  const meervoudigeKampioenen: TitelRij[] =
+    currentFormat === 'klasses'
+      ? meervoudigeWinnaars(
+          klasseResults.map((y) => y.klasses.find((k) => klasseKey(k.klasse) === titelKlasse)?.eerste),
+        )
+      : []
 
   // Meervoudige winnaars: gedeelde sectie-look, twee mogelijke kolomsets
   const meervoudigeWinnaarsHeading = (
@@ -749,22 +859,50 @@ export default function ErelijstView({ slug }: { slug: string }) {
               </>
             ) : currentFormat === 'klasses' ? (
               <>
-                <ErelijstSectionList>
-                  {klasseResults.map((yearData) => (
-                    <ErelijstSection key={yearData.jaar} title={<YearLink jaar={yearData.jaar} id={toernooiId(yearData.jaar)} />}>
-                      <ErelijstTable
-                        columns={[
-                          { header: "Klasse", emphasize: true, width: "32%", render: (k: KlasseResult['klasses'][number]) => <YearLink jaar={k.klasse} id={toernooiId(yearData.jaar, k.klasse)} /> },
-                          colGoud<KlasseResult['klasses'][number]>((k) => k.eerste),
-                          colZilver<KlasseResult['klasses'][number]>((k) => k.tweede),
-                          colBrons<KlasseResult['klasses'][number]>((k) => k.derde),
-                        ]}
-                        rows={yearData.klasses}
-                        keyFn={(k) => k.klasse}
-                      />
-                    </ErelijstSection>
-                  ))}
-                </ErelijstSectionList>
+                {klassenAanwezig.length > 1 && (
+                  <div className="mb-2 flex flex-wrap gap-1.5" role="group" aria-label="Klasse">
+                    {[null, ...klassenAanwezig].map((k) => {
+                      const actief = klasseFilter === k
+                      return (
+                        <button
+                          key={k ?? 'alle'}
+                          type="button"
+                          onClick={() => setKlasseFilter(k)}
+                          aria-pressed={actief}
+                          className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                            actief
+                              ? 'border-mainAccent bg-mainAccent text-white'
+                              : 'border-gray-200 bg-surface text-gray-700 hover:border-mainAccent hover:text-mainAccent'
+                          }`}
+                        >
+                          {k ?? 'Alle klassen'}
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+                <KlasseTable
+                  years={klasseResults}
+                  klasse={klasseFilter}
+                  yearCell={(jaar) => <YearLink jaar={jaar} id={toernooiId(jaar)} />}
+                  klasseCell={(jaar, k) => <YearLink jaar={<KlasseLabel klasse={k.klasse} />} id={toernooiId(jaar, k.klasse)} />}
+                />
+                {meervoudigeKampioenen.length > 0 && (
+                  <div className="mt-3 max-w-lg">
+                    <h2 className="text-sm font-bold mb-1.5 flex items-center space-x-2 text-gray-800">
+                      <Medal size={16} className="text-mainAccent" />{' '}
+                      <span>{(klasseFilter ?? KLASSE_LABELS[0]) === KLASSE_LABELS[0] ? 'Meervoudige clubkampioenen' : `Meervoudige winnaars ${klasseFilter}`}</span>
+                    </h2>
+                    <ErelijstTable
+                      columns={[
+                        { header: "Speler", emphasize: true, width: "70%", render: ([speler]: TitelRij) => createClickableName(speler) },
+                        { header: "🥇 Titels", align: 'center', render: ([, aantal]: TitelRij) => <span className="font-bold">{aantal}</span> },
+                      ]}
+                      rows={meervoudigeKampioenen}
+                      keyFn={([speler]) => speler}
+                    />
+                  </div>
+                )}
               </>
             ) : currentFormat === 'zomer' ? (
               <>
