@@ -17,6 +17,12 @@ import {
   History,
   Puzzle,
   Mail,
+  ScrollText,
+  UsersRound,
+  Archive,
+  Swords,
+  Timer,
+  type LucideIcon,
 } from "lucide-react"
 import { type ReactNode, useState, useEffect } from "react"
 import { usePathname } from "next/navigation"
@@ -31,16 +37,16 @@ import { SERIES_ICONS } from "../toernooien/components/SeriesNav"
 const YOUTH_PHOTOS_ALBUM = "/photos/1cc466kF5jK0SAkWVfx0DBlwmPG6Heynv"
 
 /** Overige toernooilinks onder de clubcompetities in het menu */
-const TOURNAMENT_LINKS = [
-  { href: "/toernooien/reglement", label: "Reglementen" },
-  { href: "/toernooien/megaschaak", label: "Megaschaak" },
-  { href: "/toernooien/archief", label: "Toernooiarchief" },
+const TOURNAMENT_LINKS: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/toernooien/reglement", label: "Reglementen", icon: ScrollText },
+  { href: "/toernooien/megaschaak", label: "Megaschaak", icon: UsersRound },
+  { href: "/toernooien/archief", label: "Toernooiarchief", icon: Archive },
 ]
 
 /** Laatste groep: interclub (externe site) en het rapidtoernooi */
-const OTHER_LINKS = [
-  { href: "https://interclub.web.app/club/410/players", label: "Interclub", external: true },
-  { href: "/rapidtoernooi", label: "Rapidtoernooi Volwassenen", external: false },
+const OTHER_LINKS: { href: string; label: string; icon: LucideIcon; external: boolean }[] = [
+  { href: "https://interclub.web.app/club/410/players", label: "Interclub", icon: Swords, external: true },
+  { href: "/rapidtoernooi", label: "Rapidtoernooi Volwassenen", icon: Timer, external: false },
 ]
 
 export default function Navbar() {
@@ -151,7 +157,7 @@ export default function Navbar() {
               <span>Toernooien</span>
               <ChevronDown size={12} className="group-hover:rotate-180 transition-transform duration-200" />
             </div>
-            <div className="absolute top-full left-0 mt-1 w-60 bg-surface border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
+            <div className="absolute top-full left-0 mt-1 w-64 bg-surface border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
               <div className="py-2">
                 <div className="px-4 pb-1 pt-0.5 text-[11px] font-semibold uppercase tracking-wide text-gray-400">Clubcompetities</div>
                 {SERIES.map((series) => {
@@ -169,18 +175,21 @@ export default function Navbar() {
                 })}
                 <div className="border-t border-gray-100 my-2"></div>
                 {TOURNAMENT_LINKS.map((link) => (
-                  <Link key={link.href} href={link.href} className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                  <Link key={link.href} href={link.href} className="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                    <link.icon size={15} className="shrink-0 text-mainAccent" />
                     {link.label}
                   </Link>
                 ))}
                 <div className="border-t border-gray-100 my-2"></div>
                 {OTHER_LINKS.map((link) =>
                   link.external ? (
-                    <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                    <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                      <link.icon size={15} className="shrink-0 text-mainAccent" />
                       {link.label}
                     </a>
                   ) : (
-                    <Link key={link.href} href={link.href} className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                    <Link key={link.href} href={link.href} className="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                      <link.icon size={15} className="shrink-0 text-mainAccent" />
                       {link.label}
                     </Link>
                   ),
@@ -436,9 +445,10 @@ export default function Navbar() {
                     <Link
                       key={link.href}
                       href={link.href}
-                      className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
+                      className="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
+                      <link.icon size={14} className="shrink-0 text-mainAccent" />
                       {link.label}
                     </Link>
                   ))}
@@ -450,18 +460,20 @@ export default function Navbar() {
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
+                        className="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
+                        <link.icon size={14} className="shrink-0 text-mainAccent" />
                         {link.label}
                       </a>
                     ) : (
                       <Link
                         key={link.href}
                         href={link.href}
-                        className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
+                        className="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
+                        <link.icon size={14} className="shrink-0 text-mainAccent" />
                         {link.label}
                       </Link>
                     ),
