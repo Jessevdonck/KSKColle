@@ -30,7 +30,7 @@ import {
 } from "lucide-react"
 import { fmtPoints, type PersonaIcon, type Wrapped, type WrappedOpponent, type WrappedTournament } from "@/lib/wrapped"
 import { renderShareCard, shortName } from "./shareCard"
-import ChessKing, { KING_NAME, type Mood } from "./ChessKing"
+import ChessKing, { type Mood } from "./ChessKing"
 
 /* -------------------------------------------------------------------------- */
 /*  Tijdlijn per slide                                                        */
@@ -298,7 +298,7 @@ function PersonaBadge({ t, at, icon: IconCmp }: { t: number; at: number; icon: I
 
 /* ----------------------------- Presentator -------------------------------- */
 
-/** Voorzitter Niels schuift onderaan binnen en typt zijn commentaar in een tekstballon. */
+/** Het figuurtje schuift onderaan binnen en typt zijn commentaar in een tekstballon. */
 function Presenter({ t, host }: { t: number; host: Host }) {
   const enter = anim(t, 150, 650)
   const chars = Math.max(0, Math.floor((t - 750) / 26))
@@ -312,7 +312,6 @@ function Presenter({ t, host }: { t: number; host: Host }) {
         className="relative mb-24 max-w-[240px] rounded-2xl rounded-bl-[4px] bg-white px-3.5 py-2.5 text-gray-900 shadow-xl transition-all duration-300"
         style={{ opacity: anim(t, 650, 250), transform: `scale(${0.85 + 0.15 * anim(t, 650, 300)})`, transformOrigin: "bottom left" }}
       >
-        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-violet-700">{KING_NAME}</p>
         <p className="text-sm font-bold leading-snug">
           {host.text.slice(0, chars)}
           <span className="invisible">{host.text.slice(chars)}</span>
@@ -322,7 +321,7 @@ function Presenter({ t, host }: { t: number; host: Host }) {
   )
 }
 
-/** Wat Voorzitter Niels zegt bij elke slide, afhankelijk van de cijfers. */
+/** Wat het figuurtje zegt bij elke slide, afhankelijk van de cijfers. */
 function hostLines(w: Wrapped, firstName: string): Record<string, Host> {
   const n = w.totals.games
   const pct = Math.round(w.totals.pct)
@@ -347,7 +346,7 @@ function hostLines(w: Wrapped, firstName: string): Record<string, Host> {
       mood: pct >= 60 ? "proud" : pct >= 45 ? "smile" : "wink",
       text: pct >= 70 ? `${pct} procent. Dat is koninklijk niveau.` : pct >= 50 ? "Meer dan de helft binnengehaald. Netjes!" : "Punten zijn niet alles. Toch?",
     },
-    bestwin: { mood: "wow", text: "Die heb je mooi te pakken gehad. Ik zag het van op de voorzittersstoel." },
+    bestwin: { mood: "wow", text: "Die heb je mooi te pakken gehad!" },
     streak: { mood: "wow", text: `${w.longestWinStreak} keer op rij. Wie hield jou nog tegen?` },
     rivals: { mood: "wink", text: "Vriendschap stopt aan het schaakbord." },
     rating: {

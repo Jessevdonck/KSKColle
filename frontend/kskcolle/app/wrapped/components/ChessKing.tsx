@@ -1,5 +1,5 @@
 /* -------------------------------------------------------------------------- */
-/*  Niels: de presentator van de Wrapped. Een figuurtje (gouden kroon, voet  */
+/*  De presentator van de Wrapped (zonder naam). Een figuurtje (gouden kroon, voet */
 /*  van een schaakstuk) met rommelig blond haar, blauwe ogen,                 */
 /*  stoppels, een knipoog en een gestreepte trui.                             */
 /*                                                                            */
@@ -9,7 +9,6 @@
 
 export type Mood = "wink" | "smile" | "wow" | "proud"
 
-export const KING_NAME = "Niels"
 
 const SKIN = "#f3c9ae"
 const SKIN_SHADE = "#e3ad92"
@@ -117,12 +116,12 @@ export function kingSvg(mood: Mood = "wink", animated = true): string {
 </svg>`
 }
 
-/** Voorzitter Niels als React-element (SVG inline, knippert). */
+/** Het figuurtje als React-element (SVG inline, knippert). */
 export default function ChessKing({ mood = "wink", className = "" }: { mood?: Mood; className?: string }) {
-  return <div className={className} aria-label={KING_NAME} role="img" dangerouslySetInnerHTML={{ __html: kingSvg(mood) }} />
+  return <div className={className} aria-hidden="true" role="img" dangerouslySetInnerHTML={{ __html: kingSvg(mood) }} />
 }
 
-/** Laadt Voorzitter Niels als afbeelding voor op een canvas. */
+/** Laadt het figuurtje als afbeelding voor op een canvas. */
 export function loadKingImage(mood: Mood = "wink"): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()

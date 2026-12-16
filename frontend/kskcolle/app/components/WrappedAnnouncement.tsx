@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation"
 import useSWR from "swr"
 import { X } from "lucide-react"
 import { useAuth } from "../contexts/auth"
-import ChessKing, { KING_NAME } from "@/app/wrapped/components/ChessKing"
+import ChessKing from "@/app/wrapped/components/ChessKing"
 import { seasonLabel, seasonStartYear, seasonsWithGames } from "@/lib/wrapped"
 import { fetchWrappedGames, fetchWrappedSeenSeason, markWrappedSeen, wrappedGamesKey, wrappedSeenKey } from "@/lib/wrappedData"
 
@@ -104,7 +104,7 @@ export default function WrappedAnnouncement() {
           Je seizoen {seasonLabel(season)} staat klaar
         </h2>
         <p className="relative mt-3 text-white/80">
-          {KING_NAME} neemt je mee door je partijen, je beste zege, je rivalen en je rating.
+          {user?.voornaam ? `${user.voornaam}, b` : "B"}ekijk je partijen, je beste zege, je rivalen en je rating, stap voor stap.
         </p>
         <button
           type="button"
