@@ -329,7 +329,7 @@ function hostLines(w: Wrapped, firstName: string): Record<string, Host> {
   const best = Math.min(...w.tournaments.map((t) => t.rank ?? 99))
   const delta = w.elio.delta
   return {
-    intro: { mood: "wink", text: `Hallo ${firstName}! Ik ben ${KING_NAME}. Ik neem je mee door je seizoen.` },
+    intro: { mood: "wink", text: `Hallo ${firstName}! Ik neem je mee door je seizoen.` },
     path: {
       mood: "smile",
       text: w.tournaments.length >= 3 ? "Herfst, lente, blitz, zomer: jij was overal van de partij." : "Een heel seizoen schaak. Daar gaan we!",
