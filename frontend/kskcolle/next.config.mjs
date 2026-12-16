@@ -128,14 +128,14 @@ const nextConfig = {
         ],
       },
       {
-        // Pagina's: de browser vraagt telkens na of er een nieuwe versie is (goedkoop via ETag),
-        // zodat een update meteen zichtbaar is. Vroeger 1 uur cache: na een deploy zag je
-        // tot een uur lang nog de oude site.
+        // Pagina's: 10 minuten in de browser bewaren. Vroeger 1 uur, waardoor je na een
+        // deploy tot een uur lang nog de oude site zag; 10 minuten is een compromis
+        // tussen snel zichtbare updates en weinig extra verzoeken naar de server.
         source: '/((?!_next/static|images|pdf|api).*)',
         headers: [
           {
             key: 'Cache-Control',
-            value: 'no-cache',
+            value: 'public, max-age=600, s-maxage=600',
           },
         ],
       },
