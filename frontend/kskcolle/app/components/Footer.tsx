@@ -24,7 +24,7 @@ const Footer = () => {
               <li><Link href="/" className="text-lg hover:text-mainAccent transition-colors">Home</Link></li>
               <li><Link href="/about" className="text-lg hover:text-mainAccent transition-colors">Over Ons</Link></li>
               <li><Link href="/calendar" className="text-lg hover:text-mainAccent transition-colors">Kalender</Link></li>
-              <li><Link href="/toernooien" className="text-lg hover:text-mainAccent transition-colors">Toernooien</Link></li>
+              <li><Link href="/toernooien/archief" className="text-lg hover:text-mainAccent transition-colors">Toernooien</Link></li>
               <li><Link href="/spelers" className="text-lg hover:text-mainAccent transition-colors">Spelers</Link></li>
             </ul>
           </div>

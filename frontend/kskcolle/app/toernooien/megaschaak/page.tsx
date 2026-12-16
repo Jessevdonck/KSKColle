@@ -52,7 +52,7 @@ export default function MegaschaakPage() {
             <p className="text-gray-600 mb-6">
               Er is nog geen megaschaak-toernooi ingesteld.
             </p>
-            <Link href="/toernooien">
+            <Link href="/toernooien/lentecompetitie">
               <Button className="bg-mainAccent hover:bg-mainAccentDark">
                 <Calendar className="h-4 w-4 mr-2" />
                 Bekijk Toernooien

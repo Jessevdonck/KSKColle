@@ -18,60 +18,30 @@ import {
   Puzzle,
   Mail,
 } from "lucide-react"
-import { type ReactNode, useState, useEffect, useMemo } from "react"
+import { type ReactNode, useState, useEffect } from "react"
 import { usePathname } from "next/navigation"
 import LoginSheet from "./LoginSheet"
 import { useAuth } from "../contexts/auth"
 import ProfileDropdown from "./ProfileDropdown"
 import useUnreadNotifications from "../../components/useUnreadNotifications"
-import useSWR from "swr"
-import { getAll } from "../api/index"
+import { SERIES } from "@/lib/tournamentSeries"
+import { SERIES_ICONS } from "../toernooien/components/SeriesNav"
 
 // Google Drive-album "Foto's Jeugdwerking" op de fotopagina
 const YOUTH_PHOTOS_ALBUM = "/photos/1cc466kF5jK0SAkWVfx0DBlwmPG6Heynv"
 
-interface Tournament {
-  tournament_id: number
-  naam: string
-  finished: boolean
-  rounds: Array<{
-    ronde_datum: Date
-  }>
-}
+/** Overige toernooilinks onder de clubcompetities in het menu */
+const TOURNAMENT_LINKS = [
+  { href: "/rapidtoernooi", label: "Rapidtoernooi Volwassenen" },
+  { href: "/toernooien/megaschaak", label: "Megaschaak" },
+  { href: "/toernooien/archief", label: "Toernooiarchief" },
+  { href: "/toernooien/reglement", label: "Reglementen" },
+]
 
-function isBlitzTournament(naam: string): boolean {
-  const name = naam.toLowerCase()
-  return (
-    name.includes('blitz') ||
-    name.includes('snel') ||
-    name.includes('snelschaak') ||
-    name.includes('blitzkampioenschap')
-  )
-}
-
-function getLastRoundDate(tournament: Tournament): Date | null {
-  const sortedRounds = [...tournament.rounds].sort((a, b) => {
-    const dateA = new Date(a.ronde_datum).getTime()
-    const dateB = new Date(b.ronde_datum).getTime()
-    return dateB - dateA
-  })
-  return sortedRounds.length > 0 ? new Date(sortedRounds[0].ronde_datum) : null
-}
-
-function pickLatestTournament(
-  current: Tournament | null,
-  currentDate: Date | null,
-  candidate: Tournament,
-  candidateDate: Date | null,
-): Tournament {
-  if (!current) return candidate
-  if (candidateDate && currentDate && candidateDate > currentDate) return candidate
-  if (!currentDate && candidateDate) return candidate
-  if (!currentDate && !candidateDate && candidate.tournament_id > current.tournament_id) {
-    return candidate
-  }
-  return current
-}
+const INTERCLUB_LINKS = [
+  { href: "https://interclub.web.app/club/410/players", label: "Interclub" },
+  { href: "https://www.schaakligaoostvlaanderen.be/ovic", label: "Oost-Vlaamse Interclub" },
+]
 
 export default function Navbar() {
   const { isAuthed } = useAuth()
@@ -90,82 +60,6 @@ export default function Navbar() {
   const NAV_LINK_CLASS =
     "flex items-center gap-1.5 whitespace-nowrap font-medium transition-colors text-sm px-2 2xl:px-2.5 py-1.5 rounded-md hover:bg-mainAccent/10 hover:text-mainAccent"
   const NAV_TRIGGER_CLASS = `${NAV_LINK_CLASS} cursor-pointer`
-
-  // Fetch tournaments for navbar shortcuts (herfst, lente, blitz, zomer)
-  const { data: tournaments = [] } = useSWR<Tournament[]>(
-    'tournament?active=true&is_youth=false',
-    getAll,
-    { dedupingInterval: 10 * 60 * 1000 }, // 10 minutes
-  )
-
-  const { latestHerfst, latestLente, latestBlitz, latestZomer } = useMemo(() => {
-    let latestHerfst: Tournament | null = null
-    let latestLente: Tournament | null = null
-    let latestZomer: Tournament | null = null
-    let latestHerfstDate: Date | null = null
-    let latestLenteDate: Date | null = null
-    let latestZomerDate: Date | null = null
-
-    const blitzEditions = new Map<
-      string,
-      { representative: Tournament; lastRoundDate: Date | null }
-    >()
-
-    tournaments.forEach((tournament) => {
-      const name = tournament.naam.toLowerCase()
-      const isHerfst = name.includes('herfst') || name.includes('herfstcompetitie')
-      const isLente = name.includes('lente') || name.includes('lentecompetitie')
-      const isZomer = name.includes('zomer')
-      const lastRoundDate = getLastRoundDate(tournament)
-
-      if (isHerfst) {
-        latestHerfst = pickLatestTournament(latestHerfst, latestHerfstDate, tournament, lastRoundDate)
-        if (latestHerfst === tournament) latestHerfstDate = lastRoundDate
-      }
-
-      if (isLente) {
-        latestLente = pickLatestTournament(latestLente, latestLenteDate, tournament, lastRoundDate)
-        if (latestLente === tournament) latestLenteDate = lastRoundDate
-      }
-
-      if (isZomer) {
-        latestZomer = pickLatestTournament(latestZomer, latestZomerDate, tournament, lastRoundDate)
-        if (latestZomer === tournament) latestZomerDate = lastRoundDate
-      }
-
-      if (isBlitzTournament(tournament.naam)) {
-        const editionKey = tournament.naam
-        const existing = blitzEditions.get(editionKey)
-        if (!existing) {
-          blitzEditions.set(editionKey, { representative: tournament, lastRoundDate })
-        } else {
-          if (
-            lastRoundDate &&
-            (!existing.lastRoundDate || lastRoundDate > existing.lastRoundDate)
-          ) {
-            existing.lastRoundDate = lastRoundDate
-          }
-          if (tournament.tournament_id < existing.representative.tournament_id) {
-            existing.representative = tournament
-          }
-        }
-      }
-    })
-
-    let latestBlitz: Tournament | null = null
-    let latestBlitzDate: Date | null = null
-    for (const edition of blitzEditions.values()) {
-      latestBlitz = pickLatestTournament(
-        latestBlitz,
-        latestBlitzDate,
-        edition.representative,
-        edition.lastRoundDate,
-      )
-      if (latestBlitz === edition.representative) latestBlitzDate = edition.lastRoundDate
-    }
-
-    return { latestHerfst, latestLente, latestBlitz, latestZomer }
-  }, [tournaments])
 
   useEffect(() => {
     setIsClient(true)
@@ -257,52 +151,34 @@ export default function Navbar() {
               <span>Toernooien</span>
               <ChevronDown size={12} className="group-hover:rotate-180 transition-transform duration-200" />
             </div>
-            <div className="absolute top-full left-0 mt-1 w-56 bg-surface border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
+            <div className="absolute top-full left-0 mt-1 w-60 bg-surface border border-gray-100 rounded-xl shadow-xl ring-1 ring-black/5 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
               <div className="py-2">
-                <Link href="/toernooien" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                  Interne toernooien
-                </Link>
-                <Link href="/toernooien/megaschaak" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                  Megaschaak
-                </Link>
-                <Link href="/toernooien/reglement" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                  Reglementen
-                </Link>
-                <a href="https://www.schaakligaoostvlaanderen.be/ovic" target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                  Oost-Vlaamse Interclub
-                </a>
-                <a href="https://interclub.web.app/club/410/players" target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                  Interclub
-                </a>
-                {(latestHerfst || latestLente || latestBlitz || latestZomer) && (
-                  <>
-                    <div className="border-t border-gray-100 my-2"></div>
-                    {latestHerfst && (
-                      <Link href={`/toernooien/${latestHerfst.tournament_id}`} className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                        Herfstcompetitie
-                      </Link>
-                    )}
-                    {latestLente && (
-                      <Link href={`/toernooien/${latestLente.tournament_id}`} className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                        Lentecompetitie
-                      </Link>
-                    )}
-                    {latestBlitz && (
-                      <Link href={`/toernooien/${latestBlitz.tournament_id}`} className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                        Blitzkampioenschap
-                      </Link>
-                    )}
-                    {latestZomer && (
-                      <Link href={`/toernooien/${latestZomer.tournament_id}`} className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                        Zomertoernooi
-                      </Link>
-                    )}
-                    <div className="border-t border-gray-100 my-2"></div>
-                    <Link href="/rapidtoernooi" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                      Rapidtoernooi Volwassenen
+                <div className="px-4 pb-1 pt-0.5 text-[11px] font-semibold uppercase tracking-wide text-gray-400">Clubcompetities</div>
+                {SERIES.map((series) => {
+                  const Icon = SERIES_ICONS[series.key]
+                  return (
+                    <Link
+                      key={series.key}
+                      href={`/toernooien/${series.slug}`}
+                      className="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors"
+                    >
+                      <Icon size={15} className="shrink-0 text-mainAccent" />
+                      {series.name}
                     </Link>
-                  </>
-                )}
+                  )
+                })}
+                <div className="border-t border-gray-100 my-2"></div>
+                {TOURNAMENT_LINKS.map((link) => (
+                  <Link key={link.href} href={link.href} className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                    {link.label}
+                  </Link>
+                ))}
+                <div className="border-t border-gray-100 my-2"></div>
+                {INTERCLUB_LINKS.map((link) => (
+                  <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                    {link.label}
+                  </a>
+                ))}
               </div>
             </div>
           </div>
@@ -535,95 +411,44 @@ export default function Navbar() {
 
               {isMobileTournamentOpen && (
                 <div className="ml-5 mb-1 border-l border-gray-100 pl-2">
-                  <Link
-                    href="/toernooien"
-                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    Interne toernooien
-                  </Link>
-                  <Link
-                    href="/toernooien/megaschaak"
-                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    Megaschaak
-                  </Link>
-                  <Link
-                    href="/toernooien/reglement"
-                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    Reglementen
-                  
-                  </Link>
-                  <a
-                    href="https://www.schaakligaoostvlaanderen.be/ovic"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    Oost-Vlaamse Interclub
-                  </a>
-                  <a
-                    href="https://interclub.web.app/club/410/players"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    Interclub
-                  </a>
-                  {(latestHerfst || latestLente || latestBlitz || latestZomer) && (
-                    <>
-                      <div className="border-t border-gray-200 my-1"></div>
-                      {latestHerfst && (
-                        <Link
-                          href={`/toernooien/${latestHerfst.tournament_id}`}
-                          className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
-                          onClick={() => setIsMobileMenuOpen(false)}
-                        >
-                          Herfstcompetitie
-                        </Link>
-                      )}
-                      {latestLente && (
-                        <Link
-                          href={`/toernooien/${latestLente.tournament_id}`}
-                          className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
-                          onClick={() => setIsMobileMenuOpen(false)}
-                        >
-                          Lentecompetitie
-                        </Link>
-                      )}
-                      {latestBlitz && (
-                        <Link
-                          href={`/toernooien/${latestBlitz.tournament_id}`}
-                          className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
-                          onClick={() => setIsMobileMenuOpen(false)}
-                        >
-                          Blitzkampioenschap
-                        </Link>
-                      )}
-                      {latestZomer && (
-                        <Link
-                          href={`/toernooien/${latestZomer.tournament_id}`}
-                          className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
-                          onClick={() => setIsMobileMenuOpen(false)}
-                        >
-                          Zomertoernooi
-                        </Link>
-                      )}
-                      <div className="border-t border-gray-200 my-1"></div>
+                  {SERIES.map((series) => {
+                    const Icon = SERIES_ICONS[series.key]
+                    return (
                       <Link
-                        href="/rapidtoernooi"
-                        className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
+                        key={series.key}
+                        href={`/toernooien/${series.slug}`}
+                        className="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
-                        Rapidtoernooi Volwassenen
+                        <Icon size={14} className="shrink-0 text-mainAccent" />
+                        {series.name}
                       </Link>
-                    </>
-                  )}
+                    )
+                  })}
+                  <div className="border-t border-gray-200 my-1"></div>
+                  {TOURNAMENT_LINKS.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                  <div className="border-t border-gray-200 my-1"></div>
+                  {INTERCLUB_LINKS.map((link) => (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      {link.label}
+                    </a>
+                  ))}
                 </div>
               )}
             </div>

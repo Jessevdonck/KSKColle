@@ -18,6 +18,8 @@ import { useAuth } from '../../contexts/auth'
 import Link from 'next/link'
 import { tournamentDetailKey, tournamentRoundsKey } from "@/lib/swrTournamentKeys"
 import { DEFAULT_SWR_OPTIONS } from "@/lib/swrConfig"
+import { buildEditions, seriesOf } from "@/lib/tournamentSeries"
+import { SeriesBar, SeriesEditions } from "./SeriesNav"
 
 type Game = {
   game_id: number
@@ -66,9 +68,9 @@ type Tournament = {
   class_name?: string | null
 }
 
-export default function TournamentDetails() {
+export default function TournamentDetails({ tournamentId: tournamentIdProp }: { tournamentId?: number } = {}) {
   const { id } = useParams()
-  const tournamentId = Number(id)
+  const tournamentId = tournamentIdProp ?? Number(id)
   const [currentIndex, setCurrentIndex] = useState(0)
   const [timeline, setTimeline] = useState<
     ({ kind: "round"; round: Round } | { kind: "makeup"; day: any; games: Game[] })[]
@@ -162,6 +164,14 @@ export default function TournamentDetails() {
   }, [tournament, allTournamentsForClasses])
 
   const hasMultipleClasses = tournamentClasses.length > 1
+
+  // Reeks (herfst, lente, snelschaak, zomer) met al haar edities
+  const series = tournament ? seriesOf(tournament.naam) : null
+  const editions = React.useMemo(
+    () => (series ? buildEditions(allTournamentsForClasses, series.key) : []),
+    [series, allTournamentsForClasses],
+  )
+  const showSeries = Boolean(series && tournament && !tournament.is_youth && editions.length > 0)
 
   // Reset state when switching classes
   useEffect(() => {
@@ -388,6 +398,8 @@ export default function TournamentDetails() {
 
   return (
     <div className="min-h-screen">
+      {showSeries && <SeriesBar series={series!} editions={editions} currentNaam={tournament.naam} />}
+
       {/* Header */}
       <div className="">
         <div className="max-w-[90rem] mx-auto px-3 sm:px-8 lg:px-12 py-3">
@@ -837,6 +849,8 @@ export default function TournamentDetails() {
           </div>
         )}
       </div>
+
+      {showSeries && <SeriesEditions series={series!} editions={editions} currentNaam={tournament.naam} />}
     </div>
   )
 }

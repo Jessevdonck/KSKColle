@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { FileText, BookOpen } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import InternReglement from "./components/InternReglement"
 import HerfstcompetitieReglement from "./components/HerfstcompetitieReglement"
 import LentecompetitieReglement from "./components/LentecompetitieReglement"
@@ -13,6 +13,14 @@ import { PageHeader } from "@/components/ui/page"
 
 export default function ReglementPage() {
   const [activeTab, setActiveTab] = useState<'intern' | 'herfst' | 'lente' | 'blitz' | 'zomer' | 'fide'>('intern')
+
+  // Rechtstreeks naar een reglement linken: /toernooien/reglement?tab=herfst
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab')
+    if (tab && ['intern', 'herfst', 'lente', 'blitz', 'zomer', 'fide'].includes(tab)) {
+      setActiveTab(tab as typeof activeTab)
+    }
+  }, [])
 
   const getReglementContent = () => {
     switch (activeTab) {
