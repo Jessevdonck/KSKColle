@@ -3,9 +3,10 @@
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import useSWR from "swr"
-import { getAll } from "../../../api/index"
+import { getAll, getById } from "../../../api/index"
 import { Archive, ChevronRight, Search, Trophy, Users, X } from "lucide-react"
 import PlayerLink from "@/app/components/PlayerLink"
+import { calculateStandings } from "../../components/Standings"
 
 const CLASS_ORDER = [
   "Eerste Klasse",
@@ -28,6 +29,7 @@ type ArchiveTournament = {
   participations: Array<{
     user_id: number
     score?: number | null
+    final_rank?: number | null
     user?: { user_id: number; voornaam: string; achternaam: string }
   }>
   rounds?: Array<{ ronde_datum?: string | null }>
@@ -77,20 +79,28 @@ type Group = {
   /** Sorteer- en groepeerdatum: einde van het seizoen volgens de naam (zie seasonEnd) */
   sortDate: Date | null
   year: number | null
+  /** Winnaar als die zonder extra gegevens vaststaat; anders wordt de eindstand opgehaald (WinnerOf) */
   winner: string | null
   /** Tekst om in te zoeken: naam, klassen, jaar en alle spelers */
   haystack: string
 }
 
-/** Winnaar enkel als die eenduidig is (hoogste score zonder gelijkstand). */
+const fullName = (u: { voornaam: string; achternaam: string }) => `${u.voornaam} ${u.achternaam}`.trim()
+
+/**
+ * Winnaar = nummer 1 van de eindstand. Snel pad: de officiële eindrang (final_rank, bij het
+ * afsluiten vastgelegd) of een alleenstaande hoogste score. Bij een gelijke stand bovenaan of
+ * zonder scores beslist de volledige eindstand (zie WinnerOf), net als op de detailpagina.
+ */
 function winnerOf(t: ArchiveTournament): string | null {
+  const official = t.participations.find((p) => p.final_rank === 1 && p.user)
+  if (official) return fullName(official.user!)
   const scored = t.participations.filter((p) => p.user && typeof p.score === "number")
   if (scored.length === 0) return null
   const sorted = [...scored].sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
   if (sorted.length > 1 && sorted[0].score === sorted[1].score) return null
   if (!sorted[0].score) return null
-  const u = sorted[0].user!
-  return `${u.voornaam} ${u.achternaam}`.trim()
+  return fullName(sorted[0].user!)
 }
 
 function buildGroups(tournaments: ArchiveTournament[]): Group[] {
@@ -354,17 +364,7 @@ export default function TournamentArchive() {
                               <Users className="h-3 w-3" />
                               {g.players}
                             </span>
-                            {g.winner && (
-                              <span className="inline-flex min-w-0 items-center gap-0.5 text-gray-600">
-                                <Trophy className="h-3 w-3 shrink-0 text-yellow-500" />
-                                <span
-                                  className="truncate"
-                                  title={g.classes.length > 1 && g.classes[0] ? `Winnaar ${g.classes[0]}` : "Winnaar"}
-                                >
-                                  <PlayerLink name={g.winner} nested />
-                                </span>
-                              </span>
-                            )}
+                            <WinnerOf group={g} />
                           </div>
                         </div>
                         <ChevronRight className="h-4 w-4 shrink-0 text-gray-300 group-hover:text-mainAccent" />
@@ -378,5 +378,34 @@ export default function TournamentArchive() {
         )}
       </div>
     </div>
+  )
+}
+
+/** Toont de winnaar; staat die niet vast in de archieflijst, dan nummer 1 van de berekende eindstand. */
+function WinnerOf({ group: g }: { group: Group }) {
+  const { data: tournament } = useSWR(
+    g.winner || g.players === 0 ? null : `tournament/${g.linkId}`,
+    getById,
+    { revalidateOnFocus: false },
+  )
+  const winner = useMemo(() => {
+    if (g.winner) return g.winner
+    if (!tournament) return null
+    try {
+      const top = calculateStandings(tournament, tournament.rounds ?? [])[0]
+      return top && top.score > 0 ? fullName(top) || null : null
+    } catch {
+      return null
+    }
+  }, [g.winner, tournament])
+
+  if (!winner) return null
+  return (
+    <span className="inline-flex min-w-0 items-center gap-0.5 text-gray-600">
+      <Trophy className="h-3 w-3 shrink-0 text-yellow-500" />
+      <span className="truncate" title={g.classes.length > 1 && g.classes[0] ? `Winnaar ${g.classes[0]}` : "Winnaar"}>
+        <PlayerLink name={winner} nested />
+      </span>
+    </span>
   )
 }

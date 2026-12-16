@@ -412,6 +412,8 @@ export const getAllTournaments = async (
           select: {
             user_id: true,
             score: true,
+            // Officiële eindrang (bij het afsluiten vastgelegd): winnaar in het archief
+            final_rank: true,
             user: {
               select: {
                 user_id: true,
