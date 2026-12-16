@@ -32,15 +32,15 @@ const YOUTH_PHOTOS_ALBUM = "/photos/1cc466kF5jK0SAkWVfx0DBlwmPG6Heynv"
 
 /** Overige toernooilinks onder de clubcompetities in het menu */
 const TOURNAMENT_LINKS = [
-  { href: "/rapidtoernooi", label: "Rapidtoernooi Volwassenen" },
+  { href: "/toernooien/reglement", label: "Reglementen" },
   { href: "/toernooien/megaschaak", label: "Megaschaak" },
   { href: "/toernooien/archief", label: "Toernooiarchief" },
-  { href: "/toernooien/reglement", label: "Reglementen" },
 ]
 
-const INTERCLUB_LINKS = [
-  { href: "https://interclub.web.app/club/410/players", label: "Interclub" },
-  { href: "https://www.schaakligaoostvlaanderen.be/ovic", label: "Oost-Vlaamse Interclub" },
+/** Laatste groep: interclub (externe site) en het rapidtoernooi */
+const OTHER_LINKS = [
+  { href: "https://interclub.web.app/club/410/players", label: "Interclub", external: true },
+  { href: "/rapidtoernooi", label: "Rapidtoernooi Volwassenen", external: false },
 ]
 
 export default function Navbar() {
@@ -174,11 +174,17 @@ export default function Navbar() {
                   </Link>
                 ))}
                 <div className="border-t border-gray-100 my-2"></div>
-                {INTERCLUB_LINKS.map((link) => (
-                  <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
-                    {link.label}
-                  </a>
-                ))}
+                {OTHER_LINKS.map((link) =>
+                  link.external ? (
+                    <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                      {link.label}
+                    </a>
+                  ) : (
+                    <Link key={link.href} href={link.href} className="block px-4 py-2 text-sm text-gray-700 rounded-md mx-1 hover:bg-mainAccent/10 hover:text-mainAccent transition-colors">
+                      {link.label}
+                    </Link>
+                  ),
+                )}
               </div>
             </div>
           </div>
@@ -437,18 +443,29 @@ export default function Navbar() {
                     </Link>
                   ))}
                   <div className="border-t border-gray-200 my-1"></div>
-                  {INTERCLUB_LINKS.map((link) => (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                      {link.label}
-                    </a>
-                  ))}
+                  {OTHER_LINKS.map((link) =>
+                    link.external ? (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                      >
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        className="block text-sm font-medium text-gray-700 hover:text-mainAccent hover:bg-mainAccent/10 transition-colors px-3 py-1.5 rounded-lg"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                      >
+                        {link.label}
+                      </Link>
+                    ),
+                  )}
                 </div>
               )}
             </div>
