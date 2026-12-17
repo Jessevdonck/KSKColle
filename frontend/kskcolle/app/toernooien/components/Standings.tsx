@@ -777,7 +777,7 @@ export function calculateStandings(tournament: StandingsProps["tournament"], rou
       user_id: id,
       voornaam: "", // vullen we hieronder
       achternaam: "",
-      score: s, // Use calculated score for display
+      score: Math.round(s * 100) / 100, // Afronden: AWM-scores als 0.3 geven anders 0.8999…
       gamesPlayed: gamesPlayed[id],
       tieBreak: tie,
     }

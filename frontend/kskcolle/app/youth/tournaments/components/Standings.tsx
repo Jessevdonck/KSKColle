@@ -707,7 +707,7 @@ function calculateStandings(tournament: StandingsProps["tournament"], rounds: St
       user_id: id,
       voornaam: "", // vullen we hieronder
       achternaam: "",
-      score: s,
+      score: Math.round(s * 100) / 100,
       gamesPlayed: gamesPlayed[id],
       tieBreak: tie,
     }

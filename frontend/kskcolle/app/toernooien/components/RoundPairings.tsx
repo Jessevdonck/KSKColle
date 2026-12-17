@@ -482,7 +482,7 @@ function calculateStandingsBeforeRound(
       user_id: user.user_id,
       voornaam: user.voornaam,
       achternaam: user.achternaam,
-      score: scoreMap[user.user_id] || 0,
+      score: Math.round((scoreMap[user.user_id] || 0) * 100) / 100,
       gamesPlayed: gamesPlayed[user.user_id] || 0,
       tieBreak: 0, // Not needed for pairing display
     }))
