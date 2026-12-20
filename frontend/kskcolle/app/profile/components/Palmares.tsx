@@ -5,6 +5,12 @@ import Link from "next/link";
 import { Trophy, Award } from "lucide-react";
 import { getUserPlacements } from "../../api/index";
 import { getHistorischPalmares } from "../../../lib/erelijsten";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 type Category = "herfst" | "lente" | "zomer" | "blitz" | "jeugd" | "overige";
 /** Kolomsoort: "overige" wordt opgesplitst in Mega, Konijn en Quiz */
@@ -173,6 +179,19 @@ export default function Palmares({
   for (const e of historisch) {
     const klasse = e.competitie.split("–")[1]?.trim();
     const col = columnOf(bucketToKind(e.bucket), klasse);
+    // Ratingprijs herfst: lintje naast de eindrang van dat jaar, niet in plaats ervan
+    if (e.positie === 4) {
+      const bestaand = table.get(e.jaar)?.get(col);
+      put(
+        e.jaar,
+        col,
+        bestaand
+          ? { ...bestaand, ratingPrize: true }
+          : { rank: 0, ratingPrize: true, title: `${e.competitie} ${e.jaar}` },
+        true,
+      );
+      continue;
+    }
     // Gedeelde plaats volgens de erelijst (bv. gedeelde kampioenstitel): die gaat voor op de
     // eindrang uit de database, waar de tie-break de spelers nog scheidt
     const db = table.get(e.jaar)?.get(col);
@@ -194,9 +213,8 @@ export default function Palmares({
       e.jaar,
       col,
       {
-        rank: e.positie === 4 ? 4 : e.positie,
-        ratingPrize: e.positie === 4,
-        title: `${e.competitie} ${e.jaar}: ${e.positie === 4 ? "ratingprijs" : `${e.positie}e plaats`}`,
+        rank: e.positie,
+        title: `${e.competitie} ${e.jaar}: ${e.positie}e plaats`,
       },
       false,
     );
@@ -255,15 +273,17 @@ export default function Palmares({
     .flatMap((row) => [...row.values()])
     .filter((c) => !c.voorronde);
   const telling = {
-    goud: cells.filter((c) => !c.ratingPrize && c.rank === 1).length,
-    zilver: cells.filter((c) => !c.ratingPrize && c.rank === 2).length,
-    brons: cells.filter((c) => !c.ratingPrize && c.rank === 3).length,
+    goud: cells.filter((c) => c.rank === 1).length,
+    zilver: cells.filter((c) => c.rank === 2).length,
+    brons: cells.filter((c) => c.rank === 3).length,
+    rating: cells.filter((c) => c.ratingPrize).length,
   };
 
   const th =
     "border-b border-l border-gray-200 px-1 py-1 text-center text-[11px] font-semibold text-gray-700";
 
   return (
+    <TooltipProvider delayDuration={100}>
     <div
       className="flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-surface shadow-sm"
     >
@@ -276,6 +296,11 @@ export default function Palmares({
           <MedalCount rank={1} count={telling.goud} label="Goud" />
           <MedalCount rank={2} count={telling.zilver} label="Zilver" />
           <MedalCount rank={3} count={telling.brons} label="Brons" />
+          {telling.rating > 0 && (
+            <RatingLintje label={`Ratingprijs: ${telling.rating}`}>
+              {telling.rating}
+            </RatingLintje>
+          )}
         </div>
       </div>
       <div
@@ -353,6 +378,7 @@ export default function Palmares({
         </table>
       </div>
     </div>
+    </TooltipProvider>
   );
 }
 
@@ -403,13 +429,9 @@ function PlacementCell({ cell }: { cell?: Cell }) {
   if (cell.voorronde) {
     // Deelname aan een voorronde-reeks: geen medaille en geen eindrang in de klasse
     inner = <span className="text-gray-400">·</span>;
-  } else if (cell.ratingPrize) {
-    inner = (
-      <Award
-        className="mx-auto h-4 w-4 text-mainAccent"
-        aria-label="Ratingprijs"
-      />
-    );
+  } else if (cell.rank === 0) {
+    // Enkel de ratingprijs bekend (geen eindrang voor dat jaar)
+    inner = null;
   } else if (cell.rank <= 3) {
     inner = (
       <span
@@ -425,19 +447,51 @@ function PlacementCell({ cell }: { cell?: Cell }) {
       </span>
     );
   }
-  const content = (
+  const content = inner && (
     <span className="inline-flex items-center" title={cell.title}>
       {inner}
     </span>
   );
-  return cell.href ? (
-    <Link
-      href={cell.href}
-      className="inline-block rounded px-0.5 hover:bg-mainAccent/10"
-    >
-      {content}
-    </Link>
-  ) : (
-    content
+  return (
+    <span className="inline-flex items-center gap-0.5">
+      {content &&
+        (cell.href ? (
+          <Link
+            href={cell.href}
+            className="inline-block rounded px-0.5 hover:bg-mainAccent/10"
+          >
+            {content}
+          </Link>
+        ) : (
+          content
+        ))}
+      {cell.ratingPrize && !cell.voorronde && <RatingLintje />}
+    </span>
+  );
+}
+
+/** Lintje voor de ratingprijs, met een korte tooltip in de stijl van de site */
+function RatingLintje({ label = "Ratingprijs", children }: { label?: string; children?: React.ReactNode }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span
+          className="inline-flex cursor-default items-center gap-1"
+          aria-label={label}
+          tabIndex={0}
+        >
+          <Award className="h-4 w-4 text-mainAccent" aria-hidden />
+          {children}
+        </span>
+      </TooltipTrigger>
+      <TooltipContent
+        side="top"
+        sideOffset={6}
+        className="flex items-center gap-1.5 rounded-md border border-gray-200 bg-surface px-2.5 py-1 text-xs font-semibold text-gray-800 shadow-md"
+      >
+        <Award className="h-3.5 w-3.5 text-mainAccent" aria-hidden />
+        {label}
+      </TooltipContent>
+    </Tooltip>
   );
 }
