@@ -28,6 +28,7 @@ import {
   usesBuchholzWorstTieBreak,
 } from "./tieBreakLente"
 import PlayerLink from "@/app/components/PlayerLink"
+import { isVoorrondeReeks } from "@/lib/tournamentSeries"
 
 interface StandingsProps {
   tournament: {
@@ -133,8 +134,11 @@ export default function Standings({ tournament, rounds }: StandingsProps) {
   // Find player with biggest rating gain
   const maxRatingGain = Math.max(...playerScores.map(p => p.ratingDifference || 0))
 
+  // In een voorronde-reeks (bv. Derde Klasse A in 2000) krijgt de top 3 geen medaille
+  const medailles = !isVoorrondeReeks(tournament.class_name)
+
   const getPositionIcon = (position: number) => {
-    switch (position) {
+    switch (medailles ? position : 0) {
       case 1:
         return <Medal className="h-4 w-4 text-yellow-500" />
       case 2:
@@ -148,7 +152,7 @@ export default function Standings({ tournament, rounds }: StandingsProps) {
 
   const getPositionStyle = (position: number) => {
     const base = "flex items-center justify-center w-6 h-6 rounded-full font-bold transition-all"
-    switch (position) {
+    switch (medailles ? position : 0) {
       case 1:
         return `${base} bg-gradient-to-br from-yellow-400 to-yellow-500 text-white shadow-md`
       case 2:
@@ -313,7 +317,7 @@ export default function Standings({ tournament, rounds }: StandingsProps) {
         <div className="space-y-1">
           {playerScores.map((player, idx) => {
             const position = idx + 1
-            const isTop = position <= 3
+            const isTop = medailles && position <= 3
 
             return (
               <div
@@ -369,7 +373,7 @@ export default function Standings({ tournament, rounds }: StandingsProps) {
         <div className="space-y-0.5 border-l border-r border-b border-gray-200 rounded-b-lg overflow-hidden">
           {playerScores.map((player, idx) => {
             const position = idx + 1
-            const isTop = position <= 3
+            const isTop = medailles && position <= 3
             const isBiggestRatingGain = player.ratingDifference === maxRatingGain && maxRatingGain > 0
             return (
               <div

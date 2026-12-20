@@ -202,7 +202,16 @@ export interface Placement {
   /** Gelijk geëindigd met andere spelers zonder beslissende tiebreak */
   shared: boolean;
   players: number;
+  /**
+   * Reeks die de eindstand van de klasse niet bepaalt (bv. Derde Klasse A/B/C vóór de
+   * finale in 2000, Heenronde en Terugronde B in 1982): de top 3 daar krijgt geen medaille.
+   */
+  voorronde: boolean;
 }
+
+/** Klassen opgesplitst in reeksen: enkel de beslissende reeks (Finale, Terugronde A) telt voor de medailles. */
+const isVoorrondeReeks = (className: string | null): boolean =>
+  !!className && /\bklasse\s+(?:[a-e]|heenronde|terugronde\s+[b-z])$/i.test(className.trim());
 
 const placementCategory = (naam: string, isYouth: boolean): PlacementCategory => {
   const n = naam.toLowerCase();
@@ -282,6 +291,7 @@ export async function getPlacementsForUser(userId: number): Promise<Placement[]>
         rank: official ?? honor ?? better + 1,
         shared: official != null || honor != null ? false : tied > 0,
         players: t.participations.length,
+        voorronde: isVoorrondeReeks(t.class_name),
       };
     });
   } catch (error) {

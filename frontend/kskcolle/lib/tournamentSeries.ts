@@ -173,3 +173,11 @@ export function buildEditions(tournaments: SeriesTournament[], key: SeriesKey): 
     })
     .sort((a, b) => b.sortTime - a.sortTime || b.naam.localeCompare(a.naam, "nl"))
 }
+
+/**
+ * Reeks die de eindstand van de klasse niet bepaalt: Derde Klasse A/B/C vóór de finale
+ * (2000), Heenronde en Terugronde B (1982). Enkel de beslissende reeks (Finale,
+ * Terugronde A) deelt medailles uit. Zelfde regel als in de backend (honorService).
+ */
+export const isVoorrondeReeks = (className?: string | null): boolean =>
+  !!className && /\bklasse\s+(?:[a-e]|heenronde|terugronde\s+[b-z])$/i.test(className.trim())

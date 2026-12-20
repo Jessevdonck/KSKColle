@@ -20,6 +20,8 @@ interface Placement {
   rank: number;
   shared: boolean;
   players: number;
+  /** Reeks die de eindstand niet bepaalt (bv. Derde Klasse A vóór de finale): geen medaille */
+  voorronde?: boolean;
 }
 
 /** Eén vakje in de tabel */
@@ -27,6 +29,8 @@ interface Cell {
   rank: number;
   /** Ratingprijs uit de historische erelijst */
   ratingPrize?: boolean;
+  /** Deelname aan een voorronde-reeks: geen medaille, telt niet mee */
+  voorronde?: boolean;
   shared?: boolean;
   players?: number;
   title: string;
@@ -157,10 +161,12 @@ export default function Palmares({
         rank: p.rank,
         shared: p.shared,
         players: p.players,
-        title: `${p.naam}${p.class_name ? ` – ${p.class_name}` : ""}: ${p.rank}e${p.shared ? " (gedeeld)" : ""} van ${p.players}`,
+        voorronde: p.voorronde,
+        title: `${p.naam}${p.class_name ? ` – ${p.class_name}` : ""}: ${p.rank}e${p.shared ? " (gedeeld)" : ""} van ${p.players}${p.voorronde ? " (voorronde, geen medaille)" : ""}`,
         href: `/toernooien/${p.tournament_id}`,
       },
-      true,
+      // De beslissende reeks (bv. de finale) gaat voor op een voorronde in dezelfde klasse
+      !p.voorronde,
     );
   }
   // Historische erelijst enkel waar de database niets heeft
@@ -245,7 +251,9 @@ export default function Palmares({
     else for (let y = jaar - 1; y > next; y--) rows.push({ jaar: y });
   });
 
-  const cells = [...table.values()].flatMap((row) => [...row.values()]);
+  const cells = [...table.values()]
+    .flatMap((row) => [...row.values()])
+    .filter((c) => !c.voorronde);
   const telling = {
     goud: cells.filter((c) => !c.ratingPrize && c.rank === 1).length,
     zilver: cells.filter((c) => !c.ratingPrize && c.rank === 2).length,
@@ -392,7 +400,10 @@ function MedalCount({
 function PlacementCell({ cell }: { cell?: Cell }) {
   if (!cell) return null;
   let inner;
-  if (cell.ratingPrize) {
+  if (cell.voorronde) {
+    // Deelname aan een voorronde-reeks: geen medaille en geen eindrang in de klasse
+    inner = <span className="text-gray-400">·</span>;
+  } else if (cell.ratingPrize) {
     inner = (
       <Award
         className="mx-auto h-4 w-4 text-mainAccent"
