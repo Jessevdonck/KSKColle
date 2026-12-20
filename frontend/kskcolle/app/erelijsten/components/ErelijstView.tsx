@@ -21,6 +21,7 @@ import {
   processRecordsData,
   EXCEL_FILES,
   splitWinners,
+  nameKey,
   type ErelijstFormat,
   type Result,
   type KlasseResult,
@@ -378,58 +379,82 @@ const meervoudigeWinnaars = (winnaars: Array<string | undefined>): TitelRij[] =>
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
 }
 
-/** Voeg automatische podia toe aan een simple/zomer-tabel (jaren die nog niet in de Excel staan). */
-const mergeSimpleHonors = (excelResults: Result[], honors: HonorTournament[], keywords: string[]): Result[] => {
-  const existingYears = new Set(excelResults.map((r) => r.jaar))
-  const byYear = new Map<number, HonorTournament>()
-  for (const h of honorsForCompetition(honors, keywords)) {
-    if (existingYears.has(h.jaar)) continue
-    // Meerdere klasses in hetzelfde jaar: toon de hoogste klasse in de simple tabel
-    const current = byYear.get(h.jaar)
-    if (!current) {
-      byYear.set(h.jaar, h)
-    } else {
-      const rank = (t: HonorTournament) =>
-        t.class_name ? KLASSE_ORDER.indexOf(t.class_name) : -1
-      if (rank(h) < rank(current)) byYear.set(h.jaar, h)
-    }
-  }
-  const extra: Result[] = [...byYear.values()]
-    .sort((a, b) => a.jaar - b.jaar)
-    .map((h) => ({
-      jaar: h.jaar,
-      eerste: honorName(h, 1),
-      tweede: honorName(h, 2),
-      derde: honorName(h, 3),
-      ratingprijs: '',
-    }))
-  return [...excelResults, ...extra]
+/** Zelfde speler(s)? Vergelijkt zonder hoofdletters, accenten of volgorde bij gedeelde plaatsen. */
+const zelfdeSpelers = (a: string, b: string): boolean => {
+  const key = (cel: string) => splitWinners(cel).map(nameKey).sort().join('|')
+  return key(a) === key(b)
 }
 
-/** Voeg automatische podia toe aan een klasses-tabel (jaren die nog niet in de Excel staan). */
-const mergeKlasseHonors = (excelResults: KlasseResult[], honors: HonorTournament[], keywords: string[]): KlasseResult[] => {
-  const existingYears = new Set(excelResults.map((r) => r.jaar))
-  const byYear = new Map<number, KlasseResult>()
-  for (const h of honorsForCompetition(honors, keywords)) {
-    if (existingYears.has(h.jaar)) continue
-    const year = byYear.get(h.jaar) ?? { jaar: h.jaar, klasses: [] }
-    year.klasses.push({
-      klasse: h.class_name || 'Hoofdtoernooi',
-      eerste: honorName(h, 1),
-      tweede: honorName(h, 2),
-      derde: honorName(h, 3),
-    })
-    byYear.set(h.jaar, year)
+/**
+ * Vul een podium uit de Excel aan met het podium uit de database: lege plaatsen worden
+ * ingevuld, maar enkel als de winnaar dezelfde is (anders gaat de Excel volledig voor).
+ */
+const vulPodiumAan = <T extends { eerste?: string; tweede?: string; derde?: string }>(excel: T, db: { eerste: string; tweede: string; derde: string }): T => {
+  if (excel.eerste && !zelfdeSpelers(excel.eerste, db.eerste)) return excel
+  return {
+    ...excel,
+    eerste: excel.eerste || db.eerste,
+    tweede: excel.tweede || db.tweede,
+    derde: excel.derde || db.derde,
   }
-  const extra = [...byYear.values()]
-    .map((y) => ({
-      ...y,
-      klasses: y.klasses.sort(
-        (a, b) => KLASSE_ORDER.indexOf(a.klasse) - KLASSE_ORDER.indexOf(b.klasse),
-      ),
-    }))
+}
+
+const podiumVan = (h: HonorTournament) => ({
+  eerste: honorName(h, 1),
+  tweede: honorName(h, 2),
+  derde: honorName(h, 3),
+})
+
+/**
+ * Vul een simple/zomer-tabel (één podium per jaar) aan met de podia uit de database:
+ * jaren die niet in de Excel staan worden toegevoegd, bestaande jaren aangevuld.
+ */
+const mergeSimpleHonors = (excelResults: Result[], honors: HonorTournament[], keywords: string[]): Result[] => {
+  const byYear = new Map<number, HonorTournament>()
+  for (const h of honorsForCompetition(honors, keywords)) {
+    // Meerdere klasses in hetzelfde jaar: de hoogste klasse telt voor de simple tabel
+    const current = byYear.get(h.jaar)
+    if (!current || klasseRang(h.class_name) < klasseRang(current.class_name)) byYear.set(h.jaar, h)
+  }
+  const excelYears = new Set(excelResults.map((r) => r.jaar))
+  const aangevuld = excelResults.map((r) => {
+    const h = byYear.get(r.jaar)
+    return h ? vulPodiumAan(r, podiumVan(h)) : r
+  })
+  const extra: Result[] = [...byYear.values()]
+    .filter((h) => !excelYears.has(h.jaar))
+    .map((h) => ({ jaar: h.jaar, ...podiumVan(h), ratingprijs: '' }))
+  return [...aangevuld, ...extra].sort((a, b) => a.jaar - b.jaar)
+}
+
+/** Klassenaam uit de database ("Vijfde Klasse") in de schrijfwijze van de Excel ("5de Klasse"). */
+const EXCEL_KLASSEN = ['1ste Klasse', '2de Klasse', '3de Klasse', '4de Klasse', '5de Klasse']
+const excelKlasseNaam = (klasse: string): string => {
+  const i = klasseIndex(klasse)
+  return i >= 0 ? EXCEL_KLASSEN[i] : klasse
+}
+
+/**
+ * Vul een klasses-tabel aan met de podia uit de database: ontbrekende jaren en klassen worden
+ * toegevoegd, en lege plaatsen in een bestaande klasse ingevuld (als de winnaar overeenkomt).
+ */
+const mergeKlasseHonors = (excelResults: KlasseResult[], honors: HonorTournament[], keywords: string[]): KlasseResult[] => {
+  const perJaar = new Map<number, KlasseResult>(
+    excelResults.map((y) => [y.jaar, { ...y, klasses: [...y.klasses] }]),
+  )
+  for (const h of honorsForCompetition(honors, keywords)) {
+    const klasse = excelKlasseNaam(h.class_name || 'Hoofdtoernooi')
+    const year = perJaar.get(h.jaar) ?? { jaar: h.jaar, klasses: [] }
+    const i = year.klasses.findIndex(
+      (k) => k.klasse === klasse || (klasseIndex(k.klasse) >= 0 && klasseIndex(k.klasse) === klasseIndex(klasse)),
+    )
+    if (i >= 0) year.klasses[i] = vulPodiumAan(year.klasses[i], podiumVan(h))
+    else year.klasses.push({ klasse, ...podiumVan(h) })
+    perJaar.set(h.jaar, year)
+  }
+  return [...perJaar.values()]
+    .map((y) => ({ ...y, klasses: [...y.klasses].sort((a, b) => klasseRang(a.klasse) - klasseRang(b.klasse)) }))
     .sort((a, b) => a.jaar - b.jaar)
-  return [...excelResults, ...extra]
 }
 
 export default function ErelijstView({ slug }: { slug: string }) {

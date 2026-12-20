@@ -2,6 +2,7 @@ import Router from '@koa/router';
 import Joi from 'joi';
 import validate from '../core/validation';
 import * as honorService from '../service/honorService';
+import { withShortLivedCache } from '../core/withShortLivedCache';
 import type { ChessAppContext, ChessAppState } from '../types/koa';
 
 /**
@@ -12,7 +13,8 @@ import type { ChessAppContext, ChessAppState } from '../types/koa';
  * @apiSuccess {Object[]} items Podia per afgesloten toernooi (erelijsten).
  */
 const getAllHonors = async (ctx: any) => {
-  const honors = await honorService.getAllHonors();
+  // Berekend over alle afgesloten toernooien: kort cachen (een afgesloten toernooi verschijnt na max. 1 minuut)
+  const honors = await withShortLivedCache('honors:all', 60_000, () => honorService.getAllHonors());
   ctx.body = { items: honors };
 };
 getAllHonors.validationScheme = null;

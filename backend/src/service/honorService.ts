@@ -44,7 +44,9 @@ export async function saveTournamentPodium(
       orderBy: { ronde_datum: 'desc' },
       select: { ronde_datum: true },
     });
-    const jaar = (lastRound?.ronde_datum ?? new Date()).getFullYear();
+    // Seizoen ("Herfstcompetitie 2026-2027") telt voor het eindjaar, zoals in de erelijsten
+    const tour = await prisma.tournament.findUnique({ where: { tournament_id: tournamentId }, select: { naam: true } });
+    const jaar = jaarVanToernooi(tour?.naam ?? '', lastRound?.ronde_datum) ?? new Date().getFullYear();
 
     await prisma.$transaction([
       prisma.tournamentHonor.deleteMany({
@@ -120,69 +122,119 @@ export async function getHonorsForUser(userId: number) {
 }
 
 /**
- * Alle automatisch vastgelegde podia, gegroepeerd per toernooi
- * (voor de erelijsten-pagina).
+ * Jaar van een toernooi zoals in de erelijsten en het palmares: het (laatste) jaartal uit de
+ * naam ("Herfstcompetitie 2026-2027" -> 2027), anders het jaar van de laatste ronde.
  */
-export async function getAllHonors() {
+const jaarVanToernooi = (naam: string, laatsteRonde?: Date | null): number | null => {
+  const jaar = naam.match(/(19|20)\d{2}/g)?.at(-1);
+  if (jaar) return Number(jaar);
+  return laatsteRonde ? laatsteRonde.getFullYear() : null;
+};
+
+/** Competities die niet afgewerkt raakten: geen podium in de erelijsten (zoals in het palmares). */
+const NIET_AFGEWERKT = ['herfstcompetitie 2020-2021'];
+
+/** "Derde Klasse Finale" / "Derde Klasse Terugronde A" -> "Derde Klasse" (de beslissende reeks) */
+const klasseZonderReeks = (className: string | null): string | null =>
+  className?.trim().replace(/\s+(finale|terugronde\s+a)$/i, '') ?? null;
+
+type PodiumUser = { user_id: number; voornaam: string; achternaam: string };
+type ErelijstPodium = {
+  tournament_id: number;
+  naam: string;
+  class_name: string | null;
+  is_youth: boolean;
+  jaar: number;
+  podium: Array<{ position: number; user: PodiumUser }>;
+};
+
+/**
+ * Podium (plaats 1-3) uit de eindstand: de officiële eindrang als iedereen die heeft,
+ * anders punten en tie-break; bij volledige gelijkstand delen de spelers de plaats.
+ */
+const podiumUitStand = (
+  deelnemers: Array<{ score: number | null; tie_break: number | null; final_rank: number | null; user: PodiumUser }>,
+): Array<{ position: number; user: PodiumUser }> => {
+  if (deelnemers.length === 0) return [];
+  const officieel = deelnemers.every((d) => d.final_rank != null);
+  const rang = (d: (typeof deelnemers)[number]) => {
+    if (officieel) return 1 + deelnemers.filter((o) => o.final_rank! < d.final_rank!).length;
+    const score = d.score ?? 0;
+    return (
+      1 +
+      deelnemers.filter((o) => {
+        const s = o.score ?? 0;
+        if (s !== score) return s > score;
+        return o.tie_break != null && d.tie_break != null && o.tie_break > d.tie_break;
+      }).length
+    );
+  };
+  return deelnemers
+    .map((d) => ({ position: rang(d), user: d.user }))
+    .filter((d) => d.position <= 3)
+    .sort((a, b) => a.position - b.position);
+};
+
+/**
+ * Podia van alle afgesloten toernooien, per toernooi (en per klasse), voor de erelijsten.
+ *
+ * Een bij het afsluiten vastgelegd podium gaat voor; anders wordt het podium uit de eindstand
+ * berekend, zoals het palmares op de profielen. Samengevoegde klassen ("Vierde en Vijfde
+ * Klasse") worden opgesplitst per eigen klasse; voorronde-reeksen (Derde Klasse A/B/C,
+ * Heenronde, Terugronde B) krijgen geen podium, de finale telt voor de klasse.
+ * De erelijst-Excels blijven de hoofdbron: de frontend vult er enkel ontbrekende jaren,
+ * klassen en plaatsen mee aan.
+ */
+export async function getAllHonors(): Promise<ErelijstPodium[]> {
   try {
-    const honors = await prisma.tournamentHonor.findMany({
+    const tournaments = await prisma.tournament.findMany({
+      where: { finished: true },
       select: {
-        honor_id: true,
-        position: true,
-        jaar: true,
-        tournament: {
-          select: {
-            tournament_id: true,
-            naam: true,
-            class_name: true,
-            is_youth: true,
-          },
+        tournament_id: true,
+        naam: true,
+        class_name: true,
+        is_youth: true,
+        rounds: { select: { ronde_datum: true }, orderBy: { ronde_datum: 'desc' }, take: 1 },
+        honors: {
+          select: { position: true, user: { select: { user_id: true, voornaam: true, achternaam: true } } },
+          orderBy: { position: 'asc' },
         },
-        user: {
+        participations: {
           select: {
-            user_id: true,
-            voornaam: true,
-            achternaam: true,
+            score: true,
+            tie_break: true,
+            final_rank: true,
+            klasse_categorie: true,
+            user: { select: { user_id: true, voornaam: true, achternaam: true } },
           },
         },
       },
-      orderBy: [{ jaar: 'desc' }, { tournament_id: 'desc' }, { position: 'asc' }],
+      orderBy: { tournament_id: 'desc' },
     });
 
-    // Groepeer per toernooi zodat de frontend één rij per toernooi kan tonen
-    const byTournament = new Map<
-      number,
-      {
-        tournament_id: number;
-        naam: string;
-        class_name: string | null;
-        is_youth: boolean;
-        jaar: number;
-        podium: Array<{
-          position: number;
-          user: { user_id: number; voornaam: string; achternaam: string };
-        }>;
-      }
-    >();
+    const result: ErelijstPodium[] = [];
+    for (const t of tournaments) {
+      if (NIET_AFGEWERKT.includes(t.naam.trim().toLowerCase())) continue;
+      if (isVoorrondeReeks(t.class_name)) continue;
+      const jaar = jaarVanToernooi(t.naam, t.rounds[0]?.ronde_datum);
+      if (jaar == null) continue;
+      const basis = { tournament_id: t.tournament_id, naam: t.naam, is_youth: t.is_youth, jaar };
 
-    for (const honor of honors) {
-      const t = honor.tournament;
-      let entry = byTournament.get(t.tournament_id);
-      if (!entry) {
-        entry = {
-          tournament_id: t.tournament_id,
-          naam: t.naam,
-          class_name: t.class_name,
-          is_youth: t.is_youth,
-          jaar: honor.jaar,
-          podium: [],
-        };
-        byTournament.set(t.tournament_id, entry);
+      // Samengevoegde klasse met gekende categorieën: één podium per eigen klasse
+      const categorieen = [...new Set(t.participations.map((p) => p.klasse_categorie))];
+      const gesplitst = categorieen.every((c) => eigenKlasse(t.class_name, c) != null);
+      if (gesplitst && t.participations.length > 0) {
+        for (const c of categorieen.sort()) {
+          const podium = podiumUitStand(t.participations.filter((p) => p.klasse_categorie === c));
+          if (podium.length) result.push({ ...basis, class_name: eigenKlasse(t.class_name, c), podium });
+        }
+        continue;
       }
-      entry.podium.push({ position: honor.position, user: honor.user });
+
+      const podium = t.honors.length ? t.honors : podiumUitStand(t.participations);
+      if (podium.length) result.push({ ...basis, class_name: klasseZonderReeks(t.class_name), podium });
     }
-
-    return [...byTournament.values()];
+    return result;
   } catch (error) {
     throw handleDBError(error);
   }

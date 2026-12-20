@@ -554,7 +554,7 @@ export const klasseIndex = (klasse: string): number => {
 }
 
 /** Naamsleutel zonder hoofdletters, accenten of dubbele spaties ("Diégo" = "Diego") */
-const nameKey = (naam: string): string =>
+export const nameKey = (naam: string): string =>
   naam.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase()
 
 /**
