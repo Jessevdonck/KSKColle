@@ -25,6 +25,7 @@ interface SevillaPlayer {
   RtgDif: number; // Rating difference
   RatedGames: number;
   ModifiedMedian?: number; // Buchholz-worst from Sevilla
+  Category?: string; // "001", "002", ...: klasse binnen een samengevoegde klasse
   Game: SevillaGame[];
   Abs?: {
     Round: number;
@@ -104,6 +105,16 @@ interface SevillaTournament {
   CompData?: { PairingSyst?: string };
   GroupReport: SevillaGroup[];
 }
+
+/**
+ * Categorie van de speler (Sevilla "Category" 001, 002, ...). Bij samengevoegde klassen
+ * ("Vierde en Vijfde Klasse") speelt categorie 1 in de hogere en categorie 2 in de lagere
+ * klasse. De History-spelers hebben geen categorie: dan laten we het veld ongemoeid.
+ */
+const klasseCategorie = (p: SevillaPlayer): { klasse_categorie?: number } => {
+  const n = p.Category ? parseInt(p.Category, 10) : NaN;
+  return Number.isFinite(n) && n > 0 ? { klasse_categorie: n } : {};
+};
 
 export class SevillaImporterService {
   /**
@@ -549,6 +560,7 @@ export class SevillaImporterService {
             sevilla_initial_rating: sevillaPlayer.IRtg, // Initial rating
             sevilla_final_rating: sevillaPlayer.Rating, // Final rating
             sevilla_rating_change: sevillaPlayer.RtgDif, // Rating difference from Sevilla
+            ...klasseCategorie(sevillaPlayer),
             // Don't use ModifiedMedian - it's not the same as Buchholz-worst
             // We'll calculate Buchholz-worst separately in tieBreakService
             tie_break: null,
@@ -568,6 +580,7 @@ export class SevillaImporterService {
             sevilla_initial_rating: sevillaPlayer.IRtg, // Initial rating
             sevilla_final_rating: sevillaPlayer.Rating, // Final rating
             sevilla_rating_change: sevillaPlayer.RtgDif, // Rating difference from Sevilla
+            ...klasseCategorie(sevillaPlayer),
             // Don't use ModifiedMedian - it's not the same as Buchholz-worst
             // We'll calculate Buchholz-worst separately in tieBreakService
             // Don't overwrite existing tie_break if it was already calculated

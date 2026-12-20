@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client';
 import { getLogger } from '../core/logging';
 
 /**
- * Kolommen die nieuwer zijn dan de database (manuele migraties 000036-000039).
+ * Kolommen die nieuwer zijn dan de database (manuele migraties 000036-000040).
  * Bij het opstarten worden ze toegevoegd als ze nog niet bestaan, zodat een deploy
  * niet afhangt van het manueel uitvoeren van de SQL-scripts. Idempotent: een
  * kolom die al bestaat wordt overgeslagen.
@@ -14,6 +14,7 @@ const KOLOMMEN: Array<{ tabel: string; kolom: string; definitie: string }> = [
   { tabel: 'User', kolom: 'jeugd_stap', definitie: 'TINYINT NULL' },
   { tabel: 'Notification', kolom: 'link', definitie: 'VARCHAR(255) NULL' },
   { tabel: 'User', kolom: 'wrapped_gezien', definitie: 'INT NULL' },
+  { tabel: 'Participation', kolom: 'klasse_categorie', definitie: 'INT NULL' },
 ];
 
 export async function ensureColumns(prisma: PrismaClient): Promise<void> {

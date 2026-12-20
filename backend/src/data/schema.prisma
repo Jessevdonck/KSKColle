@@ -175,6 +175,10 @@ model Participation {
 
   /// Officiële eindrang (1 = winnaar), vastgelegd bij het afsluiten (zelfde berekening als de getoonde eindstand)
   final_rank         Int?
+
+  /// Categorie uit Sevilla (1, 2, ...): bij een samengevoegde klasse ("Vierde en Vijfde Klasse")
+  /// speelt categorie 1 in de eerste en categorie 2 in de tweede genoemde klasse
+  klasse_categorie   Int?
   
   // Sevilla rating data
   sevilla_initial_rating Int?         // Rating bij start van de competitie (IRtg uit Sevilla, of snapshot bij inschrijving)

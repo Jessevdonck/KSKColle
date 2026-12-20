@@ -213,6 +213,17 @@ export interface Placement {
 const isVoorrondeReeks = (className: string | null): boolean =>
   !!className && /\bklasse\s+(?:[a-e]|heenronde|terugronde\s+[b-z])$/i.test(className.trim());
 
+/**
+ * Samengevoegde klasse ("Vierde en Vijfde Klasse", "Tweede en Derde Klasse"): de klasse
+ * waarin een speler met deze Sevilla-categorie eigenlijk speelde (1 = eerste genoemde,
+ * 2 = tweede genoemde). Null als de klasse niet samengevoegd is of de categorie ontbreekt.
+ */
+export const eigenKlasse = (className: string | null, categorie: number | null | undefined): string | null => {
+  const m = className?.trim().match(/^(\S+)\s+en\s+(\S+)\s+(klasse)$/i);
+  if (!m || (categorie !== 1 && categorie !== 2)) return null;
+  return `${categorie === 1 ? m[1] : m[2]} ${m[3]}`;
+};
+
 const placementCategory = (naam: string, isYouth: boolean): PlacementCategory => {
   const n = naam.toLowerCase();
   if (isYouth || n.includes('jeugd')) return 'jeugd';
@@ -248,7 +259,7 @@ export async function getPlacementsForUser(userId: number): Promise<Placement[]>
           naam: true,
           class_name: true,
           is_youth: true,
-          participations: { select: { user_id: true, score: true, tie_break: true, final_rank: true } },
+          participations: { select: { user_id: true, score: true, tie_break: true, final_rank: true, klasse_categorie: true } },
           rounds: { select: { ronde_datum: true }, orderBy: { ronde_datum: 'desc' }, take: 1 },
         },
       }),
@@ -261,10 +272,16 @@ export async function getPlacementsForUser(userId: number): Promise<Placement[]>
 
     return tournaments.map((t) => {
       const me = t.participations.find((p) => p.user_id === userId)!;
+      // Samengevoegde klasse: rangschikken binnen de eigen klasse, de spelers van de
+      // andere klasse weggedacht (bv. 2025: Vierde en Vijfde Klasse samen gespeeld)
+      const klasse = eigenKlasse(t.class_name, me.klasse_categorie);
+      const pool = klasse
+        ? t.participations.filter((p) => p.klasse_categorie === me.klasse_categorie)
+        : t.participations;
       const myScore = me.score ?? 0;
       let better = 0;
       let tied = 0;
-      for (const p of t.participations) {
+      for (const p of pool) {
         if (p.user_id === userId) continue;
         const s = p.score ?? 0;
         if (s > myScore) better++;
@@ -276,21 +293,30 @@ export async function getPlacementsForUser(userId: number): Promise<Placement[]>
           }
         }
       }
-      const honor = honorBy.get(t.tournament_id);
-      // Officiële eindrang (bij het afsluiten vastgelegd) gaat voor
-      const official = me.final_rank ?? null;
+      // Een vastgelegd podium geldt voor de samengevoegde klasse als geheel
+      const honor = klasse ? undefined : honorBy.get(t.tournament_id);
+      // Officiële eindrang (bij het afsluiten vastgelegd) gaat voor; binnen een
+      // samengevoegde klasse telt enkel wie in dezelfde klasse vóór de speler eindigde
+      const official =
+        me.final_rank == null
+          ? null
+          : klasse
+            ? pool.every((p) => p.final_rank != null)
+              ? 1 + pool.filter((p) => p.final_rank! < me.final_rank!).length
+              : null
+            : me.final_rank;
       // Seizoenen ("Herfstcompetitie 2024-2025") tellen voor het eindjaar, zoals in de erelijsten
       const yearInName = t.naam.match(/(19|20)\d{2}/g)?.at(-1);
       const lastRound = t.rounds[0]?.ronde_datum;
       return {
         tournament_id: t.tournament_id,
         naam: t.naam,
-        class_name: t.class_name,
+        class_name: klasse ?? t.class_name,
         jaar: yearInName ? Number(yearInName) : lastRound ? lastRound.getFullYear() : null,
         category: placementCategory(t.naam, t.is_youth),
         rank: official ?? honor ?? better + 1,
         shared: official != null || honor != null ? false : tied > 0,
-        players: t.participations.length,
+        players: pool.length,
         voorronde: isVoorrondeReeks(t.class_name),
       };
     });
