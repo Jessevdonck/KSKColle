@@ -61,6 +61,24 @@ const createClickableName = (name: string): ReactNode => {
   return <PlayerLink name={displayName} className="text-gray-900" />
 }
 
+/** Medailles in zachte tinten (zoals in het palmares op het profiel) */
+const MEDAIL_STIJL: Record<1 | 2 | 3, string> = {
+  1: "bg-[#F7E6BF] text-[#5c4813]",
+  2: "bg-[#F0F0F0] text-[#3f3f46] ring-1 ring-inset ring-[#d4d4d8]",
+  3: "bg-[#F3CABF] text-[#6b2f1f]",
+}
+const MEDAIL_LABEL: Record<1 | 2 | 3, string> = { 1: "Winnaar", 2: "Tweede", 3: "Derde" }
+
+/** Kolomkop met een medaille-bolletje, eventueel met tekst ernaast */
+const MedalHeader = ({ plaats, label }: { plaats: 1 | 2 | 3; label?: string | false }) => (
+  <span className="inline-flex items-center gap-1.5" title={MEDAIL_LABEL[plaats]}>
+    <span className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${MEDAIL_STIJL[plaats]}`}>
+      {plaats}
+    </span>
+    {label !== false && <span className={label ? '' : 'hidden sm:inline'}>{label ?? MEDAIL_LABEL[plaats]}</span>}
+  </span>
+)
+
 // ---------------------------------------------------------------------------
 // Gedeelde UI-template: één consistente, compacte tabelstijl voor elke erelijst.
 // ---------------------------------------------------------------------------
@@ -109,7 +127,7 @@ function ErelijstTable<T>({
             {columns.map((col, i) => (
               <th
                 key={i}
-                className={`px-2 py-1.5 font-semibold text-gray-600 border-b border-gray-200 truncate ${col.align === 'center' ? 'text-center' : 'text-left'}`}
+                className={`px-1 sm:px-2 py-1 font-semibold text-gray-600 border-b border-gray-200 truncate ${col.align === 'center' ? 'text-center' : 'text-left'}`}
               >
                 {col.header}
               </th>
@@ -122,7 +140,7 @@ function ErelijstTable<T>({
               {columns.map((col, i) => (
                 <td
                   key={i}
-                  className={`px-2 py-1.5 truncate text-gray-700 ${col.align === 'center' ? 'text-center' : ''} ${col.emphasize ? 'font-medium text-gray-900' : ''}`}
+                  className={`px-1 sm:px-2 py-1 sm:truncate text-gray-700 ${col.align === 'center' ? 'text-center' : ''} ${col.emphasize ? 'font-medium text-gray-900' : ''}`}
                 >
                   {col.render(row)}
                 </td>
@@ -139,7 +157,7 @@ function ErelijstTable<T>({
 function ErelijstSection({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
     <div className="border border-gray-200 rounded-lg overflow-hidden">
-      <div className="bg-gray-50 px-3 py-1.5 border-b border-gray-200">
+      <div className="bg-gray-50 px-2 py-1 border-b border-gray-200">
         <h3 className="text-xs font-bold text-gray-700">{title}</h3>
       </div>
       {children}
@@ -203,7 +221,7 @@ function KlasseTable({
   }
 
   const name = (v?: string) => createClickableName(v || '-')
-  const cell = 'px-2 py-1.5 align-top text-gray-700 break-words'
+  const cell = 'px-2 py-1 align-top text-gray-700 break-words'
   return (
     <div className="overflow-auto">
       <table className="w-full table-fixed text-xs">
@@ -216,11 +234,11 @@ function KlasseTable({
         </colgroup>
         <thead className="sticky top-0 z-10 bg-gray-50">
           <tr>
-            <th className="px-2 py-1.5 text-left font-semibold text-gray-600 border-b border-gray-200">Jaar</th>
-            {!klasse && <th className="px-2 py-1.5 text-left font-semibold text-gray-600 border-b border-gray-200"><span className="sm:hidden">Kl.</span><span className="hidden sm:inline">Klasse</span></th>}
-            <th className="px-2 py-1.5 text-left font-semibold text-gray-600 border-b border-gray-200">🥇</th>
-            <th className="px-2 py-1.5 text-left font-semibold text-gray-600 border-b border-gray-200">🥈</th>
-            <th className="px-2 py-1.5 text-left font-semibold text-gray-600 border-b border-gray-200">🥉</th>
+            <th className="px-2 py-1 text-left font-semibold text-gray-600 border-b border-gray-200">Jaar</th>
+            {!klasse && <th className="px-2 py-1 text-left font-semibold text-gray-600 border-b border-gray-200"><span className="sm:hidden">Kl.</span><span className="hidden sm:inline">Klasse</span></th>}
+            <th className="px-2 py-1 text-left font-semibold text-gray-600 border-b border-gray-200"><MedalHeader plaats={1} /></th>
+            <th className="px-2 py-1 text-left font-semibold text-gray-600 border-b border-gray-200"><MedalHeader plaats={2} /></th>
+            <th className="px-2 py-1 text-left font-semibold text-gray-600 border-b border-gray-200"><MedalHeader plaats={3} /></th>
           </tr>
         </thead>
         {groups.map((g, gi) => (
@@ -228,7 +246,7 @@ function KlasseTable({
             {g.rows.map((k, i) => (
               <tr key={k.klasse} className={i === 0 ? 'border-t border-gray-200' : ''}>
                 {i === 0 && (
-                  <td rowSpan={g.rows.length} className="px-2 py-1.5 align-top font-semibold text-gray-900">
+                  <td rowSpan={g.rows.length} className="px-2 py-1 align-top font-semibold text-gray-900">
                     {yearCell(g.jaar)}
                   </td>
                 )}
@@ -245,22 +263,43 @@ function KlasseTable({
   )
 }
 
+/** Maximale kaartbreedte per formaat (ranking, records en snelschaak gebruiken de volle breedte) */
+const KAART_BREEDTE: Record<string, string> = {
+  simple: 'max-w-6xl',
+  klasses: 'max-w-6xl',
+  zomer: 'max-w-3xl',
+  konijn: 'max-w-lg',
+  quiz: 'max-w-3xl',
+  megalijst: 'max-w-4xl',
+}
+
+/** Hoofdtabel met daarnaast (vanaf lg) de meervoudige winnaars; op kleinere schermen eronder */
+const MetZijkolom = ({ children, zij }: { children: ReactNode; zij: ReactNode }) =>
+  zij ? (
+    <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="min-w-0">{children}</div>
+      <div className="min-w-0">{zij}</div>
+    </div>
+  ) : (
+    <>{children}</>
+  )
+
 const colYear: ErelijstColumn<{ jaar: number }> = {
   header: "Jaar",
   emphasize: true,
-  width: "64px",
+  width: "48px",
   render: (r) => r.jaar,
 }
 const colGoud = <T,>(get: (r: T) => string | undefined): ErelijstColumn<T> => ({
-  header: "🥇",
+  header: <MedalHeader plaats={1} />,
   render: (r) => createClickableName(get(r) || "-"),
 })
 const colZilver = <T,>(get: (r: T) => string | undefined): ErelijstColumn<T> => ({
-  header: "🥈",
+  header: <MedalHeader plaats={2} />,
   render: (r) => createClickableName(get(r) || "-"),
 })
 const colBrons = <T,>(get: (r: T) => string | undefined): ErelijstColumn<T> => ({
-  header: "🥉",
+  header: <MedalHeader plaats={3} />,
   render: (r) => createClickableName(get(r) || "-"),
 })
 
@@ -471,7 +510,8 @@ export default function ErelijstView({ slug }: { slug: string }) {
   const [loading, setLoading] = useState(false)
   const [currentFormat, setCurrentFormat] = useState<ErelijstFormat>(tournament?.format ?? 'simple')
   /** Klassefilter bij het clubkampioenschap: null = alle klassen */
-  const [klasseFilter, setKlasseFilter] = useState<string | null>(null)
+  // Gekozen klasse-tab (null = alle klassen); standaard de 1ste Klasse
+  const [klasseFilter, setKlasseFilter] = useState<string | null>(KLASSE_LABELS[0])
 
   // Automatisch vastgelegde podia van afgesloten toernooien
   // (geen `= []` default: een nieuwe array per render zou de effect-dependency
@@ -676,12 +716,12 @@ export default function ErelijstView({ slug }: { slug: string }) {
   )
 
   const meervoudigeTitelsSection = meervoudigeTitels.length > 0 ? (
-    <div className="mt-3">
+    <div>
       {meervoudigeWinnaarsHeading}
       <ErelijstTable
         columns={[
           { header: "Speler", emphasize: true, width: "70%", render: ([speler]: TitelRij) => createClickableName(speler) },
-          { header: "🥇 Titels", align: 'center', render: ([, aantal]: TitelRij) => <span className="font-bold">{aantal}</span> },
+          { header: <MedalHeader plaats={1} label="Titels" />, align: 'center', render: ([, aantal]: TitelRij) => <span className="font-bold">{aantal}</span> },
         ]}
         rows={meervoudigeTitels}
         keyFn={([speler]) => speler}
@@ -700,7 +740,7 @@ export default function ErelijstView({ slug }: { slug: string }) {
             <ErelijstTable
               columns={[
                 { header: "Speler", emphasize: true, width: "70%", render: ([speler]: TitelRij) => createClickableName(speler) },
-                { header: "🥇 Titels", align: 'center', render: ([, aantal]: TitelRij) => <span className="font-bold">{aantal}</span> },
+                { header: <MedalHeader plaats={1} label="Titels" />, align: 'center', render: ([, aantal]: TitelRij) => <span className="font-bold">{aantal}</span> },
               ]}
               rows={rijen}
               keyFn={([speler]) => speler}
@@ -712,16 +752,16 @@ export default function ErelijstView({ slug }: { slug: string }) {
   ) : null
 
   const meervoudigeGoudZilverBronsSection = spelersGesorteerd.length > 0 ? (
-    <div className="mt-3">
+    <div>
       {meervoudigeWinnaarsHeading}
       <ErelijstTable
         columns={[
-          { header: "Speler", emphasize: true, width: "35%", render: ([speler]: [string, PrijzenTelling]) => createClickableName(speler) },
-          { header: "🥇", align: 'center', render: ([, t]: [string, PrijzenTelling]) => t.goud },
-          { header: "🥈", align: 'center', render: ([, t]: [string, PrijzenTelling]) => t.zilver },
-          { header: "🥉", align: 'center', render: ([, t]: [string, PrijzenTelling]) => t.brons },
-          { header: "Ratingprijs", align: 'center', render: ([, t]: [string, PrijzenTelling]) => t.ratingprijs },
-          { header: "Totaal", align: 'center', render: ([, t]: [string, PrijzenTelling]) => <span className="font-bold">{t.goud + t.zilver + t.brons + t.ratingprijs}</span> },
+          { header: "Speler", emphasize: true, render: ([speler]: [string, PrijzenTelling]) => createClickableName(speler) },
+          { header: <MedalHeader plaats={1} label={false} />, align: 'center', width: "36px", render: ([, t]: [string, PrijzenTelling]) => t.goud },
+          { header: <MedalHeader plaats={2} label={false} />, align: 'center', width: "36px", render: ([, t]: [string, PrijzenTelling]) => t.zilver },
+          { header: <MedalHeader plaats={3} label={false} />, align: 'center', width: "36px", render: ([, t]: [string, PrijzenTelling]) => t.brons },
+          { header: "Ratingprijs", align: 'center', width: "90px", render: ([, t]: [string, PrijzenTelling]) => t.ratingprijs },
+          { header: "Totaal", align: 'center', width: "52px", render: ([, t]: [string, PrijzenTelling]) => <span className="font-bold">{t.goud + t.zilver + t.brons + t.ratingprijs}</span> },
         ]}
         rows={spelersGesorteerd}
         keyFn={([speler]) => speler}
@@ -763,11 +803,9 @@ export default function ErelijstView({ slug }: { slug: string }) {
       </Link>
 
       {selectedTournament && (
-        // Smalle lijsten (jaar + winnaar) niet over de volle breedte uitrekken
+        // Lijsten niet over de volle schermbreedte uitrekken: namen blijven dicht bij elkaar
         <div
-          className={`bg-surface rounded-lg border border-gray-200 overflow-hidden shadow-sm ${
-            currentFormat === 'zomer' || currentFormat === 'konijn' ? 'max-w-lg' : ''
-          }`}
+          className={`bg-surface rounded-lg border border-gray-200 overflow-hidden shadow-sm ${KAART_BREEDTE[currentFormat] ?? ''}`}
         >
           <div className="border-b border-border/50 bg-surface px-3 py-2">
             <h2 className="text-sm font-semibold text-gray-900 flex items-center space-x-2">
@@ -776,7 +814,7 @@ export default function ErelijstView({ slug }: { slug: string }) {
             </h2>
           </div>
 
-          <div className="p-3">
+          <div className="p-2 sm:p-3">
             {loading ? (
               <div className="flex items-center justify-center py-8">
                 <div className="flex items-center space-x-2">
@@ -840,9 +878,9 @@ export default function ErelijstView({ slug }: { slug: string }) {
                       <ErelijstTable
                         columns={[
                           { header: "Speler", emphasize: true, width: "40%", render: (r: RankingResult) => createClickableName(r.speler) },
-                          { header: "🥇", align: 'center', render: (r: RankingResult) => <span className="text-green-600 font-semibold">{r.klasses[klasseIndex].eerste}</span> },
-                          { header: "🥈", align: 'center', render: (r: RankingResult) => <span className="text-gray-600 font-semibold">{r.klasses[klasseIndex].tweede}</span> },
-                          { header: "🥉", align: 'center', render: (r: RankingResult) => <span className="text-yellow-600 font-semibold">{r.klasses[klasseIndex].derde}</span> },
+                          { header: <MedalHeader plaats={1} label={false} />, align: 'center', render: (r: RankingResult) => <span className="font-semibold">{r.klasses[klasseIndex].eerste}</span> },
+                          { header: <MedalHeader plaats={2} label={false} />, align: 'center', render: (r: RankingResult) => <span className="font-semibold">{r.klasses[klasseIndex].tweede}</span> },
+                          { header: <MedalHeader plaats={3} label={false} />, align: 'center', render: (r: RankingResult) => <span className="font-semibold">{r.klasses[klasseIndex].derde}</span> },
                         ]}
                         rows={klasseRows}
                         keyFn={(r) => r.speler}
@@ -885,35 +923,34 @@ export default function ErelijstView({ slug }: { slug: string }) {
             ) : currentFormat === 'klasses' ? (
               <>
                 {klassenAanwezig.length > 1 && (
-                  <div className="mb-2 flex flex-wrap gap-1.5" role="group" aria-label="Klasse">
-                    {[null, ...klassenAanwezig].map((k) => {
+                  <div
+                    className="-mx-2 -mt-2 mb-2 flex overflow-x-auto overflow-y-hidden border-b border-gray-200 px-1 [scrollbar-width:none] sm:-mx-3 sm:-mt-3 sm:px-2"
+                    role="tablist"
+                    aria-label="Klasse"
+                  >
+                    {[...klassenAanwezig, null].map((k) => {
                       const actief = klasseFilter === k
                       return (
                         <button
                           key={k ?? 'alle'}
                           type="button"
+                          role="tab"
+                          aria-selected={actief}
                           onClick={() => setKlasseFilter(k)}
-                          aria-pressed={actief}
-                          className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                          className={`flex shrink-0 items-center border-b-2 px-2.5 py-2 text-xs font-semibold transition-colors ${
                             actief
-                              ? 'border-mainAccent bg-mainAccent text-white'
-                              : 'border-gray-200 bg-surface text-gray-700 hover:border-mainAccent hover:text-mainAccent'
+                              ? 'border-mainAccent text-gray-900'
+                              : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-800'
                           }`}
                         >
-                          {k ?? 'Alle klassen'}
+                          <span>{k ? <KlasseLabel klasse={k} /> : 'Alle klassen'}</span>
                         </button>
                       )
                     })}
                   </div>
                 )}
-                <KlasseTable
-                  years={klasseResults}
-                  klasse={klasseFilter}
-                  yearCell={(jaar) => <YearLink jaar={jaar} id={toernooiId(jaar)} />}
-                  klasseCell={(jaar, k) => <YearLink jaar={<KlasseLabel klasse={k.klasse} />} id={toernooiId(jaar, k.klasse)} />}
-                />
-                {meervoudigeKampioenen.length > 0 && (
-                  <div className="mt-3 max-w-lg">
+                <MetZijkolom zij={meervoudigeKampioenen.length > 0 && (
+                  <div>
                     <h2 className="text-sm font-bold mb-1.5 flex items-center space-x-2 text-gray-800">
                       <Medal size={16} className="text-mainAccent" />{' '}
                       <span>{(klasseFilter ?? KLASSE_LABELS[0]) === KLASSE_LABELS[0] ? 'Meervoudige clubkampioenen' : `Meervoudige winnaars ${klasseFilter}`}</span>
@@ -921,29 +958,35 @@ export default function ErelijstView({ slug }: { slug: string }) {
                     <ErelijstTable
                       columns={[
                         { header: "Speler", emphasize: true, width: "70%", render: ([speler]: TitelRij) => createClickableName(speler) },
-                        { header: "🥇 Titels", align: 'center', render: ([, aantal]: TitelRij) => <span className="font-bold">{aantal}</span> },
+                        { header: <MedalHeader plaats={1} label="Titels" />, align: 'center', render: ([, aantal]: TitelRij) => <span className="font-bold">{aantal}</span> },
                       ]}
                       rows={meervoudigeKampioenen}
                       keyFn={([speler]) => speler}
                     />
                   </div>
-                )}
+                )}>
+                  <KlasseTable
+                    years={klasseResults}
+                    klasse={klasseFilter}
+                    yearCell={(jaar) => <YearLink jaar={jaar} id={toernooiId(jaar, klasseFilter ?? undefined)} />}
+                    klasseCell={(jaar, k) => <YearLink jaar={<KlasseLabel klasse={k.klasse} />} id={toernooiId(jaar, k.klasse)} />}
+                  />
+                </MetZijkolom>
               </>
             ) : currentFormat === 'zomer' ? (
-              <>
+              <MetZijkolom zij={meervoudigeTitelsSection}>
                 <ErelijstTable
                   columns={[
                     colYearLinked,
-                    { header: "🏆 Winnaar", render: (r: Result) => createClickableName(r.eerste || "-") },
+                    { header: <MedalHeader plaats={1} />, render: (r: Result) => createClickableName(r.eerste || "-") },
                   ]}
                   rows={results}
                   keyFn={(r) => r.jaar}
                 />
-                {meervoudigeTitelsSection}
-              </>
+              </MetZijkolom>
             ) : (
               // simple format
-              <>
+              <MetZijkolom zij={meervoudigeGoudZilverBronsSection}>
                 <ErelijstTable
                   columns={[
                     colYearLinked,
@@ -955,8 +998,7 @@ export default function ErelijstView({ slug }: { slug: string }) {
                   rows={results}
                   keyFn={(r) => r.jaar}
                 />
-                {meervoudigeGoudZilverBronsSection}
-              </>
+              </MetZijkolom>
             )}
           </div>
         </div>
