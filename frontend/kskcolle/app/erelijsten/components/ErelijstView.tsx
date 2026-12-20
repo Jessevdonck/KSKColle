@@ -720,7 +720,7 @@ export default function ErelijstView({ slug }: { slug: string }) {
           { header: "🥇", align: 'center', render: ([, t]: [string, PrijzenTelling]) => t.goud },
           { header: "🥈", align: 'center', render: ([, t]: [string, PrijzenTelling]) => t.zilver },
           { header: "🥉", align: 'center', render: ([, t]: [string, PrijzenTelling]) => t.brons },
-          { header: "🏅", align: 'center', render: ([, t]: [string, PrijzenTelling]) => t.ratingprijs },
+          { header: "Ratingprijs", align: 'center', render: ([, t]: [string, PrijzenTelling]) => t.ratingprijs },
           { header: "Totaal", align: 'center', render: ([, t]: [string, PrijzenTelling]) => <span className="font-bold">{t.goud + t.zilver + t.brons + t.ratingprijs}</span> },
         ]}
         rows={spelersGesorteerd}
@@ -950,7 +950,7 @@ export default function ErelijstView({ slug }: { slug: string }) {
                     colGoud<Result>((r) => r.eerste),
                     colZilver<Result>((r) => r.tweede),
                     colBrons<Result>((r) => r.derde),
-                    { header: "🏅", render: (r: Result) => createClickableName(r.ratingprijs || "-") },
+                    { header: "Ratingprijs", render: (r: Result) => createClickableName(r.ratingprijs || "-") },
                   ]}
                   rows={results}
                   keyFn={(r) => r.jaar}
