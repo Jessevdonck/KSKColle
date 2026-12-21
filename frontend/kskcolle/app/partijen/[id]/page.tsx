@@ -29,7 +29,6 @@ import {
   X,
   Repeat,
   Scissors,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 import ChessBoard from "../../admin/puzzles/components/ChessBoard";
@@ -514,20 +513,25 @@ export default function PartijPage() {
     });
   };
 
-  // Automatisch markeren met Stockfish (loopt op de achtergrond, in de browser)
+  // Automatisch markeren met Stockfish (loopt op de achtergrond, in de browser).
+  // Zetten die nog niet geanalyseerd zijn (header AutoMarkering) worden vanzelf gemarkeerd:
+  // bestaande partijen bij het openen, nieuwe of gewijzigde zetten meteen na het invoeren.
   const [auto, setAuto] = useState<{ klaar: number; totaal: number } | null>(
     null,
   );
   const autoAbortRef = useRef<AbortController | null>(null);
+  const autoUitRef = useRef(false); // gestopt of mislukt: niet meer opnieuw proberen op deze pagina
   useEffect(() => () => autoAbortRef.current?.abort(), []);
 
-  /** Markeert de nog niet geanalyseerde zetten (of alles), zonder eigen markeringen te overschrijven. */
-  const startAutoMarkering = async (alles: boolean) => {
-    if (autoAbortRef.current) return;
+  /** Markeert het volgende blok nog niet geanalyseerde zetten, zonder eigen markeringen te overschrijven. */
+  const markeerVolgendBlok = async () => {
+    if (autoAbortRef.current || autoUitRef.current || conflictRef.current)
+      return;
     const m = modelRef.current;
-    const tot = m.zetten.length;
-    const van = alles ? 1 : autoGemarkeerdTot(m) + 1;
-    if (tot === 0 || van > tot) return;
+    const van = autoGemarkeerdTot(m) + 1;
+    // Per blok, zodat het resultaat tussendoor al bewaard wordt
+    const tot = Math.min(m.zetten.length, van + 11);
+    if (van > tot) return;
     const ctrl = new AbortController();
     autoAbortRef.current = ctrl;
     try {
@@ -536,46 +540,51 @@ export default function PartijPage() {
         m.zetten,
         van,
         tot,
-        (klaar, totaal) => setAuto({ klaar, totaal }),
+        (klaar) =>
+          setAuto({
+            klaar: van - 1 + Math.max(0, klaar - 1),
+            totaal: modelRef.current.zetten.length,
+          }),
         ctrl.signal,
       );
       const nu = modelRef.current;
-      // Intussen zetten veranderd? Dan klopt de analyse niet meer.
-      if (gelijkeZetten(m, nu) < tot) return;
+      // Intussen zetten veranderd? Enkel het deel dat nog hetzelfde is, telt.
+      const geldigTot = Math.min(tot, gelijkeZetten(m, nu));
+      if (geldigTot < van) return;
       const annotaties = [...(nu.annotaties ?? [])];
       while (annotaties.length <= nu.zetten.length) annotaties.push("");
-      let aantalNieuw = 0;
       voorstel.forEach((a, p) => {
-        if (!annotaties[p]) {
-          annotaties[p] = a;
-          aantalNieuw++;
-        }
+        if (p <= geldigTot && !annotaties[p]) annotaties[p] = a;
       });
       wijzig({
         ...nu,
         annotaties,
         headers: {
           ...nu.headers,
-          [AUTO_HEADER]: String(Math.max(tot, autoGemarkeerdTot(nu))),
+          [AUTO_HEADER]: String(Math.max(geldigTot, autoGemarkeerdTot(nu))),
         },
       });
-      toast({
-        title:
-          aantalNieuw === 0
-            ? "Automatisch markeren klaar: geen opvallende zetten gevonden"
-            : `Automatisch markeren klaar: ${aantalNieuw} zet${aantalNieuw === 1 ? "" : "ten"} gemarkeerd`,
-      });
     } catch (e) {
-      if (!(e instanceof DOMException && e.name === "AbortError"))
+      if (!(e instanceof DOMException && e.name === "AbortError")) {
+        autoUitRef.current = true;
         toast({
           title: "Automatisch markeren mislukt",
           variant: "destructive",
         });
+      }
     } finally {
       if (autoAbortRef.current === ctrl) autoAbortRef.current = null;
       setAuto(null);
     }
   };
+
+  // Zijn er zetten die nog niet geanalyseerd zijn? Dan na een korte pauze verder markeren.
+  useEffect(() => {
+    if (status !== "ok" || auto || autoUitRef.current) return;
+    if (autoGemarkeerdTot(model) >= model.zetten.length) return;
+    const t = setTimeout(() => void markeerVolgendBlok(), 1200);
+    return () => clearTimeout(t);
+  }, [model, status, auto]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Markering van de huidige zet zetten; nogmaals klikken haalt ze weg. */
   const zetAnnotatie = (a: Annotatie) => {
@@ -1104,8 +1113,6 @@ export default function PartijPage() {
                       void bewaar();
                       setPlakOpen(false);
                       setBewerken(false);
-                      // Na het invoeren: nieuwe zetten automatisch laten markeren
-                      void startAutoMarkering(false);
                     }}
                   >
                     <Check className="mr-1 h-3.5 w-3.5" /> Klaar
@@ -1118,18 +1125,6 @@ export default function PartijPage() {
                 >
                   <ClipboardPaste className="mr-1 h-3.5 w-3.5" /> PGN plakken
                 </Button>
-                {aantal > 0 && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => void startAutoMarkering(true)}
-                    disabled={!!auto}
-                    title="Stockfish markeert blunders, dubieuze zetten, enige zetten en briljante offers. Eigen markeringen blijven staan."
-                  >
-                    <Sparkles className="mr-1 h-3.5 w-3.5" /> Automatisch
-                    markeren
-                  </Button>
-                )}
                 <Button
                   variant="outline"
                   size="sm"
@@ -1274,7 +1269,10 @@ export default function PartijPage() {
               <button
                 type="button"
                 className="underline"
-                onClick={() => autoAbortRef.current?.abort()}
+                onClick={() => {
+                  autoUitRef.current = true;
+                  autoAbortRef.current?.abort();
+                }}
               >
                 Stoppen
               </button>
