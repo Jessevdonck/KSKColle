@@ -92,9 +92,11 @@ export default function TournamentDetails({ tournamentId: tournamentIdProp }: { 
   )
 
   const isLentecompetitie = tournament ? isLentecompetitieTieBreak(tournament) : false
-  // Snelschaak (round robin, vaak dubbel): ook een kruistabel-tab, ook zonder megaschaak
+  // Snelschaak (round robin, vaak dubbel): kruistabel staat op hetzelfde tabblad als de rondes, onder de stand
   const isBlitz = tournament ? isBlitzkampioenschapTieBreak(tournament) : false
-  const showTabs = !isLentecompetitie && (Boolean(tournament?.megaschaak_enabled) || isBlitz)
+  const showCrossTableTab = !isBlitz
+  const showCrossTable = isBlitz ? activeTab === 'rounds' : activeTab === 'crosstable'
+  const showTabs = !isLentecompetitie && Boolean(tournament?.megaschaak_enabled)
 
   // Fetch active + archived tournaments so all classes remain visible after close
   const { data: activeTournaments = [] } = useSWR<Tournament[]>(
@@ -530,6 +532,7 @@ export default function TournamentDetails({ tournamentId: tournamentIdProp }: { 
                   Rondes & Stand
                 </div>
               </button>
+              {showCrossTableTab && (
               <button
                 onClick={() => setActiveTab('crosstable')}
                 className={`px-4 py-3 text-sm font-semibold transition-colors border-b-2 ${
@@ -543,6 +546,7 @@ export default function TournamentDetails({ tournamentId: tournamentIdProp }: { 
                   Kruistabel
                 </div>
               </button>
+              )}
               {tournament.megaschaak_enabled && (
               <button
                 onClick={() => setActiveTab('megaschaak')}
@@ -583,6 +587,7 @@ export default function TournamentDetails({ tournamentId: tournamentIdProp }: { 
                   Rondes
                 </div>
               </button>
+              {showCrossTableTab && (
               <button
                 onClick={() => setActiveTab('crosstable')}
                 className={`flex-1 py-3 text-sm font-semibold transition-colors border-b-2 ${
@@ -596,6 +601,7 @@ export default function TournamentDetails({ tournamentId: tournamentIdProp }: { 
                   Kruistabel
                 </div>
               </button>
+              )}
               {tournament.megaschaak_enabled && (
               <button
                 onClick={() => setActiveTab('megaschaak')}
@@ -845,8 +851,8 @@ export default function TournamentDetails({ tournamentId: tournamentIdProp }: { 
               </div>
             </div>
             
-            {/* Cross Table - Full width on separate crosstable tab for other tournaments */}
-            {activeTab === 'crosstable' && (
+            {/* Cross Table - volle breedte; bij blitz onder de stand op het rondes-tabblad, anders op een eigen tabblad */}
+            {showCrossTable && (
               <div className="xl:col-span-3 order-3">
                 <div className="bg-surface rounded-lg overflow-hidden border border-border/50 shadow-sm">
                   <div className="border-b border-border/50 bg-surface px-3 py-2">
