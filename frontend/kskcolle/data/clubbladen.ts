@@ -3,26 +3,30 @@
  *
  * De PDF's staan in de gedeelde Google Drive-map "Clubblaadjes A4"
  * (https://drive.google.com/drive/folders/1avwbGrEWUScDN1dVZJRAz0GMhEoBJVHI).
- * De website haalt ze op via /historiek/documenten/pdf/[slug], dat de
- * bestanden vanaf Drive doorgeeft; alleen bestanden uit deze lijst worden doorgegeven.
  *
- * Een nieuw clubblad toevoegen:
- *  1. Zet de PDF in de Drive-map (gedeeld als "iedereen met de link").
- *  2. Voeg hieronder een regel toe met het Drive-id (uit de deellink).
+ * De lijst komt van de backend (GET /api/clubbladen), die de map via de
+ * Drive-koppeling uitleest: een nieuw blad in de map verschijnt dus vanzelf.
+ * Deze vaste lijst is enkel een reserve (als de backend niet bereikbaar is) en
+ * vult gegevens aan die niet in de bestandsnaam staan (bv. het jaar).
+ *
+ * De PDF's zelf gaan via /pdf/clubbladen/[slug], dat ze vanaf Drive doorgeeft;
+ * daarvoor moeten ze gedeeld zijn als "iedereen met de link".
  */
 
 export interface Clubblad {
   slug: string
   driveId: string
-  jaargang: number
+  /** Bestandsnaam zonder .pdf (enkel van de backend) */
+  naam?: string
+  jaargang: number | null
   /** "Jaargang 18 x bis" */
   bis: boolean
-  nummer: number
+  nummer: number | null
   /** Periode zoals op het blad of in de bestandsnaam, bv. "maart-april 1978" */
   periode: string | null
   jaar: number | null
-  paginas: number
-  bytes: number
+  paginas?: number
+  bytes?: number | null
 }
 
 export const clubbladen: Clubblad[] = [
@@ -82,10 +86,36 @@ export const clubbladen: Clubblad[] = [
   { slug: "clubblad-j22-nr1", driveId: "1tH5XQP9h-kiT-3iotZIj5LJLH8AzQ_5V", jaargang: 22, bis: false, nummer: 1, periode: "eerste kwartaal 2000", jaar: 2000, paginas: 39, bytes: 17695807 },
 ]
 
-export function findClubblad(slug: string): Clubblad | undefined {
-  return clubbladen.find((c) => c.slug === slug)
+export function clubbladTitel(c: Clubblad): string {
+  if (c.jaargang == null || c.nummer == null) return c.naam?.replace(/^clubblad\s*/i, "") || "Clubblad"
+  return `Jaargang ${c.jaargang}${c.bis ? " bis" : ""}, nr. ${c.nummer}`
 }
 
-export function clubbladTitel(c: Clubblad): string {
-  return `Jaargang ${c.jaargang}${c.bis ? " bis" : ""}, nr. ${c.nummer}`
+const API_URL = process.env.NEXT_PUBLIC_API_URL
+
+/** Gegevens uit de vaste lijst aanvullen (bv. het jaar van de eerste nummers) */
+function aanvullen(items: Clubblad[]): Clubblad[] {
+  const vast = new Map(clubbladen.map((c) => [c.driveId, c]))
+  return items.map((c) => {
+    const v = vast.get(c.driveId)
+    return v ? { ...c, periode: c.periode ?? v.periode, jaar: c.jaar ?? v.jaar, paginas: v.paginas } : c
+  })
+}
+
+/**
+ * Actuele lijst van clubbladen uit de Drive-map (via de backend).
+ * Valt terug op de vaste lijst als de backend niet antwoordt.
+ */
+export async function laadClubbladen(init?: RequestInit & { next?: { revalidate?: number } }): Promise<Clubblad[]> {
+  if (!API_URL) return clubbladen
+  try {
+    const res = await fetch(`${API_URL}/clubbladen`, init)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const data = (await res.json()) as { items?: Clubblad[] }
+    if (!Array.isArray(data.items) || data.items.length === 0) throw new Error("lege lijst")
+    return aanvullen(data.items)
+  } catch (err) {
+    console.warn("Clubbladen van de backend niet beschikbaar, vaste lijst gebruikt", err)
+    return clubbladen
+  }
 }

@@ -97,7 +97,8 @@ const nextConfig = {
           ]
         : []),
       {
-        source: '/pdf/(.*)',
+        // Clubbladen komen live van Google Drive en kunnen nog wijzigen: die zetten hun eigen cache
+        source: '/pdf/:path((?!clubbladen/).*)',
         headers: [
           {
             key: 'Cache-Control',

@@ -9,6 +9,7 @@ import installMakeupDayRouter from './makeupDay';
 import installMakeupRoundRouter from './makeupRound';
 import installTournamentRoundsRouter from './tournamentRounds';
 import installPhotoRouter from './photos';
+import installClubbladenRouter from './clubbladen';
 import installPasswordResetRouter from './passwordReset';
 import installUserManagementRouter from './userManagement';
 import installContactRouter from './contact';
@@ -122,6 +123,7 @@ export default (app: KoaApplication) => {
   installMakeupRoundRouter(router);
   installTournamentRoundsRouter(router);
   installPhotoRouter(router);
+  installClubbladenRouter(router);
   installPasswordResetRouter(router);
   installUserManagementRouter(router);
   installContactRouter(router);
