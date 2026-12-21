@@ -32,7 +32,8 @@ import {
   Trash2,
 } from "lucide-react";
 import ChessBoard from "../../admin/puzzles/components/ChessBoard";
-import { EngineLijnen, EvalBalk } from "../components/EngineAnalyse";
+import { EngineLijnen, EvalBalk, OpeningRegel } from "../components/EngineAnalyse";
+import { useOpening } from "@/lib/useOpening";
 import { useStockfish } from "@/lib/useStockfish";
 import * as api from "../../api/index.js";
 import { useAuth } from "../../contexts/auth";
@@ -734,6 +735,16 @@ export default function PartijPage() {
     : fenNaPly(model, ply);
   const engine = useStockfish(huidigeFen, engineAan && !!partij);
 
+  // Alle stellingen tot die op het bord (ook binnen een analysevariant), voor de openingsnaam
+  const stellingenTotNu = useMemo(() => {
+    const tot = analyse ? analyse.vanaf : ply;
+    const lijst = [model.startFen, ...model.zetten.slice(0, tot).map((z) => z.fen)];
+    if (analyse)
+      lijst.push(...analyse.zetten.slice(0, analyse.index).map((z) => z.fen));
+    return lijst;
+  }, [model, ply, analyse]);
+  const opening = useOpening(stellingenTotNu);
+
   const laatsteZet = model.zetten[ply - 1];
   const variant = analyse && (
     <VariantRegel
@@ -912,7 +923,8 @@ export default function PartijPage() {
             </NavKnop>
           </div>
           {/* Op gsm onder het bord, op desktop rechtsboven */}
-          <div className="mt-2 lg:hidden">
+          <div className="mt-2 lg:hidden space-y-1">
+            <OpeningRegel opening={opening} />
             <EngineLijnen
               resultaat={engine}
               fen={huidigeFen}
@@ -944,7 +956,8 @@ export default function PartijPage() {
 
         {/* Zetten, commentaar en acties */}
         <div className="flex min-w-0 flex-col gap-2">
-          <div className="hidden lg:block">
+          <div className="hidden lg:block space-y-1">
+            <OpeningRegel opening={opening} />
             <EngineLijnen
               resultaat={engine}
               fen={huidigeFen}
