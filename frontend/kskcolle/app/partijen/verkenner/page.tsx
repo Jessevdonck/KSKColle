@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Compass,
   ExternalLink,
+  Loader2,
   Lock,
   Repeat,
   Search,
@@ -147,6 +148,9 @@ export default function OpeningsverkennerPage() {
     () => api.getMasterStatistiek(huidigeFen),
     { revalidateOnFocus: false, keepPreviousData: true },
   )
+
+  // Masterdata van de vorige stelling blijft (gedimd) staan tot de nieuwe binnen is
+  const verouderd = bron === "masters" && !!masters && mastersLaden
 
   // Wat in de zettenlijst komt, voor de gekozen bron
   const weergave = useMemo((): { zetten: ZetStatistiek[]; totaal: ReturnType<typeof vanuitKleur> } | null => {
@@ -330,7 +334,13 @@ export default function OpeningsverkennerPage() {
                     </button>
                   ))}
                 </div>
-                {weergave && (
+                {verouderd && (
+                  <span className="ml-auto flex items-center gap-1">
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    laden…
+                  </span>
+                )}
+                {weergave && !verouderd && (
                   <span>
                     {telling(weergave.totaal.aantal)} {weergave.totaal.aantal === 1 ? "partij" : "partijen"} in deze
                     stelling
@@ -362,14 +372,17 @@ export default function OpeningsverkennerPage() {
                       : "Hier eindigden je partijen."}
                 </p>
               ) : (
-                <ul className="divide-y divide-border/60">
+                <ul
+                  className={`divide-y divide-border/60 transition-opacity ${verouderd ? "pointer-events-none opacity-40" : ""}`}
+                  aria-busy={verouderd}
+                >
                   {weergave.zetten.map((z) => (
                     <ZetRij key={z.san} zet={z} totaal={weergave.totaal.aantal} onKies={() => speel(z.san)} />
                   ))}
                 </ul>
               )}
               {weergave && weergave.totaal.aantal > 0 && (
-                <div className="flex items-center gap-3 border-t border-border/60 bg-neutral-50 px-3 py-2">
+                <div className={`flex items-center gap-3 border-t border-border/60 bg-neutral-50 px-3 py-2 ${verouderd ? "opacity-40" : ""}`}>
                   <span className="w-14 shrink-0 text-xs font-medium text-muted-foreground">Totaal</span>
                   <span className="w-14 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
                     {telling(weergave.totaal.aantal)}
@@ -380,7 +393,9 @@ export default function OpeningsverkennerPage() {
             </div>
 
             {bron === "masters" && masters && masters.partijen.length > 0 && (
-              <MasterPartijen partijen={masters.partijen} kleur={kleur} />
+              <div className={verouderd ? "pointer-events-none opacity-40" : ""}>
+                <MasterPartijen partijen={masters.partijen} kleur={kleur} />
+              </div>
             )}
 
             {bron === "eigen" && stats.totaal.aantal > 0 && stats.totaal.aantal <= SPECIFIEK_GENOEG && (
