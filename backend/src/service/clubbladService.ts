@@ -81,7 +81,7 @@ export async function listClubbladen(): Promise<Clubblad[]> {
     do {
       const params: drive_v3.Params$Resource$Files$List = {
         q: `'${folderId}' in parents and mimeType = 'application/pdf' and trashed = false`,
-        fields: 'nextPageToken, files(id, name, size)',
+        fields: 'nextPageToken, files(id, name, size, createdTime)',
         pageSize: 1000,
         ...(pageToken ? { pageToken } : {}),
         supportsAllDrives: true,
@@ -92,15 +92,17 @@ export async function listClubbladen(): Promise<Clubblad[]> {
       pageToken = res.data.nextPageToken || undefined;
     } while (pageToken);
 
-    const bladen = files
-      .filter((f) => f.id && f.name)
-      .map((f) => parseClubbladNaam(f.id!, f.name!, f.size ? Number(f.size) : null));
-
-    // Twee bestanden met dezelfde jaargang/nummer: het tweede krijgt het Drive-id als slug
+    // Nieuwste eerst: bij twee bestanden met dezelfde jaargang/nummer (bv. een rechtgezette
+    // versie die naast het origineel werd geüpload) toont de site de nieuwste.
+    files.sort((a, b) => (b.createdTime || '').localeCompare(a.createdTime || ''));
     const gezien = new Set<string>();
-    for (const b of bladen) {
-      if (gezien.has(b.slug)) b.slug = `clubblad-${b.driveId}`;
-      gezien.add(b.slug);
+    const bladen: Clubblad[] = [];
+    for (const f of files) {
+      if (!f.id || !f.name) continue;
+      const blad = parseClubbladNaam(f.id, f.name, f.size ? Number(f.size) : null);
+      if (gezien.has(blad.slug)) continue;
+      gezien.add(blad.slug);
+      bladen.push(blad);
     }
     return bladen.sort(sorteer);
   });
