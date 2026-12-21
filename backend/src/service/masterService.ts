@@ -45,6 +45,8 @@ export type MasterStatistiek = {
 };
 
 const cache = new Map<string, { tijd: number; data: MasterStatistiek }>();
+// Na een 429 vraagt Lichess een minuut te wachten; tot dan meteen een fout geven
+let pauzeTot = 0;
 
 const omzetten = (a: LichessAntwoord): MasterStatistiek => ({
   totaal: { wit: a.white, remise: a.draws, zwart: a.black },
@@ -71,7 +73,12 @@ export const getMasterStatistiek = async (fen: string): Promise<MasterStatistiek
   const inCache = cache.get(sleutel);
   if (inCache && Date.now() - inCache.tijd < CACHE_DUUR_MS) return inCache.data;
 
+  if (Date.now() < pauzeTot) {
+    throw ServiceError.internalServerError('De masterdatabank is even overbelast. Probeer het zo opnieuw.');
+  }
+
   const token = process.env.LICHESS_API_TOKEN;
+  const begin = Date.now();
   let res: Response;
   try {
     res = await fetch(`${EXPLORER_URL}?fen=${encodeURIComponent(`${sleutel} 0 1`)}&moves=20&topGames=10`, {
@@ -81,6 +88,9 @@ export const getMasterStatistiek = async (fen: string): Promise<MasterStatistiek
   } catch {
     throw ServiceError.internalServerError('De masterdatabank is even niet bereikbaar.');
   }
+  const duur = Date.now() - begin;
+  if (duur > 1500) console.warn(`Lichess explorer was traag: ${duur} ms`);
+  if (res.status === 429) pauzeTot = Date.now() + 60_000;
   if (!res.ok) {
     console.error(`Lichess explorer antwoordde ${res.status}${token ? '' : ' (geen LICHESS_API_TOKEN ingesteld)'}`);
     throw ServiceError.internalServerError('De masterdatabank is even niet bereikbaar.');

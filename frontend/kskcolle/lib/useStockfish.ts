@@ -9,6 +9,7 @@ import { Chess } from "chess.js"
 const ENGINE_URL = "/engine/stockfish-19-lite-single.js"
 const MULTI_PV = 3
 const MAX_DIEPTE = 20
+const TOON_INTERVAL = 250 // ms
 
 export type EngineScore = { type: "cp" | "mate"; waarde: number } // steeds vanuit wit bekeken
 
@@ -64,11 +65,21 @@ export function useStockfish(fen: string, aan: boolean): EngineResultaat {
   const wachtendRef = useRef<string | null>(null) // volgende te analyseren stelling
   const lijnenRef = useRef<Map<number, EngineLijn>>(new Map())
   const [resultaat, setResultaat] = useState<EngineResultaat>(LEEG)
+  // De engine stuurt tientallen regels per seconde. Die tonen we hooguit om de
+  // TOON_INTERVAL ms, anders rendert de hele pagina continu en voelt alles traag aan.
+  const ruweLijnenRef = useRef<Map<number, { multipv: number; diepte: number; score: EngineScore; pv: string[] }>>(new Map())
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const stopTimer = () => {
+    if (timerRef.current) clearTimeout(timerRef.current)
+    timerRef.current = null
+  }
 
   const start = (w: Worker, f: string) => {
     zoektRef.current = true
     zoekFenRef.current = f
     lijnenRef.current = new Map()
+    ruweLijnenRef.current = new Map()
+    stopTimer()
     setResultaat({ status: "denken", diepte: 0, lijnen: [] })
     w.postMessage(`position fen ${f}`)
     w.postMessage(`go depth ${MAX_DIEPTE}`)
@@ -104,6 +115,11 @@ export function useStockfish(fen: string, aan: boolean): EngineResultaat {
         }
       } else if (regel.startsWith("bestmove")) {
         zoektRef.current = false
+        // Laatste stand meteen tonen
+        if (timerRef.current) {
+          stopTimer()
+          toon()
+        }
         if (wachtendRef.current) {
           const f = wachtendRef.current
           wachtendRef.current = null
@@ -121,24 +137,39 @@ export function useStockfish(fen: string, aan: boolean): EngineResultaat {
         if (!sc || pv.length === 0) return
         const zwartAanZet = f.split(" ")[1] === "b"
         const ruw = Number(sc[2])
-        const lijn: EngineLijn = {
+        ruweLijnenRef.current.set(multipv, {
           multipv,
           diepte,
           score: { type: sc[1] as "cp" | "mate", waarde: zwartAanZet ? -ruw : ruw },
-          zetten: uciNaarSan(f, pv),
-        }
-        lijnenRef.current.set(multipv, lijn)
-        // Lijnen van een lagere diepte die niet meer bijgewerkt worden, weglaten
-        const lijnen = [...lijnenRef.current.values()]
-          .filter((l) => l.diepte >= diepte - 1)
-          .sort((a, b) => a.multipv - b.multipv)
-        setResultaat({ status: "denken", diepte, lijnen })
+          pv,
+        })
+        timerRef.current ??= setTimeout(() => {
+          timerRef.current = null
+          toon()
+        }, TOON_INTERVAL)
       }
+    }
+
+    // Verzamelde engineregels omzetten naar lijnen (in SAN) en tonen
+    const toon = () => {
+      const f = zoekFenRef.current
+      if (!f || wachtendRef.current) return
+      for (const l of ruweLijnenRef.current.values()) {
+        lijnenRef.current.set(l.multipv, { multipv: l.multipv, diepte: l.diepte, score: l.score, zetten: uciNaarSan(f, l.pv) })
+      }
+      ruweLijnenRef.current = new Map()
+      const diepte = Math.max(0, ...[...lijnenRef.current.values()].map((l) => l.diepte))
+      // Lijnen van een lagere diepte die niet meer bijgewerkt worden, weglaten
+      const lijnen = [...lijnenRef.current.values()]
+        .filter((l) => l.diepte >= diepte - 1)
+        .sort((a, b) => a.multipv - b.multipv)
+      setResultaat({ status: zoektRef.current ? "denken" : "klaar", diepte, lijnen })
     }
     w.onerror = () => setResultaat({ status: "fout", diepte: 0, lijnen: [] })
     w.postMessage("uci")
 
     return () => {
+      stopTimer()
       w.terminate()
       workerRef.current = null
       klaarRef.current = false
@@ -175,6 +206,7 @@ export function useStockfish(fen: string, aan: boolean): EngineResultaat {
     }
     if (zoektRef.current) {
       wachtendRef.current = fen
+      stopTimer() // lijnen van de vorige stelling niet meer tonen
       w.postMessage("stop")
     } else {
       start(w, fen)
