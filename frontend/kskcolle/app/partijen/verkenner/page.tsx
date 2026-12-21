@@ -252,12 +252,12 @@ export default function OpeningsverkennerPage() {
                 <Repeat className="h-4 w-4" />
               </NavKnop>
             </div>
-            <Lijn zetten={zetten} ply={ply} onGa={ga} />
           </div>
 
           {/* Zetten en partijen */}
           <div className="min-w-0 space-y-3">
             <OpeningRegel opening={opening} />
+            <Lijn zetten={zetten} ply={ply} onGa={ga} />
 
             <div className="overflow-hidden rounded-lg border border-border/60 bg-surface">
               <div className="flex items-center justify-between border-b border-border/60 px-3 py-2 text-xs text-muted-foreground">
@@ -402,7 +402,7 @@ function UitkomstLabel({ uitkomst }: { uitkomst: Uitkomst }) {
 function Lijn({ zetten, ply, onGa }: { zetten: string[]; ply: number; onGa: (n: number) => void }) {
   if (zetten.length === 0) return null
   return (
-    <div className="mx-auto mt-2 flex max-w-[520px] flex-wrap gap-x-1 gap-y-0.5 text-sm">
+    <div className="flex flex-wrap gap-x-1 gap-y-0.5 px-1 text-sm">
       {zetten.map((san, i) => (
         <span key={i} className="inline-flex items-center">
           {i % 2 === 0 && <span className="mr-0.5 text-xs text-muted-foreground">{i / 2 + 1}.</span>}
