@@ -15,6 +15,7 @@ interface ChessBoardProps {
   showPiecePalette?: boolean // If true, show a palette to add new pieces
   customContentBeforePalette?: React.ReactNode // Custom content to render before the piece palette
   fillWidth?: boolean // If true, the board fills its container (no 672px cap), e.g. for a resizable board
+  squareBadge?: { square: string; symbol: string; color: string; label?: string } | null // Markering (bv. "??") rechtsboven op een veld
 }
 
 // Stukken: "Maestro" door sadsnake1, via Lichess (CC BY-NC-SA 4.0).
@@ -46,7 +47,8 @@ export default function ChessBoard({
   freePlacement = false,
   showPiecePalette = false,
   customContentBeforePalette,
-  fillWidth = false
+  fillWidth = false,
+  squareBadge = null
 }: ChessBoardProps) {
   const [selectedSquare, setSelectedSquare] = useState<string | null>(null)
   const [dragSquare, setDragSquare] = useState<string | null>(null)
@@ -577,6 +579,26 @@ export default function ChessBoard({
                   height: '25%',
                 }}
               />
+            </div>
+          )}
+          {squareBadge?.square === squareName && (
+            // Markering van de zet (!!, ?, ...) rechtsboven op het doelveld
+            <div
+              className="pointer-events-none absolute right-0 top-0 z-10 flex items-center justify-center rounded-full font-bold leading-none shadow-md ring-2 ring-[#ffffff]"
+              style={{
+                width: '40%',
+                height: '40%',
+                transform: 'translate(22%, -22%)',
+                backgroundColor: squareBadge.color,
+                color: '#ffffff',
+                containerType: 'size',
+              } as React.CSSProperties}
+              aria-label={squareBadge.label ?? squareBadge.symbol}
+              title={squareBadge.label}
+            >
+              <span style={{ fontSize: squareBadge.symbol.length > 1 ? '52cqh' : '66cqh', letterSpacing: '-0.04em' }}>
+                {squareBadge.symbol}
+              </span>
             </div>
           )}
           {hasError && (

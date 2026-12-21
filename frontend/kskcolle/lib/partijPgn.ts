@@ -20,6 +20,88 @@ export interface PartijModel {
   zetten: PartijZet[]
   /** comments[0] = bij de beginstelling, comments[i] = na zet i (1-based ply) */
   comments: string[]
+  /** annotaties[i] = markering van zet i (1-based ply), "" = geen. Index 0 blijft leeg. */
+  annotaties: Annotatie[]
+}
+
+/** Markeringen voor een zet, met hun standaard PGN-code (NAG). */
+export type Annotatie = "" | "!!" | "!" | "!?" | "?!" | "?" | "??" | "□"
+
+export const ANNOTATIES: {
+  symbool: Exclude<Annotatie, "">
+  nag: number
+  label: string
+  /** Kleur van het symbool op het bord en in de zettenlijst */
+  kleur: string
+}[] = [
+  { symbool: "!!", nag: 3, label: "Briljant", kleur: "#0e9fa5" },
+  { symbool: "!", nag: 1, label: "Goede zet", kleur: "#5c8bb0" },
+  { symbool: "□", nag: 7, label: "Enige zet", kleur: "#7c5cb0" },
+  { symbool: "!?", nag: 5, label: "Interessant", kleur: "#ea45d8" },
+  { symbool: "?!", nag: 6, label: "Dubieus", kleur: "#e6a019" },
+  { symbool: "?", nag: 2, label: "Fout", kleur: "#e07b1f" },
+  { symbool: "??", nag: 4, label: "Blunder", kleur: "#df2c2c" },
+]
+
+export const annotatieInfo = (a: Annotatie | undefined) =>
+  a ? ANNOTATIES.find((x) => x.symbool === a) : undefined
+
+const NAG_NAAR_SYMBOOL = new Map<number, Annotatie>(ANNOTATIES.map((a) => [a.nag, a.symbool]))
+const SUFFIX_NAAR_SYMBOOL: Record<string, Annotatie> = { "!!": "!!", "!": "!", "!?": "!?", "?!": "?!", "?": "?", "??": "??" }
+
+/**
+ * chess.js gooit markeringen (e4!, e4 $1) weg bij het inlezen. Deze functie loopt zelf
+ * door de hoofdlijn van de PGN en geeft per halve zet de markering terug.
+ */
+function leesAnnotaties(pgn: string): Annotatie[] {
+  // Headers weg; daarna de zettentekst teken per teken aflopen
+  const tekst = pgn.replace(/^\s*\[[^\]]*\]\s*$/gm, "")
+  const resultaat: Annotatie[] = [""]
+  let ply = 0
+  let diepte = 0 // binnen een variant (...)
+  let i = 0
+  while (i < tekst.length) {
+    const c = tekst[i]
+    if (c === "{") {
+      const einde = tekst.indexOf("}", i)
+      i = einde < 0 ? tekst.length : einde + 1
+      continue
+    }
+    if (c === ";") {
+      const einde = tekst.indexOf("\n", i)
+      i = einde < 0 ? tekst.length : einde + 1
+      continue
+    }
+    if (c === "(") { diepte++; i++; continue }
+    if (c === ")") { diepte = Math.max(0, diepte - 1); i++; continue }
+    if (/\s/.test(c)) { i++; continue }
+    // Eén token lezen
+    let j = i
+    while (j < tekst.length && !/[\s{}();]/.test(tekst[j])) j++
+    const token = tekst.slice(i, j)
+    i = j
+    if (diepte > 0) continue
+    if (/^\$\d+$/.test(token)) {
+      const a = NAG_NAAR_SYMBOOL.get(Number(token.slice(1)))
+      if (a && ply > 0) resultaat[ply] = a
+      continue
+    }
+    if (/^(1-0|0-1|1\/2-1\/2|\*)$/.test(token)) continue
+    // Zetnummer eraf ("12." of "12..." kan aan de zet vastplakken)
+    const zet = token.replace(/^\d+\.+/, "")
+    if (!zet) continue
+    // Losse markering na een spatie ("e4 !")
+    const losse = SUFFIX_NAAR_SYMBOOL[zet]
+    if (losse) {
+      if (ply > 0) resultaat[ply] = losse
+      continue
+    }
+    ply++
+    resultaat[ply] = ""
+    const suffix = zet.match(/[!?]+$/)?.[0]
+    if (suffix && SUFFIX_NAAR_SYMBOOL[suffix]) resultaat[ply] = SUFFIX_NAAR_SYMBOOL[suffix]
+  }
+  return resultaat
 }
 
 export const legeModel = (headers: Record<string, string> = {}): PartijModel => ({
@@ -27,6 +109,7 @@ export const legeModel = (headers: Record<string, string> = {}): PartijModel => 
   startFen: START_FEN,
   zetten: [],
   comments: [""],
+  annotaties: [""],
 })
 
 /** Stelling na `ply` halve zetten (0 = beginstelling). */
@@ -77,7 +160,12 @@ export function parsePgn(pgn: string): PartijModel {
 
   const zetten = history.map(toZet)
   const comments = [neem(startFen), ...zetten.map((z) => neem(z.fen))]
-  return { headers, startFen, zetten, comments }
+  // Markeringen enkel overnemen als de telling met chess.js klopt
+  const gelezen = leesAnnotaties(pgn)
+  const annotaties: Annotatie[] =
+    gelezen.length === zetten.length + 1 ? gelezen : Array(zetten.length + 1).fill("")
+  annotaties[0] = ""
+  return { headers, startFen, zetten, comments, annotaties }
 }
 
 /** Probeert een zet vanuit `fen`; geeft de nieuwe zet terug of null als ze ongeldig is. */
@@ -133,7 +221,9 @@ export function buildPgn(model: PartijModel): string {
     const vorigeHadComment = i === 0 ? !!begin : !!veiligComment(model.comments[i] ?? "")
     if (z.wit) tokens.push(`${z.nummer}.`)
     else if (i === 0 || vorigeHadComment) tokens.push(`${z.nummer}...`)
-    tokens.push(z.san)
+    const a = model.annotaties?.[i + 1]
+    if (a === "□") tokens.push(z.san, "$7")
+    else tokens.push(a ? `${z.san}${a}` : z.san)
     const c = veiligComment(model.comments[i + 1] ?? "")
     if (c) tokens.push(`{${c}}`)
   })

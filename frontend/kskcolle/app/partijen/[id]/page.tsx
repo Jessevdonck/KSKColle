@@ -29,6 +29,7 @@ import {
   X,
   Repeat,
   Scissors,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import ChessBoard from "../../admin/puzzles/components/ChessBoard";
@@ -42,16 +43,20 @@ import { useToast } from "@/hooks/use-toast";
 import type { PartijDetail } from "@/data/partij";
 import { rondeLabel } from "@/data/partij";
 import {
+  ANNOTATIES,
+  annotatieInfo,
   buildPgn,
   fenNaPly,
   legeModel,
   parsePgn,
   pgnResultaat,
   probeerZet,
+  type Annotatie,
   type PartijModel,
   type PartijZet,
 } from "@/lib/partijPgn";
 import PlayerLink from "@/app/components/PlayerLink"
+import { AUTO_HEADER, autoMarkeer } from "@/lib/autoMarkering"
 
 /** Standaard PGN-headers uit de gegevens van de partij op de site. */
 const headersVanPartij = (p: PartijDetail): Record<string, string> => {
@@ -76,6 +81,24 @@ const vulHeadersAan = (model: PartijModel, p: PartijDetail): PartijModel => {
     Object.entries(model.headers).filter(([, v]) => v && !/^[?.\s]*$/.test(v)),
   );
   return { ...model, headers: { ...headersVanPartij(p), ...eigen } };
+};
+
+/** Aantal halve zetten waarmee twee versies van de partij gelijk beginnen. */
+const gelijkeZetten = (a: PartijModel, b: PartijModel) => {
+  let n = 0;
+  while (
+    n < a.zetten.length &&
+    n < b.zetten.length &&
+    a.zetten[n].fen === b.zetten[n].fen
+  )
+    n++;
+  return a.startFen === b.startFen ? n : 0;
+};
+
+/** Tot welke halve zet de partij al automatisch gemarkeerd is (header in de PGN). */
+const autoGemarkeerdTot = (m: PartijModel) => {
+  const n = Number(m.headers[AUTO_HEADER]);
+  return Number.isInteger(n) && n > 0 ? Math.min(n, m.zetten.length) : 0;
 };
 
 /** Korte versie van een commentaar voor de tooltip bij een zet. */
@@ -380,6 +403,17 @@ export default function PartijPage() {
 
   /** Wijziging aan de partij. Zetten worden meteen bewaard, getypt commentaar na een korte pauze. */
   const wijzig = (m: PartijModel, vertraging = 300) => {
+    // Zetten die veranderd zijn, moeten opnieuw automatisch gemarkeerd kunnen worden
+    const tot = Math.min(
+      autoGemarkeerdTot(m),
+      gelijkeZetten(modelRef.current, m),
+    );
+    if (String(tot) !== (m.headers[AUTO_HEADER] ?? "0")) {
+      const headers = { ...m.headers };
+      if (tot > 0) headers[AUTO_HEADER] = String(tot);
+      else delete headers[AUTO_HEADER];
+      m = { ...m, headers };
+    }
     modelRef.current = m;
     setModel(m);
     setGewijzigd(true);
@@ -414,6 +448,7 @@ export default function PartijPage() {
       ...model,
       zetten: [...model.zetten.slice(0, ply), zet],
       comments: [...model.comments.slice(0, ply + 1), ""],
+      annotaties: [...(model.annotaties ?? [""]).slice(0, ply + 1), ""],
     });
     setPly(ply + 1);
   };
@@ -459,6 +494,7 @@ export default function PartijPage() {
       ...model,
       zetten: [...model.zetten.slice(0, ply - 1), zet],
       comments: model.comments.slice(0, ply + 1),
+      annotaties: (model.annotaties ?? [""]).slice(0, ply + 1),
     });
   };
 
@@ -474,7 +510,80 @@ export default function PartijPage() {
       ...model,
       zetten: model.zetten.slice(0, ply),
       comments: model.comments.slice(0, ply + 1),
+      annotaties: (model.annotaties ?? [""]).slice(0, ply + 1),
     });
+  };
+
+  // Automatisch markeren met Stockfish (loopt op de achtergrond, in de browser)
+  const [auto, setAuto] = useState<{ klaar: number; totaal: number } | null>(
+    null,
+  );
+  const autoAbortRef = useRef<AbortController | null>(null);
+  useEffect(() => () => autoAbortRef.current?.abort(), []);
+
+  /** Markeert de nog niet geanalyseerde zetten (of alles), zonder eigen markeringen te overschrijven. */
+  const startAutoMarkering = async (alles: boolean) => {
+    if (autoAbortRef.current) return;
+    const m = modelRef.current;
+    const tot = m.zetten.length;
+    const van = alles ? 1 : autoGemarkeerdTot(m) + 1;
+    if (tot === 0 || van > tot) return;
+    const ctrl = new AbortController();
+    autoAbortRef.current = ctrl;
+    try {
+      const voorstel = await autoMarkeer(
+        m.startFen,
+        m.zetten,
+        van,
+        tot,
+        (klaar, totaal) => setAuto({ klaar, totaal }),
+        ctrl.signal,
+      );
+      const nu = modelRef.current;
+      // Intussen zetten veranderd? Dan klopt de analyse niet meer.
+      if (gelijkeZetten(m, nu) < tot) return;
+      const annotaties = [...(nu.annotaties ?? [])];
+      while (annotaties.length <= nu.zetten.length) annotaties.push("");
+      let aantalNieuw = 0;
+      voorstel.forEach((a, p) => {
+        if (!annotaties[p]) {
+          annotaties[p] = a;
+          aantalNieuw++;
+        }
+      });
+      wijzig({
+        ...nu,
+        annotaties,
+        headers: {
+          ...nu.headers,
+          [AUTO_HEADER]: String(Math.max(tot, autoGemarkeerdTot(nu))),
+        },
+      });
+      toast({
+        title:
+          aantalNieuw === 0
+            ? "Automatisch markeren klaar: geen opvallende zetten gevonden"
+            : `Automatisch markeren klaar: ${aantalNieuw} zet${aantalNieuw === 1 ? "" : "ten"} gemarkeerd`,
+      });
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === "AbortError"))
+        toast({
+          title: "Automatisch markeren mislukt",
+          variant: "destructive",
+        });
+    } finally {
+      if (autoAbortRef.current === ctrl) autoAbortRef.current = null;
+      setAuto(null);
+    }
+  };
+
+  /** Markering van de huidige zet zetten; nogmaals klikken haalt ze weg. */
+  const zetAnnotatie = (a: Annotatie) => {
+    if (ply <= 0) return;
+    const annotaties = [...(model.annotaties ?? [])];
+    while (annotaties.length <= aantal) annotaties.push("");
+    annotaties[ply] = annotaties[ply] === a ? "" : a;
+    wijzig({ ...model, annotaties });
   };
 
   const zetComment = (tekst: string) => {
@@ -600,6 +709,23 @@ export default function PartijPage() {
       ? analyse.zetten[analyse.index - 1]
       : laatsteZet
     : laatsteZet;
+  // Markering op het bord: enkel bij een zet uit de partij, niet in een analysevariant
+  const bordAnnotatie =
+    !analyse || analyse.index === 0
+      ? annotatieInfo(model.annotaties?.[ply])
+      : undefined;
+  const bordBadge = useMemo(
+    () =>
+      bordAnnotatie && laatsteZet
+        ? {
+            square: laatsteZet.to,
+            symbol: bordAnnotatie.symbool,
+            color: bordAnnotatie.kleur,
+            label: bordAnnotatie.label,
+          }
+        : null,
+    [bordAnnotatie, laatsteZet],
+  );
   const highlights = useMemo(
     () => (bordZet ? [bordZet.from, bordZet.to] : []),
     [bordZet],
@@ -685,6 +811,7 @@ export default function PartijPage() {
                 draggable /* buiten bewerkmodus = analysemodus */
                 orientation={orientatie}
                 highlightedSquares={highlights}
+                squareBadge={bordBadge}
                 fillWidth
               />
             </div>
@@ -816,6 +943,8 @@ export default function PartijPage() {
               : model.zetten.map((z, i) => {
                   const p = i + 1;
                   const comment = model.comments[p];
+                  const markering = annotatieInfo(model.annotaties?.[p]);
+                  const actief = ply === p && (!analyse || analyse.index === 0);
                   // Na een variant het zetnummer herhalen ("12… Nf6"), zoals op Lichess
                   const naVariant = !!analyse && analyse.vanaf === i && i > 0;
                   return (
@@ -836,20 +965,33 @@ export default function PartijPage() {
                           data-ply={p}
                           onClick={() => ga(p)}
                           title={comment ? kortCommentaar(comment) : undefined}
-                          aria-label={
-                            comment ? `${z.san}, met commentaar` : z.san
-                          }
+                          aria-label={[
+                            z.san,
+                            markering?.label.toLowerCase(),
+                            comment ? "met commentaar" : undefined,
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}
                           className={`mx-0.5 inline-flex items-center gap-0.5 rounded px-1 font-medium transition-colors ${
-                            ply === p && (!analyse || analyse.index === 0)
+                            actief
                               ? "bg-mainAccent text-white"
                               : "text-textColor hover:bg-neutral-100"
                           }`}
                         >
                           {z.san}
+                          {markering && (
+                            <span
+                              className="-ml-0.5 font-bold"
+                              style={actief ? undefined : { color: markering.kleur }}
+                              title={markering.label}
+                            >
+                              {markering.symbool}
+                            </span>
+                          )}
                           {/* Commentaar enkel als icoontje; de volledige tekst staat onder de lijst */}
                           {comment && (
                             <MessageSquare
-                              className={`h-3 w-3 ${ply === p && (!analyse || analyse.index === 0) ? "text-white" : "text-mainAccent"}`}
+                              className={`h-3 w-3 ${actief ? "text-white" : "text-mainAccent"}`}
                               aria-hidden
                             />
                           )}
@@ -865,6 +1007,44 @@ export default function PartijPage() {
               </span>
             )}
           </div>
+
+          {bewerken && ply > 0 && (
+            <div
+              role="group"
+              aria-label="Markering van de zet"
+              className="flex flex-wrap items-center gap-1"
+            >
+              {ANNOTATIES.map((a) => {
+                const gekozen = model.annotaties?.[ply] === a.symbool;
+                return (
+                  <button
+                    key={a.symbool}
+                    type="button"
+                    onClick={() => zetAnnotatie(a.symbool)}
+                    aria-pressed={gekozen}
+                    title={gekozen ? `${a.label} (klik om te wissen)` : a.label}
+                    className={`inline-flex h-7 min-w-[2rem] items-center justify-center gap-1 rounded-md border px-1.5 text-xs font-bold transition-colors ${
+                      gekozen
+                        ? "border-transparent text-white"
+                        : "border-border/60 bg-surface hover:bg-neutral-100"
+                    }`}
+                    style={
+                      gekozen
+                        ? { backgroundColor: a.kleur }
+                        : { color: a.kleur }
+                    }
+                  >
+                    {a.symbool}
+                    <span
+                      className={`hidden font-medium sm:inline ${gekozen ? "text-white" : "text-muted-foreground"}`}
+                    >
+                      {a.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {bewerken ? (
             <div>
@@ -924,6 +1104,8 @@ export default function PartijPage() {
                       void bewaar();
                       setPlakOpen(false);
                       setBewerken(false);
+                      // Na het invoeren: nieuwe zetten automatisch laten markeren
+                      void startAutoMarkering(false);
                     }}
                   >
                     <Check className="mr-1 h-3.5 w-3.5" /> Klaar
@@ -936,6 +1118,18 @@ export default function PartijPage() {
                 >
                   <ClipboardPaste className="mr-1 h-3.5 w-3.5" /> PGN plakken
                 </Button>
+                {aantal > 0 && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void startAutoMarkering(true)}
+                    disabled={!!auto}
+                    title="Stockfish markeert blunders, dubieuze zetten, enige zetten en briljante offers. Eigen markeringen blijven staan."
+                  >
+                    <Sparkles className="mr-1 h-3.5 w-3.5" /> Automatisch
+                    markeren
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   size="sm"
@@ -973,7 +1167,7 @@ export default function PartijPage() {
             <p className="text-xs text-muted-foreground">
               {aantal === 0
                 ? "Speel de zetten op het bord (klikken of slepen), of plak een PGN van bv. Lichess of Chess.com."
-                : "Speel een zet op het bord om verder te noteren. Klik een zet in de lijst om er commentaar bij te zetten. Alles wordt automatisch opgeslagen."}
+                : "Speel een zet op het bord om verder te noteren. Klik een zet in de lijst om er een markering (!, ?, …) of commentaar bij te zetten. Alles wordt automatisch opgeslagen."}
             </p>
           )}
 
@@ -1061,6 +1255,30 @@ export default function PartijPage() {
                 timeStyle: "short",
               })}
             </p>
+          )}
+          {auto && (
+            <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+              <Loader2 className="h-3 w-3 shrink-0 animate-spin" />
+              <span className="shrink-0">Zetten automatisch markeren…</span>
+              <div className="h-1.5 min-w-[60px] flex-1 overflow-hidden rounded-full bg-neutral-200">
+                <div
+                  className="h-full rounded-full bg-mainAccent transition-[width]"
+                  style={{
+                    width: `${auto.totaal ? (100 * auto.klaar) / auto.totaal : 0}%`,
+                  }}
+                />
+              </div>
+              <span className="tabular-nums">
+                {auto.klaar}/{auto.totaal}
+              </span>
+              <button
+                type="button"
+                className="underline"
+                onClick={() => autoAbortRef.current?.abort()}
+              >
+                Stoppen
+              </button>
+            </div>
           )}
           <OpslagRegel
             status={opslag}
