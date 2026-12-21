@@ -225,7 +225,9 @@ export default function PartijPage() {
       versieRef.current = p.updated_at;
       laatstOpgeslagenRef.current = p.pgn ? buildPgn(m) : null;
       conflictRef.current = false;
-      setPly(0);
+      // ?ply=N (bv. vanuit de openingsverkenner): meteen naar die stelling springen
+      const gevraagd = Number(new URLSearchParams(window.location.search).get("ply"));
+      setPly(Number.isInteger(gevraagd) && gevraagd > 0 ? Math.min(gevraagd, m.zetten.length) : 0);
       setGewijzigd(false);
     },
     [toast],

@@ -146,6 +146,43 @@ export const getMijnPartijen = async (userId: number) => {
 };
 
 /**
+ * Openingsverkenner: alle ingevoerde partijen van deze gebruiker, mét de PGN.
+ * Enkel partijen waarin de gebruiker zelf speelde, dus dezelfde toegang als bij één partij.
+ * De zetten worden in de browser verwerkt.
+ */
+export const getVerkennerPartijen = async (userId: number) => {
+  try {
+    const games = await prisma.game.findMany({
+      where: {
+        OR: [{ speler1_id: userId }, { speler2_id: userId }],
+        speler2_id: { not: null },
+        partijNotatie: { isNot: null },
+      },
+      include: {
+        ...gameInclude,
+        partijNotatie: { select: { pgn: true } },
+      },
+    });
+
+    return games
+      .filter((g) => isOverTheBoardResult(g.result) && g.partijNotatie)
+      .map((g) => ({
+        game_id: g.game_id,
+        result: g.result,
+        datum: g.uitgestelde_datum ?? g.round.ronde_datum,
+        wit: { user_id: g.speler1.user_id, naam: naam(g.speler1) },
+        zwart: g.speler2 ? { user_id: g.speler2.user_id, naam: naam(g.speler2) } : null,
+        toernooi: g.round.tournament,
+        ronde: { nummer: g.round.ronde_nummer, type: g.round.type, label: g.round.label },
+        pgn: g.partijNotatie!.pgn,
+      }))
+      .sort((a, b) => new Date(b.datum).getTime() - new Date(a.datum).getTime() || b.game_id - a.game_id);
+  } catch (error) {
+    throw handleDBError(error);
+  }
+};
+
+/**
  * Eerste keer dat een notatie bewaard wordt: de tegenstander krijgt een notificatie op de
  * website met een link naar de partij. Latere aanpassingen geven geen nieuwe melding.
  * Een fout hier mag het bewaren niet tegenhouden.

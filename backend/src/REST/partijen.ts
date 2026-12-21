@@ -28,6 +28,18 @@ const getMijnPartijen = async (ctx: any) => {
 getMijnPartijen.validationScheme = null;
 
 /**
+ * @api {get} /partijen/verkenner Partijen voor de openingsverkenner
+ * @apiName GetVerkennerPartijen
+ * @apiGroup Partijen
+ * @apiPermission authenticated
+ * @apiSuccess {Object[]} items Ingevoerde partijen van de ingelogde speler, mét `pgn`.
+ */
+const getVerkennerPartijen = async (ctx: any) => {
+  ctx.body = { items: await partijService.getVerkennerPartijen(ctx.state.session.userId) };
+};
+getVerkennerPartijen.validationScheme = null;
+
+/**
  * @api {get} /partijen/:game_id Notatie van een partij
  * @apiName GetPartij
  * @apiGroup Partijen
@@ -81,6 +93,8 @@ export default (parent: Router<ChessAppState, ChessAppContext>) => {
   const router = new Router({ prefix: '/partijen' });
 
   router.get('/', requireAuthentication, validate(getMijnPartijen.validationScheme), getMijnPartijen);
+  // Vóór /:game_id, anders matcht die route eerst
+  router.get('/verkenner', requireAuthentication, validate(getVerkennerPartijen.validationScheme), getVerkennerPartijen);
   router.get('/:game_id', requireAuthentication, validate(getPartij.validationScheme), getPartij);
   router.put('/:game_id', requireAuthentication, validate(savePartij.validationScheme), savePartij);
   router.delete('/:game_id', requireAuthentication, validate(deletePartij.validationScheme), deletePartij);
