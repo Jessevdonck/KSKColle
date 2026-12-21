@@ -26,7 +26,8 @@
     "replace-megaschaak-forfait": "tsx src/scripts/replace-megaschaak-forfait.ts",
     "import-elo-history": "tsx src/scripts/import-elo-history.ts",
     "backfill-elo-history": "tsx src/scripts/backfill-elo-history-from-tournaments.ts",
-    "recalculate-blitz-ratings": "tsx src/scripts/recalculate-blitz-ratings.ts"
+    "recalculate-blitz-ratings": "tsx src/scripts/recalculate-blitz-ratings.ts",
+    "migrate-article-images": "tsx src/scripts/migrate-article-images.ts"
   },
   "author": "",
   "license": "ISC",

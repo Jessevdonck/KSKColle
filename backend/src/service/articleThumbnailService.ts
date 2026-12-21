@@ -1,8 +1,9 @@
 import sharp from 'sharp'
 import { Prisma } from '@prisma/client'
 import { prisma } from '../data/index'
+import { withCloudinaryTransform } from './articleImageService'
 
-// Artikelfoto's staan als base64 in de database (soms meerdere MB per artikel).
+// Oudere artikelfoto's staan als base64 in de database (soms meerdere MB per artikel).
 // Overzichtspagina's halen daarom geen foto's meer mee in de lijst, maar laden
 // per artikel een kleine thumbnail via deze service.
 
@@ -59,9 +60,9 @@ export const getArticleThumbnail = async (articleId: number): Promise<Thumbnail 
   const firstImage = row?.image
   if (!firstImage) return null
 
-  // Externe afbeelding: daar gewoon naar doorverwijzen
+  // Externe afbeelding (o.a. Cloudinary): daar naar doorverwijzen, bij Cloudinary meteen verkleind
   if (!firstImage.startsWith('data:')) {
-    return remember(key, { redirect: firstImage })
+    return remember(key, { redirect: withCloudinaryTransform(firstImage, `w_${THUMBNAIL_WIDTH},c_limit,q_auto,f_auto`) })
   }
 
   const base64 = firstImage.slice(firstImage.indexOf(',') + 1)

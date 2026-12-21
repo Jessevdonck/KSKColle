@@ -11,7 +11,33 @@ interface ImageUploadProps {
   onClose: () => void
 }
 
-const MAX_INLINE_IMAGE_SIZE_BYTES = 500 * 1024
+// Foto's worden in de browser verkleind en daarna door de backend op Cloudinary gezet,
+// dus ook grote gsm-foto's mogen. GIF's verkleinen we niet (dan gaat de animatie verloren).
+const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024
+const MAX_GIF_SIZE_BYTES = 2 * 1024 * 1024
+const MAX_DIMENSION = 1600
+
+const readAsDataUrl = (file: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result as string)
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(file)
+  })
+
+/** Verkleint een foto tot maximaal MAX_DIMENSION pixels, zodat de upload klein blijft. */
+const resizeImage = async (file: File): Promise<string> => {
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" })
+  const scale = Math.min(1, MAX_DIMENSION / Math.max(bitmap.width, bitmap.height))
+  const canvas = document.createElement("canvas")
+  canvas.width = Math.round(bitmap.width * scale)
+  canvas.height = Math.round(bitmap.height * scale)
+  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  bitmap.close()
+  const webp = canvas.toDataURL("image/webp", 0.85)
+  // Safari kan geen webp maken en geeft dan png terug: jpeg is dan veel kleiner
+  return webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", 0.85)
+}
 
 export default function ImageUpload({ onImageSelect, onClose }: ImageUploadProps) {
   const [imageUrl, setImageUrl] = useState("")
@@ -27,7 +53,7 @@ export default function ImageUpload({ onImageSelect, onClose }: ImageUploadProps
     }
   }
 
-  const selectInlineFile = (file?: File) => {
+  const selectInlineFile = async (file?: File) => {
     if (!file) return
 
     if (!file.type.startsWith("image/")) {
@@ -35,18 +61,19 @@ export default function ImageUpload({ onImageSelect, onClose }: ImageUploadProps
       return
     }
 
-    if (file.size > MAX_INLINE_IMAGE_SIZE_BYTES) {
+    const isGif = file.type === "image/gif"
+    if (file.size > (isGif ? MAX_GIF_SIZE_BYTES : MAX_FILE_SIZE_BYTES)) {
       setError("Deze afbeelding is te groot. Gebruik voor grote afbeeldingen een externe URL.")
       return
     }
 
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      const result = e.target?.result as string
+    try {
+      const result = isGif ? await readAsDataUrl(file) : await resizeImage(file)
       onImageSelect(result)
       onClose()
+    } catch {
+      setError("Deze afbeelding kon niet ingelezen worden.")
     }
-    reader.readAsDataURL(file)
   }
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -149,7 +176,7 @@ export default function ImageUpload({ onImageSelect, onClose }: ImageUploadProps
         </div>
 
         <p className="text-xs text-gray-500">
-          Ondersteunde formaten: JPG, PNG, GIF, WebP. Lokale bestanden worden inline opgeslagen en mogen maximaal 500KB zijn.
+          Ondersteunde formaten: JPG, PNG, GIF, WebP. Grote foto's worden automatisch verkleind (GIF's maximaal 2MB).
         </p>
         {error && <p className="text-xs text-red-600">{error}</p>}
       </CardContent>
