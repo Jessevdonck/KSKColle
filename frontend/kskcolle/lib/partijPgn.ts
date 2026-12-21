@@ -25,7 +25,13 @@ export interface PartijModel {
 }
 
 /** Markeringen voor een zet, met hun standaard PGN-code (NAG). */
-export type Annotatie = "" | "!!" | "!" | "!?" | "?!" | "?" | "??" | "□"
+export type Annotatie = "" | "!!" | "!" | "★" | "!?" | "?!" | "?" | "??"
+
+/**
+ * Er bestaat geen standaard PGN-code voor "beste zet"; we gebruiken een code uit het vrije
+ * bereik, die andere schaakprogramma's gewoon negeren.
+ */
+const NAG_BESTE_ZET = 239
 
 export const ANNOTATIES: {
   symbool: Exclude<Annotatie, "">
@@ -34,19 +40,25 @@ export const ANNOTATIES: {
   /** Kleur van het symbool op het bord en in de zettenlijst */
   kleur: string
 }[] = [
-  { symbool: "!!", nag: 3, label: "Briljant", kleur: "#0e9fa5" },
-  { symbool: "!", nag: 1, label: "Goede zet", kleur: "#5c8bb0" },
-  { symbool: "□", nag: 7, label: "Enige zet", kleur: "#7c5cb0" },
-  { symbool: "!?", nag: 5, label: "Interessant", kleur: "#ea45d8" },
+  // Kleuren en betekenissen zoals bij chess.com
+  { symbool: "!!", nag: 3, label: "Briljant", kleur: "#1baca6" },
+  { symbool: "!", nag: 1, label: "Enige goede zet", kleur: "#5c8bb0" },
+  { symbool: "★", nag: NAG_BESTE_ZET, label: "Beste zet", kleur: "#81b64c" },
+  { symbool: "!?", nag: 5, label: "Interessant", kleur: "#c45bc0" },
   { symbool: "?!", nag: 6, label: "Dubieus", kleur: "#e6a019" },
   { symbool: "?", nag: 2, label: "Fout", kleur: "#e07b1f" },
-  { symbool: "??", nag: 4, label: "Blunder", kleur: "#df2c2c" },
+  { symbool: "??", nag: 4, label: "Blunder", kleur: "#ca3431" },
 ]
 
 export const annotatieInfo = (a: Annotatie | undefined) =>
   a ? ANNOTATIES.find((x) => x.symbool === a) : undefined
 
-const NAG_NAAR_SYMBOOL = new Map<number, Annotatie>(ANNOTATIES.map((a) => [a.nag, a.symbool]))
+const NAG_NAAR_SYMBOOL = new Map<number, Annotatie>([
+  ...ANNOTATIES.map((a): [number, Annotatie] => [a.nag, a.symbool]),
+  // "Enige zet" (□, $7/$8) uit oudere notaties of andere programma's → "!"
+  [7, "!"],
+  [8, "!"],
+])
 const SUFFIX_NAAR_SYMBOOL: Record<string, Annotatie> = { "!!": "!!", "!": "!", "!?": "!?", "?!": "?!", "?": "?", "??": "??" }
 
 /**
@@ -222,7 +234,7 @@ export function buildPgn(model: PartijModel): string {
     if (z.wit) tokens.push(`${z.nummer}.`)
     else if (i === 0 || vorigeHadComment) tokens.push(`${z.nummer}...`)
     const a = model.annotaties?.[i + 1]
-    if (a === "□") tokens.push(z.san, "$7")
+    if (a === "★") tokens.push(z.san, "$" + NAG_BESTE_ZET)
     else tokens.push(a ? `${z.san}${a}` : z.san)
     const c = veiligComment(model.comments[i + 1] ?? "")
     if (c) tokens.push(`{${c}}`)

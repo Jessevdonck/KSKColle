@@ -149,7 +149,7 @@ function beoordeel(fenVoor: string, uci: string, voor: Analyse, na: Analyse, vor
   // Enige zet: elke andere zet is een stuk slechter. Terugslaan na een slagwisseling telt niet.
   const tweede = voor.lijnen[1]
   const terugslaan = !!zet.captured && zet.to === vorigeNaar
-  if (tweede && !terugslaan && !zet.san.includes("#") && kansNa >= 30 && kansBeste - winstkans(tweede.score) >= 25) return "□"
+  if (tweede && !terugslaan && !zet.san.includes("#") && kansNa >= 30 && kansBeste - winstkans(tweede.score) >= 25) return "!"
 
   return ""
 }
