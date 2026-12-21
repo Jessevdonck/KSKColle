@@ -2,6 +2,7 @@ import { ArticleType, Prisma } from '@prisma/client'
 import { prisma } from '../data/index'
 import handleDBError from './handleDBError'
 import { getArticleIdsWithImages, thumbnailPath } from './articleThumbnailService'
+import { deleteArticleImages, externalizeContentImages, externalizeImageUrls } from './articleImageService'
 import type { 
   ArticleWithAuthor, 
   CreateArticleRequest, 
@@ -11,7 +12,7 @@ import type {
   ArticleListItem,
 } from '../types/article'
 
-// Lijsten bevatten geen foto's (base64, soms MB's per artikel) maar een thumbnail-URL.
+// Lijsten bevatten geen foto's (oude artikels: base64, soms MB's per artikel) maar een thumbnail-URL.
 const articleListSelect = {
   article_id: true,
   title: true,
@@ -50,12 +51,16 @@ const withThumbnails = async (articles: ArticleListRow[]): Promise<ArticleListIt
 
 export const createArticle = async (authorId: number, articleData: CreateArticleRequest): Promise<ArticleWithAuthor> => {
   try {
+    // Foto's naar Cloudinary; in de database komt enkel de URL
+    const imageUrls = articleData.image_urls ? await externalizeImageUrls(articleData.image_urls) : null
+    const content = await externalizeContentImages(articleData.content)
+
     const article = await prisma.article.create({
       data: {
         title: articleData.title,
-        content: articleData.content,
+        content,
         excerpt: articleData.excerpt ?? null,
-        image_urls: articleData.image_urls ? articleData.image_urls as any : null,
+        image_urls: imageUrls ? imageUrls as any : null,
         type: articleData.type || ArticleType.NEWS,
         author_id: authorId,
         published: articleData.published || false,
@@ -238,6 +243,14 @@ export const updateArticle = async (articleId: number, authorId: number, userRol
     }
 
     const updateData: any = { ...articleData }
+
+    // Foto's naar Cloudinary; in de database komt enkel de URL
+    if (articleData.image_urls) {
+      updateData.image_urls = await externalizeImageUrls(articleData.image_urls)
+    }
+    if (articleData.content !== undefined) {
+      updateData.content = await externalizeContentImages(articleData.content)
+    }
     
     // If publishing for the first time, set published_at
     if (articleData.published && !article.published) {
@@ -264,6 +277,13 @@ export const updateArticle = async (articleId: number, authorId: number, userRol
         }
       }
     })
+
+    // Foto's die niet meer in het artikel staan ook van Cloudinary verwijderen
+    if (updateData.image_urls) {
+      const kept = new Set<string>(updateData.image_urls)
+      const oldUrls = (article.image_urls as string[] | null) ?? []
+      await deleteArticleImages(oldUrls.filter((url) => !kept.has(url)))
+    }
 
     return {
       ...updatedArticle,
@@ -307,6 +327,8 @@ export const deleteArticle = async (articleId: number, userId: number, userRoles
         article_id: articleId,
       }
     })
+
+    await deleteArticleImages((article.image_urls as string[] | null) ?? [])
   } catch (error) {
     throw handleDBError(error)
   }

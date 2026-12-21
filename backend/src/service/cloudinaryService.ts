@@ -87,3 +87,44 @@ export function getPublicIdFromUrl(url: string): string | null {
   const match = url.match(/\/kskcolle\/avatars\/([^\/]+)\./);
   return match ? `kskcolle/avatars/${match[1]}` : null;
 }
+
+const ARTICLE_FOLDER = 'kskcolle/articles';
+
+/** Uploadt een (al verkleinde) artikelfoto en geeft de publieke URL terug. */
+export async function uploadArticleImage(fileBuffer: Buffer): Promise<CloudinaryUploadResult> {
+  return new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      {
+        folder: ARTICLE_FOLDER,
+        resource_type: 'image',
+      },
+      (error, result) => {
+        if (error) {
+          console.error('Cloudinary upload error:', error);
+          reject(new Error('Failed to upload article image to Cloudinary'));
+        } else if (result) {
+          resolve({
+            public_id: result.public_id,
+            secure_url: result.secure_url,
+            width: result.width,
+            height: result.height,
+          });
+        } else {
+          reject(new Error('No result from Cloudinary upload'));
+        }
+      }
+    );
+
+    uploadStream.end(fileBuffer);
+  });
+}
+
+/** public_id van een artikelfoto op Cloudinary, of null voor andere URL's. */
+export function getArticleImagePublicId(url: string): string | null {
+  const match = url.match(/\/(kskcolle\/articles\/[^/.]+)\.[a-z0-9]+$/i);
+  return match ? match[1]! : null;
+}
+
+export async function deleteArticleImage(publicId: string): Promise<void> {
+  await cloudinary.uploader.destroy(publicId);
+}
