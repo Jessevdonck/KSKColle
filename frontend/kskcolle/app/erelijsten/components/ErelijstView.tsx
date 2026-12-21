@@ -321,7 +321,13 @@ interface HonorTournament {
     position: number
     user: { user_id: number; voornaam: string; achternaam: string }
   }>
+  /** Speler(s) met de grootste ratingwinst in het toernooi (ratingprijs) */
+  ratingprijs?: Array<{ user_id: number; voornaam: string; achternaam: string }>
 }
+
+/** Ratingprijs uit de database als tekst ("A & B" bij gelijkstand). */
+const ratingprijsNaam = (honor: HonorTournament): string =>
+  (honor.ratingprijs ?? []).map((u) => `${u.voornaam} ${u.achternaam}`).join(' & ')
 
 const honorName = (honor: HonorTournament, position: number): string => {
   // Meerdere spelers op dezelfde plaats = gedeelde plaats ("A & B")
@@ -458,11 +464,15 @@ const mergeSimpleHonors = (excelResults: Result[], honors: HonorTournament[], ke
   const excelYears = new Set(excelResults.map((r) => r.jaar))
   const aangevuld = excelResults.map((r) => {
     const h = byYear.get(r.jaar)
-    return h ? vulPodiumAan(r, podiumVan(h)) : r
+    if (!h) return r
+    const metPodium = vulPodiumAan(r, podiumVan(h))
+    // Lege ratingprijs aanvullen, maar enkel als de winnaar in de Excel dezelfde is
+    const hoortBij = !r.eerste || zelfdeSpelers(r.eerste, honorName(h, 1))
+    return hoortBij && !r.ratingprijs ? { ...metPodium, ratingprijs: ratingprijsNaam(h) } : metPodium
   })
   const extra: Result[] = [...byYear.values()]
     .filter((h) => !excelYears.has(h.jaar))
-    .map((h) => ({ jaar: h.jaar, ...podiumVan(h), ratingprijs: '' }))
+    .map((h) => ({ jaar: h.jaar, ...podiumVan(h), ratingprijs: ratingprijsNaam(h) }))
   return [...aangevuld, ...extra].sort((a, b) => a.jaar - b.jaar)
 }
 

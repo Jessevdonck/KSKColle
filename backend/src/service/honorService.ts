@@ -146,6 +146,21 @@ type ErelijstPodium = {
   is_youth: boolean;
   jaar: number;
   podium: Array<{ position: number; user: PodiumUser }>;
+  /** Speler(s) met de grootste positieve ratingwinst in het toernooi (ratingprijs); leeg als niemand won */
+  ratingprijs: PodiumUser[];
+};
+
+/**
+ * Ratingprijs: de speler met het grootste positieve ratingverschil (sevilla_rating_change)
+ * in het toernooi, zoals in het reglement. Bij gelijkstand delen de spelers de prijs.
+ */
+const ratingprijsUit = (
+  deelnemers: Array<{ sevilla_rating_change: number | null; user: PodiumUser }>,
+): PodiumUser[] => {
+  const winsten = deelnemers.filter((d) => d.sevilla_rating_change != null && d.sevilla_rating_change > 0);
+  if (winsten.length === 0) return [];
+  const max = Math.max(...winsten.map((d) => d.sevilla_rating_change!));
+  return winsten.filter((d) => d.sevilla_rating_change === max).map((d) => d.user);
 };
 
 /**
@@ -205,6 +220,7 @@ export async function getAllHonors(): Promise<ErelijstPodium[]> {
             tie_break: true,
             final_rank: true,
             klasse_categorie: true,
+            sevilla_rating_change: true,
             user: { select: { user_id: true, voornaam: true, achternaam: true } },
           },
         },
@@ -225,14 +241,22 @@ export async function getAllHonors(): Promise<ErelijstPodium[]> {
       const gesplitst = categorieen.every((c) => eigenKlasse(t.class_name, c) != null);
       if (gesplitst && t.participations.length > 0) {
         for (const c of categorieen.sort()) {
-          const podium = podiumUitStand(t.participations.filter((p) => p.klasse_categorie === c));
-          if (podium.length) result.push({ ...basis, class_name: eigenKlasse(t.class_name, c), podium });
+          const deelnemers = t.participations.filter((p) => p.klasse_categorie === c);
+          const podium = podiumUitStand(deelnemers);
+          if (podium.length)
+            result.push({ ...basis, class_name: eigenKlasse(t.class_name, c), podium, ratingprijs: ratingprijsUit(deelnemers) });
         }
         continue;
       }
 
       const podium = t.honors.length ? t.honors : podiumUitStand(t.participations);
-      if (podium.length) result.push({ ...basis, class_name: klasseZonderReeks(t.class_name), podium });
+      if (podium.length)
+        result.push({
+          ...basis,
+          class_name: klasseZonderReeks(t.class_name),
+          podium,
+          ratingprijs: ratingprijsUit(t.participations),
+        });
     }
     return result;
   } catch (error) {
