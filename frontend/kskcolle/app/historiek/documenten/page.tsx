@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react"
 import dynamic from "next/dynamic"
-import { Download, FileText, Loader2 } from "lucide-react"
-import { PageHeader, PageShell } from "@/components/ui/page"
+import { Download, Loader2 } from "lucide-react"
+import { PageShell } from "@/components/ui/page"
 import { clubbladen, clubbladTitel, type Clubblad } from "@/data/clubbladen"
 import DocumentPicker, { type PickerItem } from "./DocumentPicker"
 
@@ -11,7 +11,7 @@ import DocumentPicker, { type PickerItem } from "./DocumentPicker"
 const PdfFlipbook = dynamic(() => import("@/components/flipbook/PdfFlipbook"), {
   ssr: false,
   loading: () => (
-    <div className="keep-light flex h-full items-center justify-center rounded-lg bg-neutral-900 text-white/70">
+    <div className="flex h-full items-center justify-center text-muted-foreground">
       <Loader2 className="animate-spin" size={32} />
     </div>
   ),
@@ -85,28 +85,21 @@ export default function HistorischeDocumentenPage() {
 
   return (
     <PageShell>
-      <PageHeader
-        icon={FileText}
-        title="Historische documenten"
-        subtitle="De geschiedenis van KSK Colle Sint-Niklaas in documenten, jubileumboeken, archiefstukken en clubbladen"
-      />
-
-      <section className="overflow-hidden rounded-lg border border-border/50 bg-surface shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 md:px-4">
-          <DocumentPicker items={documenten} value={doc.slug} onChange={select} />
-          <a
-            href={doc.downloadUrl}
-            download
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-mainAccent px-3 py-1.5 text-sm font-medium text-mainAccent transition hover:bg-mainAccent hover:text-white"
-          >
-            <Download size={15} />
-            Download
-          </a>
-        </div>
-        <div className="h-[calc(100svh-13rem)] min-h-[420px] px-2 pb-2 md:px-3 md:pb-3">
-          <PdfFlipbook key={doc.slug} url={doc.pdfUrl} downloadUrl={doc.downloadUrl} title={doc.title} className="h-full" />
-        </div>
-      </section>
+      <h1 className="sr-only">Historische documenten</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <DocumentPicker items={documenten} value={doc.slug} onChange={select} />
+        <a
+          href={doc.downloadUrl}
+          download
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-mainAccent px-3 py-1.5 text-sm font-medium text-mainAccent transition hover:bg-mainAccent hover:text-white"
+        >
+          <Download size={15} />
+          Download
+        </a>
+      </div>
+      <div className="mt-3 h-[calc(100svh-10rem)] min-h-[420px]">
+        <PdfFlipbook key={doc.slug} url={doc.pdfUrl} downloadUrl={doc.downloadUrl} title={doc.title} className="h-full" />
+      </div>
     </PageShell>
   )
 }

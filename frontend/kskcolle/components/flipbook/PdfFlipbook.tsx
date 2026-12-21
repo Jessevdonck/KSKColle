@@ -1,15 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
-import {
-  ChevronLeft,
-  ChevronRight,
-  Loader2,
-  Maximize2,
-  Minimize2,
-  ZoomIn,
-  ZoomOut,
-} from "lucide-react"
+import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react"
 import type { PDFDocumentProxy } from "pdfjs-dist"
 import type { PageFlip } from "page-flip/dist/js/page-flip.module.js"
 import "./flipbook.css"
@@ -32,7 +24,6 @@ interface PdfFlipbookProps {
 
 type Layout = { pageW: number; pageH: number; spread: boolean }
 
-const ZOOM_LEVELS = [1, 1.5, 2, 3]
 /** Hoeveel pagina's rond de huidige pagina we vooraf renderen */
 const PRELOAD_AHEAD = 4
 const PRELOAD_BEHIND = 2
@@ -77,7 +68,6 @@ async function renderPageToUrl(pdf: PDFDocumentProxy, pageNumber: number, target
 }
 
 export default function PdfFlipbook({ url, downloadUrl, title, className = "" }: PdfFlipbookProps) {
-  const rootRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const hostRef = useRef<HTMLDivElement>(null)
 
@@ -96,8 +86,6 @@ export default function PdfFlipbook({ url, downloadUrl, title, className = "" }:
   const [aspect, setAspect] = useState(0.707)
   const [layout, setLayout] = useState<Layout | null>(null)
   const [current, setCurrent] = useState(0)
-  const [zoom, setZoom] = useState(1)
-  const [fullscreen, setFullscreen] = useState(false)
 
   // ---- PDF laden ----
   useEffect(() => {
@@ -144,7 +132,7 @@ export default function PdfFlipbook({ url, downloadUrl, title, className = "" }:
     const stage = stageRef.current
     if (!stage || !numPages) return
     const rect = stage.getBoundingClientRect()
-    const next = computeLayout(rect.width - 16, rect.height - 16, aspect, numPages)
+    const next = computeLayout(rect.width - (rect.width >= 640 ? 112 : 0), rect.height, aspect, numPages)
     const prev = layoutRef.current
     if (prev && prev.pageW === next.pageW && prev.pageH === next.pageH && prev.spread === next.spread) return
     layoutRef.current = next
@@ -153,7 +141,7 @@ export default function PdfFlipbook({ url, downloadUrl, title, className = "" }:
 
   useLayoutEffect(() => {
     measure()
-  }, [measure, fullscreen])
+  }, [measure])
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
@@ -308,233 +296,91 @@ export default function PdfFlipbook({ url, downloadUrl, title, className = "" }:
     [schedule],
   )
 
-  const toggleFullscreen = useCallback(() => {
-    const el = rootRef.current
-    if (!el) return
-    if (document.fullscreenElement) document.exitFullscreen?.()
-    else el.requestFullscreen?.().catch(() => {})
-  }, [])
-
-  useEffect(() => {
-    const onChange = () => setFullscreen(Boolean(document.fullscreenElement))
-    document.addEventListener("fullscreenchange", onChange)
-    return () => document.removeEventListener("fullscreenchange", onChange)
-  }, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
-      if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)) && !(t instanceof HTMLInputElement && t.type === "range")) return
-      if (e.key === "Escape" && zoom > 1) {
-        setZoom(1)
-      } else if (zoom === 1 && (e.key === "ArrowRight" || e.key === "PageDown")) {
+      if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return
+      if (e.key === "ArrowRight" || e.key === "PageDown") {
         e.preventDefault()
         next()
-      } else if (zoom === 1 && (e.key === "ArrowLeft" || e.key === "PageUp")) {
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
         e.preventDefault()
         prev()
-      } else if (zoom === 1 && e.key === "Home") goTo(0)
-      else if (zoom === 1 && e.key === "End") goTo(numPages - 1)
+      } else if (e.key === "Home") goTo(0)
+      else if (e.key === "End") goTo(numPages - 1)
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [zoom, next, prev, goTo, numPages])
+  }, [next, prev, goTo, numPages])
 
-  // Zichtbare pagina's (voor paginanummer en zoom)
   const spread = layout?.spread ?? false
   const visible: number[] =
     spread && current > 0 && current + 1 < numPages ? [current, current + 1] : [current]
-  const pageLabel = numPages
-    ? `${visible.map((i) => i + 1).join("–")} / ${numPages}`
-    : ""
   const atStart = current <= 0
+  const atEnd = visible[visible.length - 1] >= numPages - 1
+  // Gesloten boek (voor- of achterkant alleen) netjes in het midden zetten
   const bookShift =
     !layout?.spread ? 0 : current === 0 ? -layout.pageW / 2 : visible.length === 1 ? layout.pageW / 2 : 0
-  const atEnd = visible[visible.length - 1] >= numPages - 1
-
-  const zoomIndex = ZOOM_LEVELS.indexOf(zoom)
 
   return (
     <div
-      ref={rootRef}
-      className={`keep-light relative flex flex-col overflow-hidden bg-neutral-900 text-white ${fullscreen ? "" : "rounded-lg"} ${className}`}
+      ref={stageRef}
+      className={`relative flex items-center justify-center ${className}`}
       role="region"
       aria-label={title}
     >
-      {/* Boek */}
-      <div ref={stageRef} className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-2">
-        {status === "loading" && (
-          <div className="flex flex-col items-center gap-3 text-white/70">
-            <Loader2 className="animate-spin" size={32} />
-            <span className="text-sm">Document laden…</span>
-          </div>
-        )}
-        {status === "error" && (
-          <div className="max-w-sm text-center text-white/80">
-            <p className="mb-3">Dit document kon niet geladen worden.</p>
-            {downloadUrl && (
-              <a href={downloadUrl} className="underline hover:text-white">
-                Download de PDF
-              </a>
-            )}
-          </div>
-        )}
-        {status === "ready" && layout && (
-          <div
-            ref={hostRef}
-            className="relative drop-shadow-2xl"
-            style={{
-              width: layout.spread ? layout.pageW * 2 : layout.pageW,
-              height: layout.pageH,
-              visibility: zoom > 1 ? "hidden" : "visible",
-              // Gesloten boek (voor- of achterkant alleen) netjes in het midden zetten
-              transform: `translateX(${bookShift}px)`,
-              transition: "transform 0.5s ease",
-            }}
-          />
-        )}
-
-        {status === "ready" && zoom === 1 && (
-          <>
-            <button
-              type="button"
-              onClick={prev}
-              disabled={atStart}
-              aria-label="Vorige pagina"
-              className="absolute left-1 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/40 p-2 text-white transition hover:bg-black/70 disabled:opacity-0 sm:block md:left-3"
-            >
-              <ChevronLeft size={28} />
-            </button>
-            <button
-              type="button"
-              onClick={next}
-              disabled={atEnd}
-              aria-label="Volgende pagina"
-              className="absolute right-1 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/40 p-2 text-white transition hover:bg-black/70 disabled:opacity-0 sm:block md:right-3"
-            >
-              <ChevronRight size={28} />
-            </button>
-          </>
-        )}
-
-        {status === "ready" && zoom > 1 && layout && pdfRef.current && (
-          <ZoomView pdf={pdfRef.current} pages={visible} width={layout.pageW * zoom} />
-        )}
-      </div>
-
-      {/* Onderbalk */}
-      {status === "ready" && (
-        <div className="flex items-center gap-3 border-t border-white/10 px-3 py-2 md:px-4">
-          <ToolbarButton label="Vorige pagina" onClick={zoom > 1 ? () => goTo(Math.max(0, current - (spread ? 2 : 1))) : prev} disabled={atStart}>
-            <ChevronLeft size={20} />
-          </ToolbarButton>
-          <input
-            type="range"
-            min={0}
-            max={Math.max(0, numPages - 1)}
-            value={current}
-            onChange={(e) => goTo(Number(e.target.value))}
-            className="h-1 flex-1 cursor-pointer accent-white"
-            aria-label="Ga naar pagina"
-          />
-          <ToolbarButton label="Volgende pagina" onClick={zoom > 1 ? () => goTo(Math.min(numPages - 1, current + (spread && current > 0 ? 2 : 1))) : next} disabled={atEnd}>
-            <ChevronRight size={20} />
-          </ToolbarButton>
-          <span className="min-w-[4.5rem] text-right text-sm tabular-nums text-white/80">{pageLabel}</span>
-          <div className="hidden h-5 w-px bg-white/15 sm:block" />
-          <ToolbarButton
-            label="Uitzoomen"
-            onClick={() => setZoom(ZOOM_LEVELS[Math.max(0, zoomIndex - 1)])}
-            disabled={zoomIndex <= 0}
-          >
-            <ZoomOut size={18} />
-          </ToolbarButton>
-          <ToolbarButton
-            label="Inzoomen"
-            onClick={() => setZoom(ZOOM_LEVELS[Math.min(ZOOM_LEVELS.length - 1, zoomIndex + 1)])}
-            disabled={zoomIndex >= ZOOM_LEVELS.length - 1}
-          >
-            <ZoomIn size={18} />
-          </ToolbarButton>
-          <ToolbarButton label={fullscreen ? "Volledig scherm sluiten" : "Volledig scherm"} onClick={toggleFullscreen}>
-            {fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
-          </ToolbarButton>
+      {status === "loading" && (
+        <div className="flex flex-col items-center gap-3 text-muted-foreground">
+          <Loader2 className="animate-spin" size={32} />
+          <span className="text-sm">Document laden…</span>
         </div>
       )}
-    </div>
-  )
-}
+      {status === "error" && (
+        <div className="max-w-sm text-center text-muted-foreground">
+          <p className="mb-3">Dit document kon niet geladen worden.</p>
+          {downloadUrl && (
+            <a href={downloadUrl} className="text-mainAccent underline">
+              Download de PDF
+            </a>
+          )}
+        </div>
+      )}
+      {status === "ready" && layout && (
+        <div
+          ref={hostRef}
+          className="relative drop-shadow-xl"
+          style={{
+            width: layout.spread ? layout.pageW * 2 : layout.pageW,
+            height: layout.pageH,
+            transform: `translateX(${bookShift}px)`,
+            transition: "transform 0.5s ease",
+          }}
+        />
+      )}
 
-function ToolbarButton({
-  label,
-  onClick,
-  disabled,
-  className = "",
-  children,
-}: {
-  label: string
-  onClick: () => void
-  disabled?: boolean
-  className?: string
-  children: React.ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      title={label}
-      aria-label={label}
-      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-white/80 transition hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-30 ${className}`}
-    >
-      {children}
-    </button>
-  )
-}
-
-/** Ingezoomde weergave: de zichtbare pagina('s) scherp gerenderd, met scrollen om te verschuiven */
-function ZoomView({ pdf, pages, width }: { pdf: PDFDocumentProxy; pages: number[]; width: number }) {
-  const [urls, setUrls] = useState<(string | null)[]>([])
-  const key = pages.join(",")
-
-  useEffect(() => {
-    let cancelled = false
-    const made: string[] = []
-    setUrls([])
-    ;(async () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const target = Math.min(3200, Math.ceil(width * dpr))
-      const result: (string | null)[] = []
-      for (const index of key.split(",").map(Number)) {
-        const u = await renderPageToUrl(pdf, index + 1, target).catch(() => null)
-        if (u) made.push(u)
-        if (cancelled) break
-        result.push(u)
-        setUrls([...result])
-      }
-    })()
-    return () => {
-      cancelled = true
-      made.forEach((u) => URL.revokeObjectURL(u))
-    }
-  }, [pdf, key, width])
-
-  return (
-    <div className="absolute inset-0 overflow-auto">
-      <div className="flex min-h-full min-w-max items-start justify-center gap-1 p-4">
-        {pages.map((p, i) => (
-          <div key={p} className="flex items-center justify-center bg-white" style={{ width }}>
-            {urls[i] ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={urls[i]!} alt={`Pagina ${p + 1}`} style={{ width }} draggable={false} />
-            ) : (
-              <div className="flex items-center justify-center text-neutral-400" style={{ width, height: width * 1.41 }}>
-                <Loader2 className="animate-spin" size={28} />
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+      {status === "ready" && (
+        <>
+          <button
+            type="button"
+            onClick={prev}
+            disabled={atStart}
+            aria-label="Vorige pagina"
+            className="absolute left-0 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/35 p-2 text-white transition hover:bg-black/60 disabled:opacity-0 sm:block"
+          >
+            <ChevronLeft size={26} />
+          </button>
+          <button
+            type="button"
+            onClick={next}
+            disabled={atEnd}
+            aria-label="Volgende pagina"
+            className="absolute right-0 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/35 p-2 text-white transition hover:bg-black/60 disabled:opacity-0 sm:block"
+          >
+            <ChevronRight size={26} />
+          </button>
+        </>
+      )}
     </div>
   )
 }
