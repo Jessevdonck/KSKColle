@@ -290,7 +290,7 @@ export default function OpeningsverkennerPage() {
               )}
             </div>
 
-            {stats.totaal.aantal > 0 && stats.totaal.aantal <= SPECIFIEK_GENOEG ? (
+            {stats.totaal.aantal > 0 && stats.totaal.aantal <= SPECIFIEK_GENOEG && (
               <div className="overflow-hidden rounded-lg border border-border/60 bg-surface">
                 <div className="border-b border-border/60 px-3 py-2 text-xs text-muted-foreground">
                   Partijen in deze stelling
@@ -327,12 +327,6 @@ export default function OpeningsverkennerPage() {
                   ))}
                 </ul>
               </div>
-            ) : (
-              stats.totaal.aantal > SPECIFIEK_GENOEG && (
-                <p className="px-1 text-xs text-muted-foreground">
-                  Speel verder tot er {SPECIFIEK_GENOEG} partijen of minder overblijven om ze hier te zien.
-                </p>
-              )
             )}
           </div>
         </div>
@@ -406,13 +400,7 @@ function UitkomstLabel({ uitkomst }: { uitkomst: Uitkomst }) {
 
 /** De gespeelde lijn, klikbaar per zet. */
 function Lijn({ zetten, ply, onGa }: { zetten: string[]; ply: number; onGa: (n: number) => void }) {
-  if (zetten.length === 0) {
-    return (
-      <p className="mx-auto mt-2 max-w-[520px] text-center text-xs text-muted-foreground">
-        Klik rechts op een zet of speel een zet op het bord.
-      </p>
-    )
-  }
+  if (zetten.length === 0) return null
   return (
     <div className="mx-auto mt-2 flex max-w-[520px] flex-wrap gap-x-1 gap-y-0.5 text-sm">
       {zetten.map((san, i) => (
