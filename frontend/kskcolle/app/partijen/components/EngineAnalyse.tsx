@@ -1,6 +1,7 @@
 "use client";
 
-import { Cpu, Loader2 } from "lucide-react";
+import { BookOpen, Cpu, Loader2 } from "lucide-react";
+import type { Opening } from "@/lib/useOpening";
 import {
   type EngineLijn,
   type EngineResultaat,
@@ -154,6 +155,25 @@ export function EngineLijnen({
           })}
         </ul>
       )}
+    </div>
+  );
+}
+
+/** Subtiele regel met de herkende opening, boven het enginepaneel. */
+export function OpeningRegel({ opening }: { opening: Opening | null }) {
+  if (!opening) return null;
+  const tekst = `${opening.eco} · ${opening.naam}`;
+  return (
+    <div
+      className="flex items-center gap-1.5 px-1 text-xs text-muted-foreground"
+      title={tekst}
+    >
+      <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden />
+      <span className="truncate">
+        <span className="font-medium tabular-nums">{opening.eco}</span>
+        <span className="mx-1">·</span>
+        {opening.naam}
+      </span>
     </div>
   );
 }
