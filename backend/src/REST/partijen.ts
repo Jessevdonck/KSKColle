@@ -1,6 +1,7 @@
 import Router from '@koa/router';
 import Joi from 'joi';
 import * as partijService from '../service/partijService';
+import * as masterService from '../service/masterService';
 import type { ChessAppContext, ChessAppState } from '../types/koa';
 import validate from '../core/validation';
 import { requireAuthentication } from '../core/auth';
@@ -38,6 +39,27 @@ const getVerkennerPartijen = async (ctx: any) => {
   ctx.body = { items: await partijService.getVerkennerPartijen(ctx.state.session.userId) };
 };
 getVerkennerPartijen.validationScheme = null;
+
+/**
+ * @api {get} /partijen/masters Masterpartijen in een stelling
+ * @apiName GetMasterStatistiek
+ * @apiGroup Partijen
+ * @apiPermission authenticated
+ * @apiQuery {String} fen De stelling.
+ * @apiSuccess {Object} totaal, zetten en partijen uit de masterdatabank van Lichess.
+ */
+const getMasterStatistiek = async (ctx: any) => {
+  ctx.body = await masterService.getMasterStatistiek(String(ctx.query.fen));
+};
+getMasterStatistiek.validationScheme = {
+  query: {
+    // Grove FEN-check: stukken, aan zet, rokade, en passant (+ eventueel de tellers)
+    fen: Joi.string()
+      .max(100)
+      .pattern(/^[1-8pnbrqkPNBRQK/]+ [wb] (-|[KQkq]{1,4}) (-|[a-h][36])( \d+ \d+)?$/)
+      .required(),
+  },
+};
 
 /**
  * @api {get} /partijen/:game_id Notatie van een partij
@@ -95,6 +117,7 @@ export default (parent: Router<ChessAppState, ChessAppContext>) => {
   router.get('/', requireAuthentication, validate(getMijnPartijen.validationScheme), getMijnPartijen);
   // Vóór /:game_id, anders matcht die route eerst
   router.get('/verkenner', requireAuthentication, validate(getVerkennerPartijen.validationScheme), getVerkennerPartijen);
+  router.get('/masters', requireAuthentication, validate(getMasterStatistiek.validationScheme), getMasterStatistiek);
   router.get('/:game_id', requireAuthentication, validate(getPartij.validationScheme), getPartij);
   router.put('/:game_id', requireAuthentication, validate(savePartij.validationScheme), savePartij);
   router.delete('/:game_id', requireAuthentication, validate(deletePartij.validationScheme), deletePartij);

@@ -11,19 +11,23 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
+  ExternalLink,
   Lock,
   Repeat,
   Search,
+  Trophy,
+  User,
   X,
 } from "lucide-react"
 import ChessBoard from "../../admin/puzzles/components/ChessBoard"
-import { OpeningRegel } from "../components/EngineAnalyse"
+import { EngineLijnen, EvalBalk, OpeningRegel } from "../components/EngineAnalyse"
+import { useStockfish } from "@/lib/useStockfish"
 import { useOpening } from "@/lib/useOpening"
 import * as api from "../../api/index.js"
 import { useAuth } from "../../contexts/auth"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import type { VerkennerPartij } from "@/data/partij"
+import type { MasterStatistiek, VerkennerPartij } from "@/data/partij"
 import { rondeLabel } from "@/data/partij"
 import { START_FEN, probeerZet } from "@/lib/partijPgn"
 import {
@@ -50,6 +54,20 @@ const fensVan = (zetten: string[]) => {
 
 const pct = (n: number, totaal: number) => (totaal ? Math.round((n / totaal) * 100) : 0)
 
+/** Korte telling: 1.234.567 → "1,2 mln." */
+const telling = (n: number) =>
+  n < 10_000 ? n.toLocaleString("nl-BE") : n.toLocaleString("nl-BE", { notation: "compact", maximumFractionDigits: 1 })
+
+type Bron = "eigen" | "masters"
+
+/** Masterstatistiek (wit/remise/zwart) omzetten naar winst/remise/verlies vanuit jouw kleur. */
+const vanuitKleur = (s: { wit: number; remise: number; zwart: number }, kleur: Kleur) => ({
+  aantal: s.wit + s.remise + s.zwart,
+  winst: kleur === "w" ? s.wit : s.zwart,
+  remise: s.remise,
+  verlies: kleur === "w" ? s.zwart : s.wit,
+})
+
 export default function OpeningsverkennerPage() {
   const { user, ready, isAuthed } = useAuth()
   const [gemount, setGemount] = useState(false)
@@ -63,6 +81,17 @@ export default function OpeningsverkennerPage() {
   // Bord volgt je kleur; met de draaiknop kan je het zelf omdraaien
   const [gedraaid, setGedraaid] = useState(false)
   const orientatie: "white" | "black" = (kleur === "w") !== gedraaid ? "white" : "black"
+  const [bron, setBron] = useState<Bron>("eigen")
+  // Engine: zelfde keuze als in de partijviewer, onthouden in deze browser
+  const [engineAan, setEngineAan] = useState(false)
+  useEffect(() => {
+    setEngineAan(localStorage.getItem("partijEngine") !== "uit")
+  }, [])
+  const wisselEngine = () =>
+    setEngineAan((aan) => {
+      localStorage.setItem("partijEngine", aan ? "uit" : "aan")
+      return !aan
+    })
 
   const { data: partijen, error, isLoading } = useSWR<VerkennerPartij[]>(
     // Sleutel per gebruiker: nooit de cache van iemand anders tonen
@@ -105,6 +134,29 @@ export default function OpeningsverkennerPage() {
   const stellingenTotNu = useMemo(() => fens.slice(0, ply + 1), [fens, ply])
   const opening = useOpening(stellingenTotNu)
   const stats = useMemo(() => statistieken(gefilterd, huidigeFen), [gefilterd, huidigeFen])
+  const engine = useStockfish(huidigeFen, engineAan && gemount)
+
+  // Masterpartijen (Lichess), enkel opgehaald als die bron gekozen is
+  const masterSleutel = huidigeFen.split(" ").slice(0, 4).join(" ")
+  const {
+    data: masters,
+    error: mastersFout,
+    isLoading: mastersLaden,
+  } = useSWR<MasterStatistiek>(
+    bron === "masters" && isAuthed ? ["masters", masterSleutel] : null,
+    () => api.getMasterStatistiek(huidigeFen),
+    { revalidateOnFocus: false, keepPreviousData: true },
+  )
+
+  // Wat in de zettenlijst komt, voor de gekozen bron
+  const weergave = useMemo((): { zetten: ZetStatistiek[]; totaal: ReturnType<typeof vanuitKleur> } | null => {
+    if (bron === "eigen") return { zetten: stats.zetten, totaal: stats.totaal }
+    if (!masters) return null
+    return {
+      zetten: masters.zetten.map((z) => ({ san: z.san, ...vanuitKleur(z, kleur) })),
+      totaal: vanuitKleur(masters.totaal, kleur),
+    }
+  }, [bron, stats, masters, kleur])
 
   const speel = (san: string) => {
     const chess = new Chess(huidigeFen)
@@ -178,7 +230,7 @@ export default function OpeningsverkennerPage() {
         </h1>
         <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
           <Lock className="h-3 w-3" />
-          Op basis van je eigen ingevoerde partijen. Enkel jij ziet deze statistieken.
+          Je eigen partijen ziet enkel jij. Masterpartijen komen uit de openingsdatabank van Lichess.
         </p>
       </div>
 
@@ -201,17 +253,40 @@ export default function OpeningsverkennerPage() {
             </button>
           ))}
         </div>
-        <TegenstanderKiezer
-          opties={tegenstanders}
-          gekozen={tegenstanderId}
-          onKies={setTegenstanderId}
-          disabled={laden || !!error}
-        />
+        <div className="inline-flex overflow-hidden rounded-md border border-border" role="group" aria-label="Partijen">
+          {(
+            [
+              ["eigen", "Mijn partijen", User],
+              ["masters", "Masterpartijen", Trophy],
+            ] as const
+          ).map(([b, label, Icoon]) => (
+            <button
+              key={b}
+              type="button"
+              onClick={() => setBron(b)}
+              aria-pressed={bron === b}
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-sm transition-colors ${
+                bron === b ? "bg-mainAccent text-white" : "bg-surface text-textColor hover:bg-neutral-50"
+              }`}
+            >
+              <Icoon className="h-3.5 w-3.5" />
+              {label}
+            </button>
+          ))}
+        </div>
+        {bron === "eigen" && (
+          <TegenstanderKiezer
+            opties={tegenstanders}
+            gekozen={tegenstanderId}
+            onKies={setTegenstanderId}
+            disabled={laden || !!error}
+          />
+        )}
       </div>
 
       {laden && <p className="py-6 text-center text-sm text-muted-foreground">Partijen laden…</p>}
       {error && <p className="py-6 text-center text-sm text-red-600">Je partijen konden niet geladen worden.</p>}
-      {partijen && verwerkt.length === 0 && (
+      {partijen && bron === "eigen" && verwerkt.length === 0 && (
         <p className="py-6 text-center text-sm text-muted-foreground">
           Je hebt nog geen partijen ingevoerd. Voer de notatie van een partij in via de{" "}
           <Link href="/partijen" className="text-mainAccent underline">
@@ -221,11 +296,13 @@ export default function OpeningsverkennerPage() {
         </p>
       )}
 
-      {partijen && verwerkt.length > 0 && (
+      {partijen && (bron === "masters" || verwerkt.length > 0) && (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)]">
           {/* Bord */}
           <div className="min-w-0">
-            <div className="mx-auto w-full max-w-[520px]">
+            <div className="mx-auto flex w-full max-w-[520px] items-stretch gap-1.5">
+              {engineAan && <EvalBalk resultaat={engine} orientatie={orientatie} />}
+              <div className="min-w-0 flex-1">
               <ChessBoard
                 key={boardKey}
                 fen={huidigeFen}
@@ -234,6 +311,7 @@ export default function OpeningsverkennerPage() {
                 orientation={orientatie}
                 fillWidth
               />
+              </div>
             </div>
             <div className="mx-auto mt-2 flex w-full max-w-[520px] items-center justify-center gap-1">
               <NavKnop label="Begin" onClick={() => ga(0)} disabled={ply === 0}>
@@ -257,40 +335,58 @@ export default function OpeningsverkennerPage() {
           {/* Zetten en partijen */}
           <div className="min-w-0 space-y-3">
             <OpeningRegel opening={opening} />
+            <EngineLijnen resultaat={engine} fen={huidigeFen} aan={engineAan} onWissel={wisselEngine} />
             <Lijn zetten={zetten} ply={ply} onGa={ga} />
 
             <div className="overflow-hidden rounded-lg border border-border/60 bg-surface">
               <div className="flex items-center justify-between border-b border-border/60 px-3 py-2 text-xs text-muted-foreground">
                 <span>Zet</span>
-                <span>
-                  {stats.totaal.aantal} {stats.totaal.aantal === 1 ? "partij" : "partijen"} in deze stelling
-                </span>
+                {weergave && (
+                  <span>
+                    {telling(weergave.totaal.aantal)} {weergave.totaal.aantal === 1 ? "partij" : "partijen"} in deze
+                    stelling
+                  </span>
+                )}
               </div>
-              {stats.zetten.length === 0 ? (
+              {!weergave ? (
                 <p className="px-3 py-4 text-center text-sm text-muted-foreground">
-                  {stats.totaal.aantal === 0
-                    ? "Deze stelling kwam nog niet voor in je partijen met deze filter."
-                    : "Hier eindigden je partijen."}
+                  {mastersFout
+                    ? "De masterdatabank is even niet bereikbaar. Probeer het later opnieuw."
+                    : mastersLaden
+                      ? "Masterpartijen laden…"
+                      : ""}
+                </p>
+              ) : weergave.zetten.length === 0 ? (
+                <p className="px-3 py-4 text-center text-sm text-muted-foreground">
+                  {bron === "masters"
+                    ? "Geen masterpartijen in deze stelling."
+                    : weergave.totaal.aantal === 0
+                      ? "Deze stelling kwam nog niet voor in je partijen met deze filter."
+                      : "Hier eindigden je partijen."}
                 </p>
               ) : (
                 <ul className="divide-y divide-border/60">
-                  {stats.zetten.map((z) => (
-                    <ZetRij key={z.san} zet={z} totaal={stats.totaal.aantal} onKies={() => speel(z.san)} />
+                  {weergave.zetten.map((z) => (
+                    <ZetRij key={z.san} zet={z} totaal={weergave.totaal.aantal} onKies={() => speel(z.san)} />
                   ))}
                 </ul>
               )}
-              {stats.totaal.aantal > 0 && (
+              {weergave && weergave.totaal.aantal > 0 && (
                 <div className="flex items-center gap-3 border-t border-border/60 bg-neutral-50 px-3 py-2">
                   <span className="w-14 shrink-0 text-xs font-medium text-muted-foreground">Totaal</span>
-                  <span className="w-10 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
-                    {stats.totaal.aantal}
+                  <span className="w-14 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
+                    {telling(weergave.totaal.aantal)}
                   </span>
-                  <ScoreBalk {...stats.totaal} />
+                  <ScoreBalk {...weergave.totaal} />
                 </div>
               )}
             </div>
 
-            {stats.totaal.aantal > 0 && stats.totaal.aantal <= SPECIFIEK_GENOEG && (
+            {bron === "masters" && masters && masters.partijen.length > 0 && (
+              <MasterPartijen partijen={masters.partijen} kleur={kleur} />
+            )}
+
+            {bron === "eigen" && stats.totaal.aantal > 0 && stats.totaal.aantal <= SPECIFIEK_GENOEG && (
               <div className="overflow-hidden rounded-lg border border-border/60 bg-surface">
                 <div className="border-b border-border/60 px-3 py-2 text-xs text-muted-foreground">
                   Partijen in deze stelling
@@ -376,8 +472,8 @@ function ZetRij({ zet, totaal, onKies }: { zet: ZetStatistiek; totaal: number; o
         title={`Speel ${zet.san}`}
       >
         <span className="w-14 shrink-0 font-mono text-sm font-semibold text-textColor">{zet.san}</span>
-        <span className="w-10 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
-          {zet.aantal}
+        <span className="w-14 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
+          {telling(zet.aantal)}
           <span className="sr-only"> partijen</span>
         </span>
         <span className="hidden w-9 shrink-0 text-right text-[11px] tabular-nums text-muted-foreground sm:inline">
@@ -396,6 +492,53 @@ function UitkomstLabel({ uitkomst }: { uitkomst: Uitkomst }) {
     verlies: { tekst: "Verlies", kleur: "text-red-600" },
   }[uitkomst]
   return <span className={`w-14 shrink-0 text-right text-xs font-semibold ${info.kleur}`}>{info.tekst}</span>
+}
+
+/** Bekendste masterpartijen in de stelling, met een link naar Lichess. */
+function MasterPartijen({ partijen, kleur }: { partijen: MasterStatistiek["partijen"]; kleur: Kleur }) {
+  return (
+    <div className="overflow-hidden rounded-lg border border-border/60 bg-surface">
+      <div className="border-b border-border/60 px-3 py-2 text-xs text-muted-foreground">Bekende masterpartijen</div>
+      <ul className="divide-y divide-border/60">
+        {partijen.map((p) => {
+          const uitslag = p.winnaar === "wit" ? "1-0" : p.winnaar === "zwart" ? "0-1" : "½-½"
+          const uitkomst: Uitkomst =
+            p.winnaar === null ? "remise" : (p.winnaar === "wit") === (kleur === "w") ? "winst" : "verlies"
+          return (
+            <li key={p.id}>
+              <a
+                href={p.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 px-3 py-2 transition-colors hover:bg-neutral-50"
+              >
+                <span className="w-[62px] shrink-0 text-xs text-muted-foreground">{p.jaar}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm text-textColor">
+                    <span className="font-medium">{p.wit.name}</span>{" "}
+                    <span className="text-xs text-muted-foreground">({p.wit.rating})</span>
+                  </span>
+                  <span className="block truncate text-sm text-textColor">
+                    <span className="font-medium">{p.zwart.name}</span>{" "}
+                    <span className="text-xs text-muted-foreground">({p.zwart.rating})</span>
+                  </span>
+                </span>
+                <span
+                  className={`w-12 shrink-0 text-right text-xs font-semibold tabular-nums ${
+                    { winst: "text-green-600", remise: "text-[#eab308]", verlies: "text-red-600" }[uitkomst]
+                  }`}
+                  title={`Uitslag ${uitslag}`}
+                >
+                  {uitslag}
+                </span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
 }
 
 /** De gespeelde lijn, klikbaar per zet. */

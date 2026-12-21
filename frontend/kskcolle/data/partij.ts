@@ -30,5 +30,19 @@ export interface VerkennerPartij extends Omit<PartijBasis, "updated_at"> {
   pgn: string
 }
 
+/** Masterpartijen in een stelling (via de Lichess-openingsdatabank). */
+export interface MasterStatistiek {
+  totaal: { wit: number; remise: number; zwart: number }
+  zetten: { san: string; wit: number; remise: number; zwart: number; gemiddeldeRating: number | null }[]
+  partijen: {
+    id: string
+    url: string
+    winnaar: "wit" | "zwart" | null
+    wit: { name: string; rating: number }
+    zwart: { name: string; rating: number }
+    jaar: number
+  }[]
+}
+
 export const rondeLabel = (r: PartijBasis["ronde"]) =>
   r.type === "MAKEUP" ? r.label || `Inhaaldag ${r.nummer}` : `Ronde ${r.nummer}`
