@@ -8,8 +8,10 @@ import type { Annotatie } from "./partijPgn"
 // zet worden blunders, dubieuze zetten, enige zetten en briljante offers gemarkeerd.
 
 const ENGINE_URL = "/engine/stockfish-19-lite-single.js"
-const DIEPTE = 16
-const MAX_MS_PER_STELLING = 1000
+// Diepte 14 is in de browser ~5x sneller dan 16 en ruim voldoende voor clubpartijen
+const DIEPTE = 14
+// Enkel een vangnet: diepte 14 altijd afmaken, anders vindt de engine een mat soms net niet
+const MAX_MS_PER_STELLING = 3000
 
 /** PGN-header die bijhoudt tot welke halve zet de partij al automatisch gemarkeerd werd. */
 export const AUTO_HEADER = "AutoMarkering"
@@ -43,7 +45,7 @@ const uciZet = (chess: Chess, uci: string) => {
 /** Analyseert de stellingen één voor één in een eigen worker. */
 async function analyseerStellingen(
   fens: string[],
-  onVoortgang: (klaar: number) => void,
+  onVoortgang: (klaar: number, analyses: Analyse[]) => void,
   signal: AbortSignal,
 ): Promise<Analyse[]> {
   const w = new Worker(ENGINE_URL)
@@ -94,7 +96,7 @@ async function analyseerStellingen(
         await klaarMetZoeken
         uit.push({ lijnen: [...lijnen.entries()].sort((a, b) => a[0] - b[0]).map(([, l]) => l) })
       }
-      onVoortgang(i + 1)
+      onVoortgang(i + 1, uit)
     }
     return uit
   } finally {
@@ -109,7 +111,20 @@ function beoordeel(fenVoor: string, uci: string, voor: Analyse, na: Analyse, vor
   if (!beste) return ""
   const kansBeste = winstkans(beste.score)
   // Winstkans na de zet, vanuit de speler die de zet deed
-  const kansNa = na.einde === "mat" ? 100 : na.einde === "pat" ? 50 : na.lijnen[0] ? 100 - winstkans(na.lijnen[0].score) : null
+  // Was de gespeelde zet een van de lijnen van de engine? Dan die score gebruiken: ze komt uit
+  // dezelfde zoektocht als de beste zet. Een aparte analyse van de stelling erna kan door het
+  // horizon-effect iets anders zien (bv. een mat die net buiten bereik valt) en zou de beste
+  // zet dan onterecht als dubieus markeren.
+  const eigenLijn = voor.lijnen.find((l) => l.pv[0] === uci)
+  const kansNa = na.einde === "mat"
+    ? 100
+    : na.einde === "pat"
+      ? 50
+      : eigenLijn
+        ? winstkans(eigenLijn.score)
+        : na.lijnen[0]
+          ? 100 - winstkans(na.lijnen[0].score)
+          : null
   if (kansNa === null) return ""
   const verlies = Math.max(0, kansBeste - kansNa)
 
@@ -158,7 +173,8 @@ export type AutoMarkeringResultaat = Map<number, Annotatie> // ply (1-based) →
 
 /**
  * Analyseert de halve zetten `van`..`tot` (1-based) en geeft per halve zet een voorgestelde
- * markering terug (enkel de zetten die iets krijgen).
+ * markering terug (enkel de zetten die iets krijgen). `onZet` meldt elke beoordeelde zet
+ * meteen, zodat de markering al getoond kan worden voor het hele blok klaar is.
  */
 export async function autoMarkeer(
   startFen: string,
@@ -167,14 +183,14 @@ export async function autoMarkeer(
   tot: number,
   onVoortgang: (klaar: number, totaal: number) => void,
   signal: AbortSignal,
+  onZet?: (ply: number, markering: Annotatie) => void,
 ): Promise<AutoMarkeringResultaat> {
   const fens = [startFen, ...zetten.map((z) => z.fen)]
   const teAnalyseren = fens.slice(van - 1, tot + 1)
-  onVoortgang(0, teAnalyseren.length)
-  const analyses = await analyseerStellingen(teAnalyseren, (k) => onVoortgang(k, teAnalyseren.length), signal)
-
   const uit: AutoMarkeringResultaat = new Map()
-  for (let p = van; p <= tot; p++) {
+
+  // Zet p beoordelen zodra de stellingen vóór en na de zet geanalyseerd zijn
+  const beoordeelZet = (p: number, analyses: Analyse[]) => {
     const z = zetten[p - 1]
     const promotie = /=([QRBN])/.exec(z.san)?.[1]?.toLowerCase() ?? ""
     const a = beoordeel(
@@ -185,6 +201,17 @@ export async function autoMarkeer(
       p >= 2 ? zetten[p - 2].to : null,
     )
     if (a) uit.set(p, a)
+    onZet?.(p, a)
   }
+
+  onVoortgang(0, teAnalyseren.length)
+  await analyseerStellingen(
+    teAnalyseren,
+    (k, analyses) => {
+      if (k >= 2) beoordeelZet(van + k - 2, analyses)
+      onVoortgang(k, teAnalyseren.length)
+    },
+    signal,
+  )
   return uit
 }

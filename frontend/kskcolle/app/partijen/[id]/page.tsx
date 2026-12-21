@@ -521,6 +521,21 @@ export default function PartijPage() {
   );
   const autoAbortRef = useRef<AbortController | null>(null);
   const autoUitRef = useRef(false); // gestopt of mislukt: niet meer opnieuw proberen op deze pagina
+  const autoNetKlaarRef = useRef(false); // vorig blok net klaar: meteen verder, zonder pauze
+  // Markeringen van het lopende blok: meteen getoond, pas aan het einde van het blok bewaard
+  const [voorlopig, setVoorlopig] = useState<{
+    model: PartijModel;
+    markeringen: Map<number, Annotatie>;
+  } | null>(null);
+  const voorlopigGeldigTot = useMemo(
+    () => (voorlopig ? gelijkeZetten(voorlopig.model, model) : 0),
+    [voorlopig, model],
+  );
+  /** Markering van zet p: de bewaarde, of anders die van het lopende blok. */
+  const markeringOp = (p: number): Annotatie =>
+    model.annotaties?.[p] ||
+    (p <= voorlopigGeldigTot ? voorlopig?.markeringen.get(p) : undefined) ||
+    "";
   useEffect(() => () => autoAbortRef.current?.abort(), []);
 
   /** Markeert het volgende blok nog niet geanalyseerde zetten, zonder eigen markeringen te overschrijven. */
@@ -529,11 +544,12 @@ export default function PartijPage() {
       return;
     const m = modelRef.current;
     const van = autoGemarkeerdTot(m) + 1;
-    // Per blok, zodat het resultaat tussendoor al bewaard wordt
-    const tot = Math.min(m.zetten.length, van + 11);
+    // Per blok (20 halve zetten), zodat het resultaat tussendoor al bewaard wordt
+    const tot = Math.min(m.zetten.length, van + 19);
     if (van > tot) return;
     const ctrl = new AbortController();
     autoAbortRef.current = ctrl;
+    setVoorlopig({ model: m, markeringen: new Map() });
     try {
       const voorstel = await autoMarkeer(
         m.startFen,
@@ -546,6 +562,14 @@ export default function PartijPage() {
             totaal: modelRef.current.zetten.length,
           }),
         ctrl.signal,
+        (ply, markering) => {
+          if (!markering) return;
+          setVoorlopig((v) =>
+            v && v.model === m
+              ? { model: m, markeringen: new Map(v.markeringen).set(ply, markering) }
+              : v,
+          );
+        },
       );
       const nu = modelRef.current;
       // Intussen zetten veranderd? Enkel het deel dat nog hetzelfde is, telt.
@@ -564,6 +588,7 @@ export default function PartijPage() {
           [AUTO_HEADER]: String(Math.max(geldigTot, autoGemarkeerdTot(nu))),
         },
       });
+      autoNetKlaarRef.current = true;
     } catch (e) {
       if (!(e instanceof DOMException && e.name === "AbortError")) {
         autoUitRef.current = true;
@@ -575,6 +600,7 @@ export default function PartijPage() {
     } finally {
       if (autoAbortRef.current === ctrl) autoAbortRef.current = null;
       setAuto(null);
+      setVoorlopig(null);
     }
   };
 
@@ -582,7 +608,10 @@ export default function PartijPage() {
   useEffect(() => {
     if (status !== "ok" || auto || autoUitRef.current) return;
     if (autoGemarkeerdTot(model) >= model.zetten.length) return;
-    const t = setTimeout(() => void markeerVolgendBlok(), 1200);
+    // Na een eigen blok meteen verder; na het invoeren van een zet even wachten op de volgende
+    const pauze = autoNetKlaarRef.current ? 0 : 800;
+    autoNetKlaarRef.current = false;
+    const t = setTimeout(() => void markeerVolgendBlok(), pauze);
     return () => clearTimeout(t);
   }, [model, status, auto]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -721,7 +750,7 @@ export default function PartijPage() {
   // Markering op het bord: enkel bij een zet uit de partij, niet in een analysevariant
   const bordAnnotatie =
     !analyse || analyse.index === 0
-      ? annotatieInfo(model.annotaties?.[ply])
+      ? annotatieInfo(markeringOp(ply))
       : undefined;
   const bordBadge = useMemo(
     () =>
@@ -952,7 +981,7 @@ export default function PartijPage() {
               : model.zetten.map((z, i) => {
                   const p = i + 1;
                   const comment = model.comments[p];
-                  const markering = annotatieInfo(model.annotaties?.[p]);
+                  const markering = annotatieInfo(markeringOp(p));
                   const actief = ply === p && (!analyse || analyse.index === 0);
                   // Na een variant het zetnummer herhalen ("12… Nf6"), zoals op Lichess
                   const naVariant = !!analyse && analyse.vanaf === i && i > 0;
