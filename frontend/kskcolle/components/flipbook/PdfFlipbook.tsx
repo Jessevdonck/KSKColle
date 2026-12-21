@@ -4,11 +4,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import {
   ChevronLeft,
   ChevronRight,
-  Download,
   Loader2,
   Maximize2,
   Minimize2,
-  X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react"
@@ -27,9 +25,9 @@ interface PdfFlipbookProps {
   /** Adres van de PDF (zelfde domein, met ondersteuning voor Range-verzoeken) */
   url: string
   downloadUrl?: string
+  /** Toegankelijke naam van de viewer */
   title: string
-  subtitle?: string
-  onClose: () => void
+  className?: string
 }
 
 type Layout = { pageW: number; pageH: number; spread: boolean }
@@ -78,7 +76,7 @@ async function renderPageToUrl(pdf: PDFDocumentProxy, pageNumber: number, target
   return blob ? URL.createObjectURL(blob) : null
 }
 
-export default function PdfFlipbook({ url, downloadUrl, title, subtitle, onClose }: PdfFlipbookProps) {
+export default function PdfFlipbook({ url, downloadUrl, title, className = "" }: PdfFlipbookProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const hostRef = useRef<HTMLDivElement>(null)
@@ -140,15 +138,6 @@ export default function PdfFlipbook({ url, downloadUrl, title, subtitle, onClose
       cache.clear()
     }
   }, [url])
-
-  // ---- Achtergrond niet laten scrollen + toetsenbord ----
-  useEffect(() => {
-    const prev = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-    return () => {
-      document.body.style.overflow = prev
-    }
-  }, [])
 
   // ---- Afmetingen bepalen (en opnieuw bij venstergrootte) ----
   const measure = useCallback(() => {
@@ -334,10 +323,10 @@ export default function PdfFlipbook({ url, downloadUrl, title, subtitle, onClose
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement && e.target.type !== "range") return
-      if (e.key === "Escape") {
-        if (zoom > 1) setZoom(1)
-        else if (!document.fullscreenElement) onClose()
+      const t = e.target as HTMLElement | null
+      if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)) && !(t instanceof HTMLInputElement && t.type === "range")) return
+      if (e.key === "Escape" && zoom > 1) {
+        setZoom(1)
       } else if (zoom === 1 && (e.key === "ArrowRight" || e.key === "PageDown")) {
         e.preventDefault()
         next()
@@ -349,7 +338,7 @@ export default function PdfFlipbook({ url, downloadUrl, title, subtitle, onClose
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [zoom, next, prev, goTo, onClose, numPages])
+  }, [zoom, next, prev, goTo, numPages])
 
   // Zichtbare pagina's (voor paginanummer en zoom)
   const spread = layout?.spread ?? false
@@ -368,50 +357,10 @@ export default function PdfFlipbook({ url, downloadUrl, title, subtitle, onClose
   return (
     <div
       ref={rootRef}
-      className="fixed inset-0 z-[100] flex flex-col bg-neutral-900 text-white"
-      role="dialog"
-      aria-modal="true"
+      className={`keep-light relative flex flex-col overflow-hidden bg-neutral-900 text-white ${fullscreen ? "" : "rounded-lg"} ${className}`}
+      role="region"
       aria-label={title}
     >
-      {/* Bovenbalk */}
-      <div className="flex items-center gap-2 border-b border-white/10 px-3 py-2 md:px-4">
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold md:text-base">{title}</div>
-          {subtitle && <div className="truncate text-xs text-white/60">{subtitle}</div>}
-        </div>
-        <ToolbarButton
-          label="Uitzoomen"
-          onClick={() => setZoom(ZOOM_LEVELS[Math.max(0, zoomIndex - 1)])}
-          disabled={status !== "ready" || zoomIndex <= 0}
-        >
-          <ZoomOut size={18} />
-        </ToolbarButton>
-        <ToolbarButton
-          label="Inzoomen"
-          onClick={() => setZoom(ZOOM_LEVELS[Math.min(ZOOM_LEVELS.length - 1, zoomIndex + 1)])}
-          disabled={status !== "ready" || zoomIndex >= ZOOM_LEVELS.length - 1}
-        >
-          <ZoomIn size={18} />
-        </ToolbarButton>
-        <ToolbarButton label={fullscreen ? "Volledig scherm sluiten" : "Volledig scherm"} onClick={toggleFullscreen} className="hidden sm:inline-flex">
-          {fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
-        </ToolbarButton>
-        {downloadUrl && (
-          <a
-            href={downloadUrl}
-            download
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-white/80 transition hover:bg-white/10 hover:text-white"
-            title="Download PDF"
-            aria-label="Download PDF"
-          >
-            <Download size={18} />
-          </a>
-        )}
-        <ToolbarButton label="Sluiten" onClick={onClose}>
-          <X size={20} />
-        </ToolbarButton>
-      </div>
-
       {/* Boek */}
       <div ref={stageRef} className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-2">
         {status === "loading" && (
@@ -492,6 +441,24 @@ export default function PdfFlipbook({ url, downloadUrl, title, subtitle, onClose
             <ChevronRight size={20} />
           </ToolbarButton>
           <span className="min-w-[4.5rem] text-right text-sm tabular-nums text-white/80">{pageLabel}</span>
+          <div className="hidden h-5 w-px bg-white/15 sm:block" />
+          <ToolbarButton
+            label="Uitzoomen"
+            onClick={() => setZoom(ZOOM_LEVELS[Math.max(0, zoomIndex - 1)])}
+            disabled={zoomIndex <= 0}
+          >
+            <ZoomOut size={18} />
+          </ToolbarButton>
+          <ToolbarButton
+            label="Inzoomen"
+            onClick={() => setZoom(ZOOM_LEVELS[Math.min(ZOOM_LEVELS.length - 1, zoomIndex + 1)])}
+            disabled={zoomIndex >= ZOOM_LEVELS.length - 1}
+          >
+            <ZoomIn size={18} />
+          </ToolbarButton>
+          <ToolbarButton label={fullscreen ? "Volledig scherm sluiten" : "Volledig scherm"} onClick={toggleFullscreen}>
+            {fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+          </ToolbarButton>
         </div>
       )}
     </div>

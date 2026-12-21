@@ -9,7 +9,6 @@
  * Een nieuw clubblad toevoegen:
  *  1. Zet de PDF in de Drive-map (gedeeld als "iedereen met de link").
  *  2. Voeg hieronder een regel toe met het Drive-id (uit de deellink).
- *  3. Optioneel: zet een cover in public/images/archief/<slug>.jpg.
  */
 
 export interface Clubblad {
