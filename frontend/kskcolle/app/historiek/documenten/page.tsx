@@ -22,6 +22,10 @@ interface ArchiefDocument extends PickerItem {
   downloadUrl: string
 }
 
+// /pdf/* wordt een jaar lang "immutable" gecachet. Verander je een PDF, verhoog dan PDF_VERSIE,
+// anders combineert pdf.js stukken uit de oude cache met de nieuwe PDF en blijft hij laden.
+const PDF_VERSIE = 2
+
 const historisch: ArchiefDocument[] = [
   {
     slug: "historische-documenten",
@@ -29,8 +33,8 @@ const historisch: ArchiefDocument[] = [
     subtitle: "Verzameling van historische documenten en archiefstukken",
     keywords: "archief archiefstukken",
     group: "Historische documenten",
-    pdfUrl: "/pdf/HistorischeDocumenten.pdf",
-    downloadUrl: "/pdf/HistorischeDocumenten.pdf",
+    pdfUrl: `/pdf/HistorischeDocumenten.pdf?v=${PDF_VERSIE}`,
+    downloadUrl: `/pdf/HistorischeDocumenten.pdf?v=${PDF_VERSIE}`,
   },
   {
     slug: "jubileumboek-1994",
@@ -38,8 +42,8 @@ const historisch: ArchiefDocument[] = [
     subtitle: "25 jaar KSK Colle Sint-Niklaas",
     keywords: "1994 jubileum",
     group: "Historische documenten",
-    pdfUrl: "/pdf/Julileumboek1994.pdf",
-    downloadUrl: "/pdf/Julileumboek1994.pdf",
+    pdfUrl: `/pdf/Julileumboek1994.pdf?v=${PDF_VERSIE}`,
+    downloadUrl: `/pdf/Julileumboek1994.pdf?v=${PDF_VERSIE}`,
   },
 ]
 
