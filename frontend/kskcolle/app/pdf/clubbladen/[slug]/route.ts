@@ -1,23 +1,29 @@
-import { findClubblad, clubbladTitel } from "@/data/clubbladen"
+import { clubbladen, clubbladTitel, laadClubbladen, type Clubblad } from "@/data/clubbladen"
 
 /**
  * Geeft een clubblad-PDF door vanaf Google Drive, op ons eigen domein.
  *
  * Zo kan de bladerviewer (pdf.js) de PDF lezen zonder CORS-problemen en met
  * Range-verzoeken: alleen de pagina's die je bekijkt worden opgehaald.
- * Alleen bestanden uit data/clubbladen.ts worden doorgegeven.
+ * Alleen bestanden uit de clubbladenmap worden doorgegeven.
  */
 
 const DRIVE_DOWNLOAD = "https://drive.usercontent.google.com/download"
 
 const PASS_HEADERS = ["content-length", "content-range", "accept-ranges", "last-modified", "etag"]
 
+async function zoekClubblad(slug: string): Promise<Clubblad | undefined> {
+  // Eerst de actuele lijst uit de Drive-map (10 minuten gecachet), anders de vaste lijst
+  const actueel = await laadClubbladen({ next: { revalidate: 600 } })
+  return actueel.find((c) => c.slug === slug) ?? clubbladen.find((c) => c.slug === slug)
+}
+
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params
-  const blad = findClubblad(slug.replace(/\.pdf$/, ""))
+  const blad = await zoekClubblad(slug.replace(/\.pdf$/, ""))
   if (!blad) {
     return new Response("Niet gevonden", { status: 404 })
   }
@@ -37,20 +43,24 @@ export async function GET(
     return new Response("Clubblad kon niet opgehaald worden", { status: 502 })
   }
 
+  if (upstream.status === 416) {
+    upstream.body?.cancel()
+    const cr = upstream.headers.get("content-range")
+    return new Response(null, { status: 416, headers: cr ? { "content-range": cr } : {} })
+  }
+
   // Drive antwoordt met een HTML-pagina bij fouten (bv. te veel downloads)
   const type = upstream.headers.get("content-type") || ""
   if (!upstream.ok || type.includes("text/html")) {
     upstream.body?.cancel()
-    if (upstream.status === 416) {
-      return new Response(null, { status: 416, headers: { "content-range": `bytes */${blad.bytes}` } })
-    }
     return new Response("Clubblad kon niet opgehaald worden", { status: 502 })
   }
 
   const headers = new Headers({
     "content-type": "application/pdf",
     "accept-ranges": "bytes",
-    "cache-control": "public, max-age=86400, s-maxage=604800",
+    "cache-control": "public, max-age=3600, s-maxage=3600",
+    "x-robots-tag": "noindex, noarchive",
   })
   for (const name of PASS_HEADERS) {
     const value = upstream.headers.get(name)
