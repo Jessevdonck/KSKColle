@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Compass,
   Lock,
+  Repeat,
   Search,
   X,
 } from "lucide-react"
@@ -59,6 +60,9 @@ export default function OpeningsverkennerPage() {
   const [zetten, setZetten] = useState<string[]>([])
   const [ply, setPly] = useState(0)
   const [boardKey, setBoardKey] = useState(0)
+  // Bord volgt je kleur; met de draaiknop kan je het zelf omdraaien
+  const [gedraaid, setGedraaid] = useState(false)
+  const orientatie: "white" | "black" = (kleur === "w") !== gedraaid ? "white" : "black"
 
   const { data: partijen, error, isLoading } = useSWR<VerkennerPartij[]>(
     // Sleutel per gebruiker: nooit de cache van iemand anders tonen
@@ -143,6 +147,7 @@ export default function OpeningsverkennerPage() {
 
   const kiesKleur = (k: Kleur) => {
     setKleur(k)
+    setGedraaid(false)
     // De tegenstander kan met de andere kleur ontbreken
     setTegenstanderId(null)
   }
@@ -226,7 +231,7 @@ export default function OpeningsverkennerPage() {
                 fen={huidigeFen}
                 onMove={onZet}
                 draggable
-                orientation={kleur === "w" ? "white" : "black"}
+                orientation={orientatie}
                 fillWidth
               />
             </div>
@@ -242,6 +247,9 @@ export default function OpeningsverkennerPage() {
               </NavKnop>
               <NavKnop label="Einde" onClick={() => ga(zetten.length)} disabled={ply >= zetten.length}>
                 <ChevronLast className="h-4 w-4" />
+              </NavKnop>
+              <NavKnop label="Bord omdraaien" onClick={() => setGedraaid((g) => !g)}>
+                <Repeat className="h-4 w-4" />
               </NavKnop>
             </div>
             <Lijn zetten={zetten} ply={ply} onGa={ga} />
