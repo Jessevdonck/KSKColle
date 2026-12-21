@@ -253,27 +253,6 @@ export default function OpeningsverkennerPage() {
             </button>
           ))}
         </div>
-        <div className="inline-flex overflow-hidden rounded-md border border-border" role="group" aria-label="Partijen">
-          {(
-            [
-              ["eigen", "Mijn partijen", User],
-              ["masters", "Masterpartijen", Trophy],
-            ] as const
-          ).map(([b, label, Icoon]) => (
-            <button
-              key={b}
-              type="button"
-              onClick={() => setBron(b)}
-              aria-pressed={bron === b}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-sm transition-colors ${
-                bron === b ? "bg-mainAccent text-white" : "bg-surface text-textColor hover:bg-neutral-50"
-              }`}
-            >
-              <Icoon className="h-3.5 w-3.5" />
-              {label}
-            </button>
-          ))}
-        </div>
         {bron === "eigen" && (
           <TegenstanderKiezer
             opties={tegenstanders}
@@ -286,17 +265,7 @@ export default function OpeningsverkennerPage() {
 
       {laden && <p className="py-6 text-center text-sm text-muted-foreground">Partijen laden…</p>}
       {error && <p className="py-6 text-center text-sm text-red-600">Je partijen konden niet geladen worden.</p>}
-      {partijen && bron === "eigen" && verwerkt.length === 0 && (
-        <p className="py-6 text-center text-sm text-muted-foreground">
-          Je hebt nog geen partijen ingevoerd. Voer de notatie van een partij in via de{" "}
-          <Link href="/partijen" className="text-mainAccent underline">
-            partijendatabase
-          </Link>{" "}
-          om ze hier te zien.
-        </p>
-      )}
-
-      {partijen && (bron === "masters" || verwerkt.length > 0) && (
+      {partijen && (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)]">
           {/* Bord */}
           <div className="min-w-0">
@@ -339,8 +308,28 @@ export default function OpeningsverkennerPage() {
             <Lijn zetten={zetten} ply={ply} onGa={ga} />
 
             <div className="overflow-hidden rounded-lg border border-border/60 bg-surface">
-              <div className="flex items-center justify-between border-b border-border/60 px-3 py-2 text-xs text-muted-foreground">
-                <span>Zet</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 px-3 py-2 text-xs text-muted-foreground">
+                <div className="inline-flex overflow-hidden rounded-md border border-border" role="group" aria-label="Partijen">
+                  {(
+                    [
+                      ["eigen", "Mijn partijen", User],
+                      ["masters", "Masterpartijen", Trophy],
+                    ] as const
+                  ).map(([b, label, Icoon]) => (
+                    <button
+                      key={b}
+                      type="button"
+                      onClick={() => setBron(b)}
+                      aria-pressed={bron === b}
+                      className={`flex items-center gap-1 px-2.5 py-1 text-xs font-medium transition-colors ${
+                        bron === b ? "bg-mainAccent text-white" : "bg-surface text-textColor hover:bg-neutral-50"
+                      }`}
+                    >
+                      <Icoon className="h-3 w-3" />
+                      {label}
+                    </button>
+                  ))}
+                </div>
                 {weergave && (
                   <span>
                     {telling(weergave.totaal.aantal)} {weergave.totaal.aantal === 1 ? "partij" : "partijen"} in deze
@@ -358,9 +347,17 @@ export default function OpeningsverkennerPage() {
                 </p>
               ) : weergave.zetten.length === 0 ? (
                 <p className="px-3 py-4 text-center text-sm text-muted-foreground">
-                  {bron === "masters"
-                    ? "Geen masterpartijen in deze stelling."
-                    : weergave.totaal.aantal === 0
+                  {bron === "masters" ? (
+                    "Geen masterpartijen in deze stelling."
+                  ) : verwerkt.length === 0 ? (
+                    <>
+                      Je hebt nog geen partijen ingevoerd. Voer de notatie van een partij in via de{" "}
+                      <Link href="/partijen" className="text-mainAccent underline">
+                        partijendatabase
+                      </Link>
+                      .
+                    </>
+                  ) : weergave.totaal.aantal === 0
                       ? "Deze stelling kwam nog niet voor in je partijen met deze filter."
                       : "Hier eindigden je partijen."}
                 </p>
