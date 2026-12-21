@@ -25,5 +25,10 @@ export interface PartijDetail extends PartijBasis {
   updated_by: PartijSpeler | null
 }
 
+/** Partij voor de openingsverkenner: met notatie, zonder bewerkinfo. */
+export interface VerkennerPartij extends Omit<PartijBasis, "updated_at"> {
+  pgn: string
+}
+
 export const rondeLabel = (r: PartijBasis["ronde"]) =>
   r.type === "MAKEUP" ? r.label || `Inhaaldag ${r.nummer}` : `Ronde ${r.nummer}`

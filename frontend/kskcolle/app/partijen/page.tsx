@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import useSWR from "swr"
-import { BookOpen, Lock, Search, ChevronRight } from "lucide-react"
+import { BookOpen, Compass, Lock, Search, ChevronRight } from "lucide-react"
 import * as api from "../api/index.js"
 import { useAuth } from "../contexts/auth"
 import { Input } from "@/components/ui/input"
@@ -67,11 +67,20 @@ export default function PartijendatabasePage() {
             Enkel jij en je tegenstander kunnen een ingevoerde partij zien en aanpassen.
           </p>
         </div>
-        {partijen && (
-          <span className="text-xs text-muted-foreground">
-            {aantalMetNotatie} van {partijen.length} partijen ingevoerd
-          </span>
-        )}
+        <div className="flex flex-col items-end gap-1">
+          <Link
+            href="/partijen/verkenner"
+            className="inline-flex items-center gap-1.5 rounded-md border border-mainAccent/40 bg-mainAccent/10 px-3 py-1.5 text-sm font-medium text-mainAccent transition-colors hover:bg-mainAccent/20"
+          >
+            <Compass className="h-4 w-4" />
+            Openingsverkenner
+          </Link>
+          {partijen && (
+            <span className="text-xs text-muted-foreground">
+              {aantalMetNotatie} van {partijen.length} partijen ingevoerd
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="mb-2 flex flex-wrap items-center gap-2">

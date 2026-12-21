@@ -496,6 +496,12 @@ export const getMijnPartijen = async () => {
   return data.items;
 };
 
+// Openingsverkenner: al je ingevoerde partijen mét notatie
+export const getVerkennerPartijen = async () => {
+  const { data } = await axios.get(`${baseUrl}/partijen/verkenner`);
+  return data.items;
+};
+
 export const getPartij = async (gameId) => {
   const { data } = await axios.get(`${baseUrl}/partijen/${gameId}`);
   return data;
