@@ -502,6 +502,12 @@ export const getVerkennerPartijen = async () => {
   return data.items;
 };
 
+// Masterpartijen in een stelling (via de backend, die de Lichess-databank bevraagt)
+export const getMasterStatistiek = async (fen) => {
+  const { data } = await axios.get(`${baseUrl}/partijen/masters`, { params: { fen } });
+  return data;
+};
+
 export const getPartij = async (gameId) => {
   const { data } = await axios.get(`${baseUrl}/partijen/${gameId}`);
   return data;
