@@ -9,8 +9,14 @@ import {
   normalizeResultFlat,
 } from "@/lib/countsAsSpeeldagPartij";
 
-/** Soort partij op het profiel: gewone partijen (Elio, zomer inbegrepen) of blitz (Blitz-Elio). */
-export type RatingKind = "elio" | "blitz";
+/**
+ * Soort partij op het profiel: gewone partijen (Elio, zomer inbegrepen), blitz (Blitz-Elio)
+ * of jeugd. Jeugdpartijen tellen niet mee voor een rating en hebben dus geen grafiek.
+ */
+export type RatingKind = "elio" | "blitz" | "jeugd";
+
+/** Volgorde van de keuzeknoppen op het profiel */
+export const KIND_ORDER: RatingKind[] = ["elio", "blitz", "jeugd"];
 
 export const RATING_KINDS: Record<
   RatingKind,
@@ -18,17 +24,22 @@ export const RATING_KINDS: Record<
 > = {
   elio: { label: "Elio", color: "var(--main-accent)" },
   blitz: { label: "Blitz-Elio", color: "#0ea5e9" },
+  jeugd: { label: "Jeugd", color: "#16a34a" },
 };
 
-/** Blitz- en snelschaakkampioenschappen tellen voor de Blitz-Elio, al de rest als gewone partij. */
+/**
+ * Jeugdtoernooien apart (ook jeugdblitz); blitz- en snelschaakkampioenschappen tellen voor de
+ * Blitz-Elio, al de rest als gewone partij.
+ */
 export const ratingKindOf = (game: GameWithRoundAndTournament): RatingKind => {
+  if (game.round?.tournament?.is_youth) return "jeugd";
   const naam = (game.round?.tournament?.naam ?? "").toLowerCase();
   return naam.includes("blitz") || naam.includes("snelschaak")
     ? "blitz"
     : "elio";
 };
 
-/** Twee knoppen om te wisselen tussen Elio en Blitz-Elio; verborgen als er maar één soort is. */
+/** Knoppen om te wisselen tussen Elio, Blitz-Elio en Jeugd; verborgen als er maar één soort is. */
 export function RatingKindToggle({
   value,
   onChange,

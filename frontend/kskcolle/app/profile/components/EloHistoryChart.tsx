@@ -38,9 +38,11 @@ export interface Contribution {
 }
 
 /** Lijnen in de grafiek: de clubratings en de FIDE-rating */
-type SeriesKey = RatingKind | "fide"
+// Jeugdpartijen hebben geen rating en dus geen lijn in de grafiek
+type SeriesKey = Exclude<RatingKind, "jeugd"> | "fide"
 const SERIES: Record<SeriesKey, { label: string; color: string }> = {
-  ...RATING_KINDS,
+  elio: RATING_KINDS.elio,
+  blitz: RATING_KINDS.blitz,
   fide: { label: "FIDE", color: "#64748b" },
 }
 const SERIES_ORDER: SeriesKey[] = ["elio", "blitz", "fide"]

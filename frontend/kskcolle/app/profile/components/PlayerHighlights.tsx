@@ -49,11 +49,14 @@ export default function PlayerHighlights({
   games,
   playerId,
   stacked = false,
+  zonderRating = false,
 }: {
   games: GameWithRoundAndTournament[]
   playerId: number
   /** Twee tegels per rij (onder de resultatencirkel) i.p.v. vier naast elkaar */
   stacked?: boolean
+  /** Jeugdpartijen: geen tegels die op de Elio steunen (ratingprestatie, beste overwinning) */
+  zonderRating?: boolean
 }) {
   const h = useMemo(() => {
     const played = playedGames(games, playerId)
@@ -87,7 +90,8 @@ export default function PlayerHighlights({
   if (h.white.games + h.black.games === 0) return null
 
   return (
-    <div className={stacked ? "grid grid-cols-2 gap-2" : "grid grid-cols-2 sm:grid-cols-4 gap-2"}>
+    <div className={stacked || zonderRating ? "grid grid-cols-2 gap-2" : "grid grid-cols-2 sm:grid-cols-4 gap-2"}>
+      {!zonderRating && (
       <Tile
         icon={<Gauge className="h-3.5 w-3.5 text-mainAccent" />}
         label="Ratingprestatie"
@@ -96,7 +100,9 @@ export default function PlayerHighlights({
         <div className="text-lg font-bold text-textColor">{h.tpr ?? "–"}</div>
         <div className="text-[11px] text-muted-foreground">{h.ratedCount} gerate partijen</div>
       </Tile>
+      )}
 
+      {!zonderRating && (
       <Tile icon={<Award className="h-3.5 w-3.5 text-yellow-500" />} label="Beste overwinning">
         {h.bestWin ? (
           <>
@@ -109,6 +115,7 @@ export default function PlayerHighlights({
           <div className="text-lg font-bold text-textColor">–</div>
         )}
       </Tile>
+      )}
 
       <Tile icon={<Flame className="h-3.5 w-3.5 text-orange-500" />} label="Ongeslagen reeks">
         <div className="text-lg font-bold text-textColor">{h.longest}</div>

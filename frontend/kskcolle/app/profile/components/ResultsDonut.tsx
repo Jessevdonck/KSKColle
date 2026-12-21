@@ -20,6 +20,7 @@ import {
 import { GameCard } from "./GameCard";
 import PlayerHighlights from "./PlayerHighlights";
 import {
+  KIND_ORDER,
   RATING_KINDS,
   RatingKindToggle,
   ScrollList,
@@ -81,6 +82,7 @@ export default function ResultsDonut({
     > = {
       elio: { all: [], win: [], loss: [], draw: [] },
       blitz: { all: [], win: [], loss: [], draw: [] },
+      jeugd: { all: [], win: [], loss: [], draw: [] },
     };
     for (const g of games) {
       const o = outcomeOf(g, playerId);
@@ -99,7 +101,7 @@ export default function ResultsDonut({
     return out;
   }, [games, playerId]);
 
-  const available = (["elio", "blitz"] as RatingKind[]).filter(
+  const available = KIND_ORDER.filter(
     (k) => grouped[k].all.length > 0,
   );
   const kind = available.includes(kindChoice) ? kindChoice : available[0];
@@ -232,6 +234,7 @@ export default function ResultsDonut({
             games={set.all}
             playerId={playerId}
             stacked={!wide}
+            zonderRating={kind === "jeugd"}
           />
         </div>
       </CardContent>

@@ -13,6 +13,7 @@ import {
 import type { GameWithRoundAndTournament } from "@/data/types";
 import { GameCard } from "./GameCard";
 import {
+  KIND_ORDER,
   RatingKindToggle,
   ScrollList,
   formatScore,
@@ -49,6 +50,7 @@ export default function HeadToHead({
     const maps: Record<RatingKind, Map<number, Opponent>> = {
       elio: new Map(),
       blitz: new Map(),
+      jeugd: new Map(),
     };
     for (const game of games) {
       if (game.speler2_id == null || scoreFor(game, playerId) === null)
@@ -68,10 +70,14 @@ export default function HeadToHead({
         (a, b) =>
           b.games.length - a.games.length || a.name.localeCompare(b.name, "nl"),
       );
-    return { elio: sorted(maps.elio), blitz: sorted(maps.blitz) };
+    return {
+      elio: sorted(maps.elio),
+      blitz: sorted(maps.blitz),
+      jeugd: sorted(maps.jeugd),
+    };
   }, [games, playerId]);
 
-  const available = (["elio", "blitz"] as RatingKind[]).filter(
+  const available = KIND_ORDER.filter(
     (k) => byKind[k].length > 0,
   );
   const [kindChoice, setKind] = useState<RatingKind>("elio");
