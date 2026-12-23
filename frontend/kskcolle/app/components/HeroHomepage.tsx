@@ -12,6 +12,11 @@ import { Article, articleThumbnailUrl } from "../../data/article"
 import NextGameCard from "./NextGameCard"
 import UitstappenCard from "./UitstappenCard"
 import PlayerLink from "@/app/components/PlayerLink"
+import { isFeestperiode } from "@/lib/feestdagen"
+import Sneeuw from "./feestdagen/Sneeuw"
+import Kerstslinger from "./feestdagen/Kerstslinger"
+import Kerstmuts from "./feestdagen/Kerstmuts"
+import feest from "./feestdagen/Feestdagen.module.css"
 
 const MAX_ARTIKELS = 4
 
@@ -22,9 +27,13 @@ const textPreview = (content: string, maxLength = 160) => {
 
 /**
  * Homepage: welkom en newsfeed links, rechts een zijkolom met je volgende partij,
- * de puzzel van de dag en de aankomende uitstappen.
+ * de puzzel van de dag en de aankomende uitstappen. Rond de feestdagen in kerstsfeer.
  */
-const HeroHomepage = () => {
+const HeroHomepage = ({ feestperiode }: { feestperiode: boolean }) => {
+  // De server geeft de beginwaarde (geen verspringende tekst); de browser corrigeert als die pagina al wat ouder is
+  const [feestdagen, setFeestdagen] = useState(feestperiode)
+  useEffect(() => setFeestdagen(isFeestperiode()), [])
+
   const [articles, setArticles] = useState<Article[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -65,20 +74,32 @@ const HeroHomepage = () => {
           style={{ backgroundImage: "url('/images/Clubfoto.jpg')", transform: "translateZ(0)" }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/40 to-black/75" />
+        {feestdagen && (
+          <>
+            <div className="absolute inset-0 bg-[#0d2747]/35" />
+            <Sneeuw />
+            <Kerstslinger />
+          </>
+        )}
 
-        <div className="container relative z-10 mx-auto flex flex-1 flex-col items-center justify-center px-4 py-6 text-center">
+        <div className={`container relative z-10 mx-auto flex flex-1 flex-col items-center justify-center px-4 pb-6 text-center ${feestdagen ? "pt-[4.5rem]" : "pt-6"}`}>
           <h1 className="text-4xl font-extrabold leading-tight tracking-tight drop-shadow-2xl sm:text-5xl [@media(min-height:880px)]:lg:text-6xl">
             Welkom bij
             <span
-              className="mt-1 block font-black text-mainAccent"
+              className={`relative mx-auto block w-fit font-black text-mainAccent ${feestdagen ? "mt-3" : "mt-1"}`}
               style={{ textShadow: "3px 3px 6px rgba(0,0,0,0.9), 0 0 30px rgba(0,0,0,0.8)" }}
             >
               KSK Colle
+              {feestdagen && <Kerstmuts />}
             </span>
           </h1>
-          <p className="mt-3 text-lg font-medium text-white drop-shadow-lg sm:text-xl">
-            De gezelligste schaakclub van het Waasland!
-          </p>
+          {feestdagen ? (
+            <p className="mt-3 text-2xl font-semibold text-white drop-shadow-lg sm:text-3xl">Prettige feestdagen!</p>
+          ) : (
+            <p className="mt-3 text-lg font-medium text-white drop-shadow-lg sm:text-xl">
+              De gezelligste schaakclub van het Waasland!
+            </p>
+          )}
           <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
             <Link href="#contact">
               <Button variant="accent" size="lg" className="rounded-xl px-6 font-semibold" data-cy="contact">
@@ -102,9 +123,9 @@ const HeroHomepage = () => {
         {/* Onderaan, nog op de foto en meteen in beeld: newsfeed links, zijkolom rechts */}
         <div className="container relative z-10 mx-auto grid items-end gap-6 px-4 pb-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8 lg:pb-8">
           <div className="min-w-0">
-            {loading ? null : articles.length > 0 ? <Newsfeed articles={articles} /> : null}
+            {loading ? null : articles.length > 0 ? <Newsfeed articles={articles} feestdagen={feestdagen} /> : null}
           </div>
-          <aside className="space-y-3">
+          <aside className={`space-y-3 ${feestdagen ? feest.sneeuwranden : ""}`}>
             <NextGameCard />
             <UitstappenCard />
             <PuzzleCard />
@@ -132,7 +153,7 @@ function PuzzleCard() {
 }
 
 /** Horizontaal schuivende rij artikelkaarten (vegen op gsm, pijltjes op desktop). */
-function Newsfeed({ articles }: { articles: Article[] }) {
+function Newsfeed({ articles, feestdagen }: { articles: Article[]; feestdagen: boolean }) {
   const rowRef = useRef<HTMLDivElement>(null)
   const [canPrev, setCanPrev] = useState(false)
   const [canNext, setCanNext] = useState(false)
@@ -199,21 +220,21 @@ function Newsfeed({ articles }: { articles: Article[] }) {
         className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 [scrollbar-width:none] sm:mx-0 sm:scroll-px-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
       >
         {articles.map((article) => (
-          <ArticleCard key={article.article_id} article={article} />
+          <ArticleCard key={article.article_id} article={article} feestdagen={feestdagen} />
         ))}
       </div>
     </section>
   )
 }
 
-function ArticleCard({ article }: { article: Article }) {
+function ArticleCard({ article, feestdagen }: { article: Article; feestdagen: boolean }) {
   const thumb = articleThumbnailUrl(article)
   const date = article.published_at ?? article.created_at
   return (
     <Link
       data-card
       href={`/articles/${article.article_id}`}
-      className="group flex w-[80%] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/15 bg-black/40 shadow-lg backdrop-blur-md transition-colors hover:border-mainAccent/60 sm:w-[calc((100%-12px)/2)] lg:w-[calc((100%-36px)/4)]"
+      className={`group flex w-[80%] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/15 bg-black/40 shadow-lg backdrop-blur-md transition-colors hover:border-mainAccent/60 sm:w-[calc((100%-12px)/2)] lg:w-[calc((100%-36px)/4)] ${feestdagen ? feest.sneeuwrand : ""}`}
     >
       <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-white/5">
         {thumb ? (
