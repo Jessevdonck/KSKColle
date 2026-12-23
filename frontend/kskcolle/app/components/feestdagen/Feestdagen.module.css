@@ -1,0 +1,43 @@
+/* Lampjes in de slinger: om beurten zacht doven en weer oplichten */
+.lampje {
+  animation: gloeien 3.2s ease-in-out infinite;
+}
+
+@keyframes gloeien {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Laagje sneeuw op de bovenrand van een kaart of paneel */
+.sneeuwrand,
+.sneeuwranden > * {
+  position: relative;
+}
+
+.sneeuwrand::before,
+.sneeuwranden > *::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 16px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='16'%3E%3Cpath d='M0 0H160V7C152 7 150 12 141 12S130 6 121 6 110 15 99 15 88 8 79 8 69 11 61 11 51 5 42 5 31 13 21 13 8 7 0 7Z' fill='%23fff'/%3E%3C/svg%3E") repeat-x;
+  filter: drop-shadow(0 1px 1px rgb(15 35 60 / 0.35));
+}
+
+/* Op de panelen in de zijkolom ligt de sneeuw bovenop de rand */
+.sneeuwranden > *::before {
+  left: -1px;
+  right: -1px;
+  top: -5px;
+  border-radius: 12px 12px 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lampje {
+    animation: none;
+  }
+}
