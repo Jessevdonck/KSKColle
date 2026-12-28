@@ -66,4 +66,27 @@ describe('sevillaBuchholz', () => {
     // standaard (andere tie-breaks) blijft de inhaaldag winnen
     expect(collectTieBreakGamesFromRaw(raw, isDecidedGameWithOpponentResult, false)[0]!.result).toBe('1/2-1/2');
   });
+
+  const rij = (game_id: number, type: 'REGULAR' | 'MAKEUP', result: string) => ({
+    game_id, original_game_id: type === 'MAKEUP' ? 99 : null, speler1_id: 1, speler2_id: 2, result, round: { type },
+  });
+
+  it('telt twee forfaits tegen dezelfde tegenstander in twee rondes apart, zonder de inhaalkopieën', () => {
+    const raw = [
+      rij(1, 'REGULAR', '0-1R'), rij(2, 'MAKEUP', '0-1R'),
+      rij(3, 'REGULAR', '0-1R'), rij(4, 'MAKEUP', '0-1R'),
+    ];
+    const games = collectTieBreakGamesFromRaw(raw, isDecidedGameWithOpponentResult, false, true);
+    expect(games).toHaveLength(2);
+    // elke forfaitronde: ½ in de aangepaste score, en de eigen score (1) als bijdrage
+    expect(sevillaBuchholz([1, 2], games, []).get(2)).toMatchObject({ buchholz: 2, buchholzWorst: 1 });
+  });
+
+  it('gebruikt de inhaaluitslag zolang de gewone ronde nog geen uitslag heeft', () => {
+    const raw = [rij(1, 'REGULAR', '1-0'), rij(2, 'REGULAR', '...'), rij(3, 'MAKEUP', '0-1')];
+    expect(collectTieBreakGamesFromRaw(raw, isDecidedGameWithOpponentResult, false, true)).toEqual([
+      { p1: 1, p2: 2, result: '1-0' },
+      { p1: 1, p2: 2, result: '0-1' },
+    ]);
+  });
 });
