@@ -9,6 +9,7 @@ import { summaryInterval } from './core/apiMonitoring';
 import { startJubileumScheduler, stopJubileumScheduler } from './service/jubileumService';
 import { stopShortLivedCacheSweep } from './core/shortLivedCache';
 import { migrateArticleImages, mb } from './service/articleImageMigration';
+import { corrigeerHerfst } from './service/herfstCorrecties';
 import type {
   KoaApplication,
   ChessAppContext,
@@ -54,6 +55,8 @@ export default async function createServer(): Promise<Server> {
                 }
               })
               .catch((error) => getLogger().error(`[artikelfoto's] Migratie mislukt: ${error}`));
+            corrigeerHerfst((m) => getLogger().info(`[herfst] ${m}`))
+              .catch((error) => getLogger().error(`[herfst] Correctie mislukt: ${error}`));
           }
           resolve();
         });
