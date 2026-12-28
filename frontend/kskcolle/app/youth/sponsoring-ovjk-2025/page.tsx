@@ -226,21 +226,21 @@ export default function SponsoringOVJK2025Page() {
               </div>
 
               <div className="flex flex-wrap justify-center items-center gap-4 md:gap-6">
-                {/* Chess Board Logo */}
+                {/* KSK Colle Logo */}
                 <div className="w-14 h-14 relative">
                   <Image
                     src="/images/sponsoring/KSKColle.png"
-                    alt="Schaakbord logo"
+                    alt="KSK Colle logo"
                     fill
                     className="object-contain"
                   />
                 </div>
 
-                {/* KSK Colle Logo */}
+                {/* Liga Oost-Vlaanderen Logo */}
                 <div className="w-14 h-14 relative">
                   <Image
                     src="/images/sponsoring/OostVlLiga.png"
-                    alt="KSK Colle logo"
+                    alt="Liga Oost-Vlaanderen logo"
                     fill
                     className="object-contain"
                   />
