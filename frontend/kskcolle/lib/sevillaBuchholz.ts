@@ -22,7 +22,7 @@ import {
  * - Bhlz-W = Buchholz min de laagste bijdrage.
  */
 
-/** Beslist resultaat tegen een tegenstander (zie collectTieBreakGames: één per koppel bij Zwitsers). */
+/** Beslist resultaat tegen een tegenstander (zie collectTieBreakGames: per ronde bij Zwitsers). */
 export type BuchholzGame = { p1: number; p2: number; result: string };
 
 /** Ronde zonder tegenstander (bye, afwezig) met een resultaat; één item per speler per ronde. */

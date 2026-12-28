@@ -40,6 +40,18 @@ export function usesBuchholzWorstTieBreak(tournament: {
   )
 }
 
+/**
+ * Herfstcompetitie: rangschikking zoals in Sevilla ingesteld (en in het reglement):
+ * punten, Buchholz-worst, aantal overwinningen, startrating.
+ */
+export function usesWinsTieBreak(tournament: {
+  naam: string
+  class_name?: string | null
+  type: "SWISS" | "ROUND_ROBIN"
+}): boolean {
+  return usesBuchholzWorstTieBreak(tournament) && tournament.naam.toLowerCase().includes("herfst")
+}
+
 export function getTieBreakColumnLabel(tournament: {
   naam: string
   class_name?: string | null

@@ -26,6 +26,7 @@ import {
   isLodeVanLandeghem,
   showsElioRatingChange,
   usesBuchholzWorstTieBreak,
+  usesWinsTieBreak,
 } from "./tieBreakLente"
 import PlayerLink from "@/app/components/PlayerLink"
 import { isVoorrondeReeks } from "@/lib/tournamentSeries"
@@ -74,6 +75,8 @@ interface PlayerScore {
   score: number
   gamesPlayed: number
   tieBreak: number
+  /** Overwinningen, forfaitwinst inbegrepen */
+  wins: number
   ratingDifference?: number | null
   schaakrating_elo?: number
 }
@@ -594,6 +597,7 @@ export function calculateStandings(tournament: StandingsProps["tournament"], rou
   const scoreMap: Record<number, number> = {}
   const calculatedScoreMap: Record<number, number> = {} // For display purposes
   const gamesPlayed: Record<number, number> = {}
+  const wins: Record<number, number> = {}
   const buchholzList: Record<number, number[]> = {}
   const sbMap: Record<number, number> = {}
   /** Lente (Sevilla): Σ(PT_opp²) bij winst, ½×PT_opp² bij remise */
@@ -620,6 +624,7 @@ export function calculateStandings(tournament: StandingsProps["tournament"], rou
     scoreMap[user.user_id] = buitenCompetitieIds.has(user.user_id) ? 0 : (score ?? 0) // Buiten competitie: 0 voor Buchholz
     calculatedScoreMap[user.user_id] = 0 // Calculate for display
     gamesPlayed[user.user_id] = 0
+    wins[user.user_id] = 0
     buchholzList[user.user_id] = []
     buchholzListForWorst[user.user_id] = [] // For worst calculation (excludes forfeits)
     sbMap[user.user_id] = 0
@@ -657,8 +662,10 @@ export function calculateStandings(tournament: StandingsProps["tournament"], rou
 
           if (eff.startsWith("1-0")) {
             calculatedScoreMap[p1] += 1
+            if (p2) wins[p1]++
           } else if (eff.startsWith("0-1") && p2) {
             calculatedScoreMap[p2] += 1
+            wins[p2]++
           } else if (eff === "½-½" || eff === "1/2-1/2" || eff === "-" || eff === "�-�" || eff === "1/2-1/2R" || eff === "½-½R") {
             calculatedScoreMap[p1] += 0.5
             if (p2) calculatedScoreMap[p2] += 0.5
@@ -784,6 +791,7 @@ export function calculateStandings(tournament: StandingsProps["tournament"], rou
       score: s, // Use calculated score for display
       gamesPlayed: gamesPlayed[id],
       tieBreak: tie,
+      wins: wins[id],
     }
   })
 
@@ -809,8 +817,10 @@ export function calculateStandings(tournament: StandingsProps["tournament"], rou
   }
 
   // 5) sorteren: score, dan aantal partijen (minder = beter), dan tie-break, dan rating (hoger = beter).
-  // Zwitsers (Bhlz-W, o.a. herfst): enkel punten → Bhlz-W → rating, zonder aantal partijen.
+  // Zwitsers (Bhlz-W): enkel punten → Bhlz-W → rating, zonder aantal partijen.
+  // Herfst: punten → Bhlz-W → overwinningen → startrating (criteria uit Sevilla).
   const sortOnGamesPlayed = !sevillaBhlz
+  const sortOnWins = usesWinsTieBreak(tournament)
   players.sort((a, b) => {
     // Eerste criterium: Punten (hoog naar laag)
     if (b.score !== a.score) {
@@ -827,7 +837,12 @@ export function calculateStandings(tournament: StandingsProps["tournament"], rou
       return b.tieBreak - a.tieBreak
     }
 
-    // Vierde criterium: Rating (HOOG naar LAAG - hogere rating = beter)
+    // Herfst: aantal overwinningen (hoog naar laag)
+    if (sortOnWins && b.wins !== a.wins) {
+      return b.wins - a.wins
+    }
+
+    // Laatste criterium: Rating (HOOG naar LAAG - hogere rating = beter)
     const ratingA = a.schaakrating_elo || 0
     const ratingB = b.schaakrating_elo || 0
     return ratingB - ratingA
