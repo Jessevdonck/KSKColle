@@ -1,4 +1,5 @@
 import bundleAnalyzer from '@next/bundle-analyzer';
+import { DEVICE_SIZES, IMAGE_SIZES } from './lib/afbeeldingBreedtes.mjs';
 
 const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === 'true',
@@ -43,28 +44,12 @@ const nextConfig = {
     return config;
   },
   
-  // Image optimization
+  // Foto's worden tijdens de build verkleind, niet door de server (zie lib/imageLoader.ts)
   images: {
-    domains: [
-      'lh3.googleusercontent.com', 
-      'drive.google.com',
-      'localhost',
-      'kskcolle-production.up.railway.app',
-      'res.cloudinary.com'
-    ],
-    formats: ['image/avif', 'image/webp'],
-    qualities: [60, 70, 75, 80, 100],
-    minimumCacheTTL: 60 * 60 * 24 * 365, // 1 year
-    deviceSizes: [640, 828, 1080, 1200, 1920],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    dangerouslyAllowSVG: true,
-    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '*.googleusercontent.com',
-      },
-    ],
+    loader: 'custom',
+    loaderFile: './lib/imageLoader.ts',
+    deviceSizes: DEVICE_SIZES,
+    imageSizes: IMAGE_SIZES,
   },
 
   // Compression
