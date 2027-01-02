@@ -236,7 +236,12 @@ function ArticleCard({ article, feestdagen }: { article: Article; feestdagen: bo
       className={`group flex w-[80%] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/15 bg-black/40 shadow-lg backdrop-blur-md transition-colors hover:border-mainAccent/60 sm:w-[calc((100%-12px)/2)] lg:w-[calc((100%-36px)/4)] ${feestdagen ? feest.sneeuwrand : ""}`}
     >
       <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-white/5">
-        <ArticleThumbnail article={article} sizes="(max-width: 640px) 80vw, (max-width: 1024px) 50vw, 300px" />
+        {/* Halfdoorzichtig zwart: op gsm valt de blur van de kaart weg en zou het logo over de clubfoto lopen */}
+        <ArticleThumbnail
+          article={article}
+          sizes="(max-width: 640px) 80vw, (max-width: 1024px) 50vw, 300px"
+          fallbackClassName="bg-black/60"
+        />
         {typeof article.like_count === "number" && (
           <span
             className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-xs font-semibold text-white backdrop-blur-sm"
