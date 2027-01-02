@@ -60,7 +60,7 @@ export const createArticle = async (authorId: number, articleData: CreateArticle
         title: articleData.title,
         content,
         excerpt: articleData.excerpt ?? null,
-        image_urls: imageUrls ? imageUrls as any : null,
+        image_urls: imageUrls?.length ? imageUrls : Prisma.DbNull,
         type: articleData.type || ArticleType.NEWS,
         author_id: authorId,
         published: articleData.published || false,
