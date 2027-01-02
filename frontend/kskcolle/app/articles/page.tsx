@@ -2,19 +2,19 @@
 
 import { useState, useEffect, useRef } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useAuth } from "../contexts/auth"
 import { getAllArticles } from "../api/index"
-import { Article, ArticleListResponse, articleThumbnailUrl } from "../../data/article"
+import { Article, ArticleListResponse } from "../../data/article"
 import { Plus, Search, Calendar, User, EyeOff, ArrowRight, ChevronLeft, ChevronRight, Newspaper } from "lucide-react"
 import { format } from "date-fns"
 import { nl } from "date-fns/locale"
 import { canManageArticles } from "@/lib/roleUtils"
 import { PageHeader } from "@/components/ui/page"
 import PlayerLink from "@/app/components/PlayerLink"
+import ArticleThumbnail from "@/app/components/ArticleThumbnail"
 
 const PAGE_SIZE = 10
 
@@ -246,31 +246,6 @@ export default function ArticlesPage() {
         </div>
       </div>
     </main>
-  )
-}
-
-function ArticleThumbnail({ article, sizes, priority = false }: { article: Article; sizes: string; priority?: boolean }) {
-  const imageUrl = articleThumbnailUrl(article)
-
-  if (!imageUrl) {
-    // Geen afbeelding: clublogo op een warme achtergrond
-    return (
-      <div className="absolute inset-0 bg-gradient-to-br from-mainAccent/80 to-mainAccentDark flex items-center justify-center">
-        <Image src="/images/logo.png" alt="" width={96} height={96} className="opacity-30 w-16 h-16 sm:w-20 sm:h-20 object-contain" />
-      </div>
-    )
-  }
-
-  return (
-    <Image
-      src={imageUrl}
-      alt={article.title}
-      fill
-      sizes={sizes}
-      priority={priority}
-      unoptimized
-      className="object-cover transition-transform duration-500 group-hover:scale-105"
-    />
   )
 }
 

@@ -2,16 +2,16 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { format } from "date-fns"
 import { nl } from "date-fns/locale"
 import { ArrowRight, Calendar, ChevronLeft, ChevronRight, Heart, Puzzle, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { getRecentArticles } from "../api/index"
-import { Article, articleThumbnailUrl } from "../../data/article"
+import { Article } from "../../data/article"
 import NextGameCard from "./NextGameCard"
 import UitstappenCard from "./UitstappenCard"
 import PlayerLink from "@/app/components/PlayerLink"
+import ArticleThumbnail from "./ArticleThumbnail"
 import { isFeestperiode } from "@/lib/feestdagen"
 import Sneeuw from "./feestdagen/Sneeuw"
 import Kerstslinger from "./feestdagen/Kerstslinger"
@@ -228,7 +228,6 @@ function Newsfeed({ articles, feestdagen }: { articles: Article[]; feestdagen: b
 }
 
 function ArticleCard({ article, feestdagen }: { article: Article; feestdagen: boolean }) {
-  const thumb = articleThumbnailUrl(article)
   const date = article.published_at ?? article.created_at
   return (
     <Link
@@ -237,18 +236,7 @@ function ArticleCard({ article, feestdagen }: { article: Article; feestdagen: bo
       className={`group flex w-[80%] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/15 bg-black/40 shadow-lg backdrop-blur-md transition-colors hover:border-mainAccent/60 sm:w-[calc((100%-12px)/2)] lg:w-[calc((100%-36px)/4)] ${feestdagen ? feest.sneeuwrand : ""}`}
     >
       <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-white/5">
-        {thumb ? (
-          <Image
-            src={thumb}
-            alt={article.title}
-            fill
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
-            sizes="(max-width: 640px) 80vw, (max-width: 1024px) 50vw, 300px"
-            unoptimized
-          />
-        ) : (
-          <Image src="/images/logo.png" alt="" fill className="object-contain p-8 opacity-40" sizes="300px" unoptimized />
-        )}
+        <ArticleThumbnail article={article} sizes="(max-width: 640px) 80vw, (max-width: 1024px) 50vw, 300px" />
         {typeof article.like_count === "number" && (
           <span
             className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-xs font-semibold text-white backdrop-blur-sm"

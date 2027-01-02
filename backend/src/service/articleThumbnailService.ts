@@ -28,14 +28,16 @@ const remember = (key: string, value: Thumbnail) => {
 export const thumbnailPath = (articleId: number, updatedAt: Date) =>
   `/articles/${articleId}/thumbnail?v=${updatedAt.getTime()}`
 
-/** Welke van de gegeven artikels hebben minstens één foto (zonder de foto's zelf op te halen). */
+/**
+ * Welke van de gegeven artikels hebben minstens één foto (zonder de foto's zelf op te halen).
+ * Artikels zonder foto kunnen JSON `null` bevatten: dat is geen SQL NULL en heeft JSON_LENGTH 1.
+ */
 export const getArticleIdsWithImages = async (articleIds: number[]): Promise<Set<number>> => {
   if (articleIds.length === 0) return new Set()
   const rows = await prisma.$queryRaw<{ article_id: number }[]>`
     SELECT article_id FROM Article
     WHERE article_id IN (${Prisma.join(articleIds)})
-      AND image_urls IS NOT NULL
-      AND JSON_LENGTH(image_urls) > 0
+      AND JSON_TYPE(JSON_EXTRACT(image_urls, '$[0]')) = 'STRING'
   `
   return new Set(rows.map((row) => Number(row.article_id)))
 }
@@ -55,7 +57,9 @@ export const getArticleThumbnail = async (articleId: number): Promise<Thumbnail 
   // Alleen de eerste foto ophalen, niet de hele lijst
   const [row] = await prisma.$queryRaw<{ image: string | null }[]>`
     SELECT JSON_UNQUOTE(JSON_EXTRACT(image_urls, '$[0]')) AS image
-    FROM Article WHERE article_id = ${articleId}
+    FROM Article
+    WHERE article_id = ${articleId}
+      AND JSON_TYPE(JSON_EXTRACT(image_urls, '$[0]')) = 'STRING'
   `
   const firstImage = row?.image
   if (!firstImage) return null
